@@ -80,7 +80,7 @@ enum PrayerData {
               let maghrib = time(values[4]), let isha = time(values[5]) else {
             return nil
         }
-        return PrayerSchedule(fajr: imsak.addingTimeInterval(18 * 60),
+        return PrayerSchedule(fajr: imsak.addingTimeInterval(20 * 60),
                               sunrise: sunrise, dhuhr: dhuhr, asr: asr,
                               maghrib: maghrib, isha: isha)
     }

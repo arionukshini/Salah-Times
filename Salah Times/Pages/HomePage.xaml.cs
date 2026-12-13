@@ -37,6 +37,7 @@ namespace SalahTimes.Pages
             if (key == shown) return;
             shown = key;
 
+            Prayer current = PrayerTimes.Current(now, city);
             Prayer[] today = PrayerTimes.For(now, city);
             bool tomorrow = next.At > today[4].At;
             Date.Text = PrayerTimes.DateLabel(now);
@@ -45,8 +46,9 @@ namespace SalahTimes.Pages
             Sun.Update(now, today, PrayerTimes.ExtrasFor(now, city)[0].From);
             for (int i = 0; i < cards.Length; i++)
             {
-                bool isNext = today[i].Id == next.Id;
-                cards[i].Show(isNext ? next : today[i], isNext, today[i].At <= now);
+                // After midnight it is still the time of last evening's jacia.
+                bool isNow = today[i].Id == current?.Id;
+                cards[i].Show(isNow ? current : today[i], isNow, today[i].At <= now);
             }
         }
 
@@ -77,14 +79,14 @@ namespace SalahTimes.Pages
                 Background = fill;
             }
 
-            public void Show(Prayer prayer, bool isNext, bool passed)
+            public void Show(Prayer prayer, bool isNow, bool passed)
             {
                 name.Text = prayer.Name;
                 time.Text = PrayerTimes.Clock(prayer.At);
-                fill.Animate(isNext ? Palette.Accent : Palette.Panel, Motion.Normal);
-                name.Foreground = (isNext ? Colors.White : Palette.Muted).Brush();
-                time.Foreground = (isNext ? Colors.White : passed ? Palette.Faint : Palette.Ink).Brush();
-                icon.Foreground = (isNext ? Colors.White : passed ? Palette.Faint : Palette.Sky).Brush();
+                fill.Animate(isNow ? Palette.Accent : Palette.Panel, Motion.Normal);
+                name.Foreground = (isNow ? Colors.White : Palette.Muted).Brush();
+                time.Foreground = (isNow ? Colors.White : passed ? Palette.Faint : Palette.Ink).Brush();
+                icon.Foreground = (isNow ? Colors.White : passed ? Palette.Faint : Palette.Sky).Brush();
             }
 
             public void Appear(int delay)

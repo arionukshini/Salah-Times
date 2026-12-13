@@ -1,4 +1,4 @@
-import { clock, prayersFor, type PrayerId } from '@shared/prayer';
+import { clockIn, prayersFor, type PrayerId } from '@shared/prayer';
 
 import type { Settings } from '@/hooks/use-settings';
 
@@ -22,7 +22,7 @@ export function planReminders(now: number, settings: Settings, limit: number): R
 
   for (let day = 0; reminders.length < limit; day++) {
     for (const prayer of prayersFor(now, settings.city, day)) {
-      const place = `${clock(prayer.at)}, ${settings.city}`;
+      const place = clockIn(prayer.at, settings.city);
       if (settings.notifyBefore) {
         reminders.push({
           at: prayer.at - settings.beforeMinutes * MINUTE,

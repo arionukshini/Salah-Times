@@ -2,7 +2,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 
-import { clock, around } from '@shared/prayer';
+import { around, clockIn } from '@shared/prayer';
 
 import { getSettings } from '@/hooks/use-settings';
 import { planReminders } from '@/plan';
@@ -66,11 +66,12 @@ export async function keepPlanned() {
 }
 
 export async function testReminder() {
-  const { next } = around(Date.now(), getSettings().city);
+  const { city } = getSettings();
+  const { next } = around(Date.now(), city);
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'Njoftimet funksionojnë',
-      body: `${next.name} hyn në ${clock(next.at)}, ${getSettings().city}`,
+      body: `${next.name} hyn në ${clockIn(next.at, city)}`,
       sound: 'default',
     },
     trigger: null,

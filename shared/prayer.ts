@@ -6,6 +6,7 @@ const DAY = 86_400_000;
 
 // Minutes compared to the base Takvimi timetable (Takvimi 2026, page 6).
 export const CITIES = [
+  { name: 'Default', offset: 0 },
   { name: 'Prishtina', offset: -1 },
   { name: 'Ferizaj', offset: -1 },
   { name: 'Gjilani', offset: -1 },
@@ -15,7 +16,11 @@ export const CITIES = [
   { name: 'Vushtrria', offset: -1 },
 ] as const;
 
-export const DEFAULT_CITY = 'Prishtina';
+export const DEFAULT_CITY = 'Default';
+
+export function offsetText(offset: number) {
+  return `${offset > 0 ? '+' : offset < 0 ? '−' : ''}${Math.abs(offset)} min`;
+}
 
 export type PrayerId = 'sabahu' | 'dreka' | 'ikindia' | 'akshami' | 'jacia';
 export type ExtraId = 'lindja' | 'duha' | 'treta' | 'mesnata' | 'nata';
@@ -52,6 +57,11 @@ export function kosovoDate(at: number) {
 
 export function clock(at: number) {
   return kosovoDate(at).toISOString().slice(11, 16);
+}
+
+/** "11:34, Ferizaj". Default is the plain timetable, so there is no city to name. */
+export function clockIn(at: number, city: string) {
+  return city === DEFAULT_CITY ? clock(at) : `${clock(at)}, ${city}`;
 }
 
 /** Midnight UTC of the calendar day it is in Kosovo, moved by `shift` days. */
@@ -94,11 +104,16 @@ export function nightFor(now: number, city: string) {
   return { akshami: readDay(now, evening, city).akshami, sabahu: readDay(now, evening + 1, city).sabahu };
 }
 
-/** The prayer whose time it is now and the one that comes next. */
+/**
+ * The prayer whose time it is now and the one that comes next. From sunrise to dreka it is
+ * not the time of any prayer, so there is no current one.
+ */
 export function around(now: number, city: string) {
   const all = [-1, 0, 1].flatMap((shift) => prayersFor(now, city, shift));
   const index = all.findIndex((prayer) => prayer.at > now);
-  return { current: all[index - 1], next: all[index] };
+  const last = all[index - 1];
+  const over = last.id === 'sabahu' && now >= readDay(now, 0, city).lindja;
+  return { current: over ? undefined : last, next: all[index] };
 }
 
 export function countdown(ms: number) {

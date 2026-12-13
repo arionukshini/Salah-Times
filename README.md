@@ -18,12 +18,12 @@ Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPh
 - Extra times: sunrise, Duha, 1/3 e natës, Mesi i natës and Namazi i natës
 - A notification when a prayer time comes in, and one 5 to 30 minutes before it if you want
 - On Windows it keeps running next to the clock after the window is closed
-- Seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
+- The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
 - Quran recitations by surah or by reciter (the recordings are coming later)
 
 ## Download
 
-**Windows 10 and 11:** download `Salah-Times-3.0-setup.exe` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) and open it. It does not need an administrator. Windows may warn about an unknown publisher, because the app is not signed: choose "More info" and "Run anyway".
+**Windows 10 and 11:** download the `setup.exe` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) and open it. It does not need an administrator. Windows may warn about an unknown publisher, because the app is not signed: choose "More info" and "Run anyway".
 
 **iPhone with iOS 16.4 or later:** there is no download yet. The app can be built from this repository, see below.
 

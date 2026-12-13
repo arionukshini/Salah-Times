@@ -3,6 +3,7 @@ name: iPhone app
 on:
   workflow_dispatch:
   push:
+    branches: ['**']
     paths:
       - mobile/**
       - shared/**
@@ -45,19 +46,24 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*SalahTimes|BUILD" || { tail -100 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
       - name: Make the IPA
+        id: ipa
         run: |
           app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/SalahTimes.app"
           # The code, the icon and the Arabic font have to be inside.
-          test -s "$app/main.jsbundle" && test -s "$app/Assets.car" && test -s "$app/Amiri-Bold.ttf"
+          test -s "$app/main.jsbundle"
+          test -s "$app/Assets.car"
+          test -s "$app/Amiri-Bold.ttf"
           mkdir "$RUNNER_TEMP/Payload"
           ditto "$app" "$RUNNER_TEMP/Payload/SalahTimes.app"
           cd "$RUNNER_TEMP"
-          zip -qry Salah-Times-3.0-iphone.ipa Payload
-          ls -lh Salah-Times-3.0-iphone.ipa
+          name="Salah-Times-$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")-iphone"
+          zip -qry "$name.ipa" Payload
+          ls -lh "$name.ipa"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: Salah-Times-3.0-iphone
-          path: ${{ runner.temp }}/Salah-Times-3.0-iphone.ipa
+          name: ${{ steps.ipa.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.ipa.outputs.name }}.ipa
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: failure()

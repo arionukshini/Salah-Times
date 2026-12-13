@@ -1,6 +1,6 @@
 {
   "name": "salah-times",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "main": "index.ts",
   "dependencies": {
     "expo": "~58.1.3",

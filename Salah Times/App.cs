@@ -114,7 +114,7 @@ namespace SalahTimes
         internal void TestNotification()
         {
             Prayer next = PrayerTimes.Next(DateTime.UtcNow, settings.City);
-            toasts.Show("Njoftimet funksionojnë", $"{next.Name} hyn në {PrayerTimes.Clock(next.At)}, {settings.City}");
+            toasts.Show("Njoftimet funksionojnë", $"{next.Name} hyn në {PrayerTimes.ClockIn(next.At, settings.City)}");
         }
 
         private void OpenWindow()

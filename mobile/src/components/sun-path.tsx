@@ -8,6 +8,9 @@ import { Icon } from '@/components/icon';
 import { colors } from '@/theme';
 
 const DAY = 1440;
+// iOS cuts off what is drawn outside an Svg, so leave room around the curve for the glow.
+const GLOW = 38;
+const ROOM = GLOW + 2;
 
 type Props = { now: number; prayers: Prayer[]; sunrise: number };
 
@@ -49,7 +52,11 @@ function Drawing({ width, height, now, prayers, sunrise }: Props & { width: numb
   const isDay = minute >= rise && minute < set;
   return (
     <>
-      <Svg width={width} height={height} style={{ overflow: 'visible' }}>
+      <Svg
+        width={width + 2 * ROOM}
+        height={height + 2 * ROOM}
+        viewBox={`${-ROOM} ${-ROOM} ${width + 2 * ROOM} ${height + 2 * ROOM}`}
+        style={{ position: 'absolute', left: -ROOM, top: -ROOM }}>
         <Defs>
           <LinearGradient id="daylight" x1="0" y1="0" x2="0" y2="1">
             <Stop offset={0} stopColor={colors.accent} stopOpacity={0.5} />
@@ -60,7 +67,7 @@ function Drawing({ width, height, now, prayers, sunrise }: Props & { width: numb
             <Stop offset={1} stopColor={colors.sky} stopOpacity={0} />
           </RadialGradient>
           <ClipPath id="past">
-            <Rect x={-4} y={-10} width={x(minute) + 4} height={height + 20} />
+            <Rect x={-ROOM} y={-ROOM} width={x(minute) + ROOM} height={height + 2 * ROOM} />
           </ClipPath>
         </Defs>
         <Path d={`${line(rise, set)}Z`} fill="url(#daylight)" />
@@ -76,7 +83,7 @@ function Drawing({ width, height, now, prayers, sunrise }: Props & { width: numb
             <Circle key={id} cx={x(point)} cy={y(point)} r={5} strokeWidth={2} stroke={passed ? colors.accent : colors.sky} fill={passed ? colors.accent : colors.night} />
           );
         })}
-        <Circle cx={x(minute)} cy={y(minute)} r={38} fill="url(#glow)" />
+        <Circle cx={x(minute)} cy={y(minute)} r={GLOW} fill="url(#glow)" />
         <Circle cx={x(minute)} cy={y(minute)} r={15} fill="#FFFFFF" />
       </Svg>
       <View style={{ position: 'absolute', left: x(minute) - 9, top: y(minute) - 9 }}>

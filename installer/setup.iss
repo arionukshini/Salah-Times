@@ -1,4 +1,4 @@
-; Makes release\Salah-Times-3.0-setup.exe. See "Build" in the README.
+; Makes the installer in release. See "Build" in the README.
 
 #define App "Salah Times"
 #define Exe "Salah Times.exe"
@@ -29,7 +29,7 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 MinVersion=10.0
 OutputDir=..\release
-OutputBaseFilename=Salah-Times-{#Major}.{#Minor}-setup
+OutputBaseFilename=Salah-Times-{#Version}-setup
 Compression=lzma2/max
 SolidCompression=yes
 SetupIconFile=..\assets\icon\windows.ico

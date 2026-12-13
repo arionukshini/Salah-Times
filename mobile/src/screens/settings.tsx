@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AppState, Linking, Pressable, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
-import { CITIES } from '@shared/prayer';
+import { CITIES, offsetText } from '@shared/prayer';
 
 import { Icon, type IconName } from '@/components/icon';
 import { Press } from '@/components/press';
@@ -69,7 +69,7 @@ export function SettingsScreen() {
             <CityRow
               key={city.name}
               name={city.name}
-              offset={`${city.offset > 0 ? '+' : '−'}${Math.abs(city.offset)} min`}
+              offset={offsetText(city.offset)}
               chosen={city.name === settings.city}
               onPress={() => {
                 void Haptics.selectionAsync();

@@ -17,7 +17,7 @@ export function Home() {
   const { city } = useSettings();
   const { width } = useWindowDimensions();
   const today = prayersFor(now, city);
-  const { next } = around(now, city);
+  const { current, next } = around(now, city);
   const tomorrow = next.at > today[4].at;
   const sunrise = extrasFor(now, city)[0].from;
 
@@ -54,8 +54,9 @@ export function Home() {
 
         <View style={{ gap: 7 }}>
           {today.map((prayer) => {
-            const isNext = prayer.id === next.id;
-            return <PrayerRow key={prayer.id} prayer={isNext ? next : prayer} isNext={isNext} passed={prayer.at <= now} />;
+            // After midnight it is still the time of last evening's jacia.
+            const isNow = prayer.id === current?.id;
+            return <PrayerRow key={prayer.id} prayer={isNow ? current : prayer} isNow={isNow} passed={prayer.at <= now} />;
           })}
         </View>
       </Screen>
@@ -63,11 +64,11 @@ export function Home() {
   );
 }
 
-function PrayerRow({ prayer, isNext, passed }: { prayer: Prayer; isNext: boolean; passed: boolean }) {
+function PrayerRow({ prayer, isNow, passed }: { prayer: Prayer; isNow: boolean; passed: boolean }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${prayer.name}, ${clock(prayer.at)}${isNext ? ', namazi i radhës' : ''}`}
+      accessibilityLabel={`${prayer.name}, ${clock(prayer.at)}${isNow ? ', koha e tanishme' : ''}`}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -77,12 +78,12 @@ function PrayerRow({ prayer, isNext, passed }: { prayer: Prayer; isNext: boolean
         borderRadius: 18,
         borderCurve: 'continuous',
         borderWidth: 1,
-        borderColor: isNext ? colors.accent : colors.line,
-        backgroundColor: isNext ? colors.accent : colors.panel,
+        borderColor: isNow ? colors.accent : colors.line,
+        backgroundColor: isNow ? colors.accent : colors.panel,
       }}>
-      <Icon name={prayer.id} color={isNext ? '#FFFFFF' : passed ? colors.faint : colors.sky} />
-      <Text style={{ flex: 1, fontSize: 17, fontWeight: '500', color: isNext ? '#FFFFFF' : colors.muted }}>{prayer.name}</Text>
-      <Text style={{ fontSize: 22, fontWeight: '600', color: isNext ? '#FFFFFF' : passed ? colors.faint : colors.ink, fontVariant: ['tabular-nums'] }}>
+      <Icon name={prayer.id} color={isNow ? '#FFFFFF' : passed ? colors.faint : colors.sky} />
+      <Text style={{ flex: 1, fontSize: 17, fontWeight: '500', color: isNow ? '#FFFFFF' : colors.muted }}>{prayer.name}</Text>
+      <Text style={{ fontSize: 22, fontWeight: '600', color: isNow ? '#FFFFFF' : passed ? colors.faint : colors.ink, fontVariant: ['tabular-nums'] }}>
         {clock(prayer.at)}
       </Text>
     </View>

@@ -21,7 +21,7 @@ namespace SalahTimes.Core
         /// <summary>Minutes compared to the base Takvimi timetable (Takvimi 2026, page 6).</summary>
         public int Offset { get; }
 
-        public string OffsetText => (Offset > 0 ? "+" : "−") + Math.Abs(Offset) + " min";
+        public string OffsetText => (Offset > 0 ? "+" : Offset < 0 ? "−" : "") + Math.Abs(Offset) + " min";
 
         public override string ToString() => Name;
     }
@@ -54,6 +54,7 @@ namespace SalahTimes.Core
     {
         public static readonly City[] Cities =
         {
+            new City("Default", 0),
             new City("Prishtina", -1),
             new City("Ferizaj", -1),
             new City("Gjilani", -1),
@@ -86,6 +87,9 @@ namespace SalahTimes.Core
         }
 
         public static string Clock(DateTime utc) => Local(utc).ToString("HH':'mm");
+
+        /// <summary>"11:34, Ferizaj". Default is the plain timetable, so there is no city to name.</summary>
+        public static string ClockIn(DateTime utc, City city) => city == Cities[0] ? Clock(utc) : $"{Clock(utc)}, {city}";
 
         public static Prayer[] For(DateTime now, City city, int shift = 0)
         {
@@ -121,6 +125,13 @@ namespace SalahTimes.Core
         {
             int evening = now < ReadDay(now, city, 0)[0] ? -1 : 0;
             return (ReadDay(now, city, evening)[4], ReadDay(now, city, evening + 1)[0]);
+        }
+
+        /// <summary>The prayer whose time it is now, or null from sunrise to dreka.</summary>
+        public static Prayer Current(DateTime now, City city)
+        {
+            Prayer last = For(now, city, -1).Concat(For(now, city)).Last(prayer => prayer.At <= now);
+            return last.Id == PrayerId.Sabahu && now >= ReadDay(now, city, 0)[1] ? null : last;
         }
 
         public static Prayer Next(DateTime now, City city) =>

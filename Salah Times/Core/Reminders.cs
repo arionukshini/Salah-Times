@@ -58,7 +58,7 @@ namespace SalahTimes.Core
             var reminders = new List<Reminder>();
             foreach (Prayer prayer in PrayerTimes.For(now, settings.City).Concat(PrayerTimes.For(now, settings.City, 1)))
             {
-                string place = $"{PrayerTimes.Clock(prayer.At)}, {settings.City}";
+                string place = PrayerTimes.ClockIn(prayer.At, settings.City);
                 if (settings.NotifyAtTime)
                 {
                     reminders.Add(new Reminder { Due = prayer.At, Title = $"Hyri koha e {OfPrayer[prayer.Id]}", Text = place });

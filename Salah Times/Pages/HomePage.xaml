@@ -1,0 +1,41 @@
+<UserControl x:Class="SalahTimes.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls">
+    <c:SmoothScroll x:Name="Scroll">
+        <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
+            <Grid x:Name="Body" MaxWidth="1180" Margin="20,4,20,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="0.001*" />
+                    <RowDefinition Height="*" MinHeight="330" MaxHeight="540" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="0.001*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="1" CornerRadius="32" Background="{StaticResource HeroFill}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <c:RoundClip Radius="31">
+                        <c:RoundClip.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition MinHeight="130" />
+                        </c:RoundClip.RowDefinitions>
+                        <Grid x:Name="Head" Margin="32,26,32,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock x:Name="Date" Foreground="{StaticResource Muted}" />
+                                <TextBlock x:Name="NextName" FontSize="46" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                <TextBlock x:Name="NextTime" FontSize="18" Foreground="{StaticResource Sky}" Typography.NumeralAlignment="Tabular" />
+                            </StackPanel>
+                            <c:Countdown x:Name="Left" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                        </Grid>
+                        <c:SunPath x:Name="Sun" Grid.Row="1" Margin="32,10,32,22" />
+                    </c:RoundClip>
+                </Border>
+
+                <c:TileGrid x:Name="Cards" Grid.Row="2" Columns="5" Gap="12" Margin="0,16,0,0" />
+            </Grid>
+        </Grid>
+    </c:SmoothScroll>
+</UserControl>

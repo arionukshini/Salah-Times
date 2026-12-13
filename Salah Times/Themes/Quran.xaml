@@ -1,0 +1,284 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SalahTimes.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Theme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Geometry x:Key="StarShape">M22 2.5 27.7 8.3H35.7V16.3L41.5 22 35.7 27.7V35.7H27.7L22 41.5 16.3 35.7H8.3V27.7L2.5 22 8.3 16.3V8.3H16.3Z</Geometry>
+
+    <!-- Lets a list fade out under its title instead of being cut off -->
+    <Style x:Key="ListEdge" TargetType="Rectangle">
+        <Setter Property="Height" Value="14" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Fill">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#040D17" />
+                    <GradientStop Offset="1" Color="#00040D17" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One of the two big sections. Under the mouse it grows, turns blue and its pattern moves. -->
+    <Style x:Key="SectionCard" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <c:RoundClip Radius="32">
+                        <Border Background="{StaticResource ArtFill}" />
+                        <Border x:Name="Blue" Background="{StaticResource ArtHover}" Opacity="0" />
+                        <c:StarArt x:Name="Art" Seed="{Binding Seed}" Margin="-90" Opacity="0.1" RenderTransformOrigin="0.5,0.5">
+                            <c:StarArt.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform />
+                                    <RotateTransform />
+                                </TransformGroup>
+                            </c:StarArt.RenderTransform>
+                        </c:StarArt>
+                        <Border x:Name="Edge" CornerRadius="32" BorderThickness="1" BorderBrush="#3368BCFF" />
+                        <Grid Margin="30">
+                            <Border x:Name="Tile" Width="56" Height="56" CornerRadius="18" Background="#1AFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <c:Icon Data="{Binding Icon}" Size="25" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Grid x:Name="Go" Width="48" Height="48" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform />
+                                </Grid.RenderTransform>
+                                <Ellipse Stroke="#40FFFFFF" />
+                                <Ellipse x:Name="GoFill" Fill="White" Opacity="0" />
+                                <c:Icon x:Name="Arrow" Data="{StaticResource IconArrowRight}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="SemiBold" />
+                                <TextBlock x:Name="Note" Text="{Binding Note}" FontSize="16" Foreground="{StaticResource Sky}" />
+                            </StackPanel>
+                            <TextBlock x:Name="Arabic" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="{TemplateBinding FontSize}" FontWeight="Bold" FlowDirection="RightToLeft"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-24" Opacity="0.25">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </c:RoundClip>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource Accent}" />
+                            <Setter TargetName="Note" Property="Foreground" Value="White" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="#8068BCFF" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(c:GrowPanel.Grow)" To="1.35" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="0.2" Duration="0:0:0.5" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1.12" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1.12" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="6" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Tile" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Tile" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Go" Storyboard.TargetProperty="RenderTransform.X" To="5" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="GoFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.25" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="RenderTransform.Y" To="-6" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(c:GrowPanel.Grow)" To="1" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="0.1" Duration="0:0:0.5" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="0" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Tile" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Tile" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Go" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="GoFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="Opacity" To="0.25" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="RenderTransform.Y" To="0" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One surah in the list. The number sits in an eight-point star, like the verse marks in a mushaf. -->
+    <Style x:Key="SurahRow" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <c:LightBorder x:Name="Card" CornerRadius="18" Background="{StaticResource Panel}" Padding="11,10,16,10">
+                        <DockPanel>
+                            <Grid Width="44" Height="44">
+                                <Grid x:Name="Star" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <RotateTransform />
+                                    </Grid.RenderTransform>
+                                    <Path Fill="{StaticResource AccentSoft}" Stroke="#800F87F1" StrokeThickness="1.2" StrokeLineJoin="Round" Data="{StaticResource StarShape}" />
+                                    <Path x:Name="StarFill" Fill="{StaticResource Accent}" Opacity="0" Data="{StaticResource StarShape}" />
+                                </Grid>
+                                <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock x:Name="Arabic" DockPanel.Dock="Right" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft"
+                                       Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,-10,0,-10" />
+                            <StackPanel Margin="14,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Note}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </c:LightBorder>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Card" Property="Background" Value="#400F87F1" />
+                            <Setter TargetName="StarFill" Property="Opacity" Value="1" />
+                            <Setter TargetName="Number" Property="Foreground" Value="White" />
+                            <Setter TargetName="Arabic" Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="StarFill" Property="Opacity" Value="1" />
+                            <Setter TargetName="Number" Property="Foreground" Value="White" />
+                            <Setter TargetName="Arabic" Property="Foreground" Value="White" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Star" Storyboard.TargetProperty="RenderTransform.Angle" To="45" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Star" Storyboard.TargetProperty="RenderTransform.Angle" To="0" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One reciter: a blue picture for now, with his name written in it. -->
+    <Style x:Key="ReciterCard" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <StackPanel Background="Transparent">
+                        <c:RoundClip x:Name="Picture" Radius="26" Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}">
+                            <c:RoundClip.RenderTransform>
+                                <TranslateTransform />
+                            </c:RoundClip.RenderTransform>
+                            <Border Background="{StaticResource ArtFill}" />
+                            <Border x:Name="Blue" Background="{StaticResource ArtHover}" Opacity="0" />
+                            <Border x:Name="ChosenFill" Background="{StaticResource ArtHover}" Opacity="0" />
+                            <c:StarArt x:Name="Art" Seed="{TemplateBinding Tag}" Margin="-50" Opacity="0.13" RenderTransformOrigin="0.5,0.5">
+                                <c:StarArt.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform />
+                                        <RotateTransform />
+                                    </TransformGroup>
+                                </c:StarArt.RenderTransform>
+                            </c:StarArt>
+                            <Border x:Name="Edge" CornerRadius="26" BorderThickness="1" BorderBrush="#2668BCFF" />
+                            <TextBlock Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="26" FontWeight="Bold" FlowDirection="RightToLeft" Foreground="White"
+                                       TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="18,0" />
+                            <Grid x:Name="Play" Width="44" Height="44" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <ScaleTransform ScaleX="0.7" ScaleY="0.7" />
+                                </Grid.RenderTransform>
+                                <Ellipse Fill="White" />
+                                <c:Icon Data="{StaticResource IconPlay}" Size="18" Filled="True" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid x:Name="Chosen" Width="44" Height="44" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0">
+                                <Ellipse Fill="White" />
+                                <c:Icon Data="{StaticResource IconCheck}" Size="21" Thickness="2.75" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </c:RoundClip>
+                        <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="16" FontWeight="Medium" TextWrapping="Wrap" Margin="4,11,4,0" />
+                        <TextBlock Text="{Binding Country}" FontSize="14" Foreground="{StaticResource Faint}" Margin="4,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Sky}" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="#8068BCFF" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Picture" Storyboard.TargetProperty="RenderTransform.Y" To="-6" Duration="0:0:0.45" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.35" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1.15" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1.15" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="12" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Picture" Storyboard.TargetProperty="RenderTransform.Y" To="0" Duration="0:0:0.45" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.35" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="0" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.7" Duration="0:0:0.3" />
+                                        <DoubleAnimation Storyboard.TargetName="Play" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.7" Duration="0:0:0.3" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <!-- Has its own layers, so the hover can come and go over it. -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{StaticResource Sky}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ChosenFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
+                                        <DoubleAnimation Storyboard.TargetName="Chosen" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ChosenFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                                        <DoubleAnimation Storyboard.TargetName="Chosen" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,78 @@
+import * as BackgroundTask from 'expo-background-task';
+import * as Notifications from 'expo-notifications';
+import * as TaskManager from 'expo-task-manager';
+
+import { clock, around } from '@shared/prayer';
+
+import { getSettings } from '@/hooks/use-settings';
+import { planReminders } from '@/plan';
+
+// iOS keeps at most 64 planned notifications for an app. That is 6 to 12 days, and the
+// plan is made again whenever the app opens and now and then in the background.
+const MOST = 60;
+const TASK = 'plan-reminders';
+const EVERY_12_HOURS = 12 * 60;
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+TaskManager.defineTask(TASK, async () => {
+  try {
+    await syncReminders();
+    return BackgroundTask.BackgroundTaskResult.Success;
+  } catch {
+    return BackgroundTask.BackgroundTaskResult.Failed;
+  }
+});
+
+export type Permission = 'granted' | 'denied' | 'unknown';
+
+export async function getPermission(): Promise<Permission> {
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  return granted ? 'granted' : canAskAgain ? 'unknown' : 'denied';
+}
+
+export async function askPermission(): Promise<Permission> {
+  const { granted } = await Notifications.requestPermissionsAsync();
+  return granted ? 'granted' : 'denied';
+}
+
+let running: Promise<void> = Promise.resolve();
+
+/** Replaces all planned notifications. Calls wait for each other, so two changes never mix. */
+export function syncReminders(): Promise<void> {
+  running = running.catch(() => {}).then(async () => {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    if ((await getPermission()) !== 'granted') return;
+    for (const { at, title, body } of planReminders(Date.now(), getSettings(), MOST)) {
+      await Notifications.scheduleNotificationAsync({
+        content: { title, body, sound: 'default' },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+      });
+    }
+  });
+  return running;
+}
+
+export async function keepPlanned() {
+  if ((await BackgroundTask.getStatusAsync()) !== BackgroundTask.BackgroundTaskStatus.Available) return;
+  await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: EVERY_12_HOURS });
+}
+
+export async function testReminder() {
+  const { next } = around(Date.now(), getSettings().city);
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Njoftimet funksionojnë',
+      body: `${next.name} hyn në ${clock(next.at)}, ${getSettings().city}`,
+      sound: 'default',
+    },
+    trigger: null,
+  });
+}

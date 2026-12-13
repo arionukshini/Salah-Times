@@ -1,0 +1,12 @@
+[
+  {"id": "alafasy", "name": "Mishary Alafasy", "arabic": "مشاري العفاسي", "country": "Kuvajt"},
+  {"id": "sudais", "name": "Abdurrahman es-Sudejs", "arabic": "عبد الرحمن السديس", "country": "Arabi Saudite"},
+  {"id": "abdulbasit", "name": "Abdul Basit Abdus-Samed", "arabic": "عبد الباسط عبد الصمد", "country": "Egjipt"},
+  {"id": "husary", "name": "Mahmud Halil el-Husari", "arabic": "محمود خليل الحصري", "country": "Egjipt"},
+  {"id": "minshawi", "name": "Muhamed Siddik el-Minshavi", "arabic": "محمد صديق المنشاوي", "country": "Egjipt"},
+  {"id": "muaiqly", "name": "Maher el-Muajkli", "arabic": "ماهر المعيقلي", "country": "Arabi Saudite"},
+  {"id": "ghamdi", "name": "Saad el-Gamidi", "arabic": "سعد الغامدي", "country": "Arabi Saudite"},
+  {"id": "shuraim", "name": "Saud esh-Shurejm", "arabic": "سعود الشريم", "country": "Arabi Saudite"},
+  {"id": "dosari", "name": "Jasir ed-Dosari", "arabic": "ياسر الدوسري", "country": "Arabi Saudite"},
+  {"id": "qatami", "name": "Nasir el-Katami", "arabic": "ناصر القطامي", "country": "Arabi Saudite"}
+]

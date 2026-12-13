@@ -1,0 +1,31 @@
+<Window x:Class="SalahTimes.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:SalahTimes.Controls"
+        Title="Salah Times" Icon="icon.ico" Background="{StaticResource Night}" Foreground="{StaticResource Ink}"
+        FontFamily="{StaticResource Sans}" FontSize="15" MinWidth="440" MinHeight="560"
+        UseLayoutRounding="True" TextOptions.TextHintingMode="Fixed" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.Background>
+            <RadialGradientBrush Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.75" RadiusY="0.55">
+                <GradientStop Offset="0" Color="#051629" />
+                <GradientStop Offset="1" Color="#030A12" />
+            </RadialGradientBrush>
+        </Grid.Background>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="Bar" Margin="20,14">
+            <StackPanel x:Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <Image Source="Themes/logo.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock x:Name="BrandName" Text="Salah Times" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+            <c:PillTabs x:Name="Tabs" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Menyja kryesore" />
+            <c:CityPicker x:Name="Cities" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="Qyteti" />
+        </Grid>
+
+        <Grid x:Name="Pages" Grid.Row="1" ClipToBounds="True" />
+    </Grid>
+</Window>

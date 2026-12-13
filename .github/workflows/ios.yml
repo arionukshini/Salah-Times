@@ -1,0 +1,67 @@
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - mobile/**
+      - shared/**
+      - .github/workflows/ios.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Create the Xcode project
+        run: npx expo prebuild --platform ios
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace ios/SalahTimes.xcworkspace \
+            -scheme SalahTimes \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*SalahTimes|BUILD" || { tail -100 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      - name: Make the IPA
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/SalahTimes.app"
+          # The code, the icon and the Arabic font have to be inside.
+          test -s "$app/main.jsbundle" && test -s "$app/Assets.car" && test -s "$app/Amiri-Bold.ttf"
+          mkdir "$RUNNER_TEMP/Payload"
+          ditto "$app" "$RUNNER_TEMP/Payload/SalahTimes.app"
+          cd "$RUNNER_TEMP"
+          zip -qry Salah-Times-3.0-iphone.ipa Payload
+          ls -lh Salah-Times-3.0-iphone.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Salah-Times-3.0-iphone
+          path: ${{ runner.temp }}/Salah-Times-3.0-iphone.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore

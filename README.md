@@ -23,9 +23,9 @@ Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPh
 
 ## Download
 
-**Windows 10 and 11:** download the latest `.zip` from GitHub Releases, extract it, and run `Salah Times.exe`. Nothing else has to be installed.
+**Windows 10 and 11:** download `Salah-Times-3.0-setup.exe` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) and open it. It does not need an administrator. Windows may warn about an unknown publisher, because the app is not signed: choose "More info" and "Run anyway".
 
-**iPhone with iOS 16.4 or later:** the `.ipa` is not signed, so install it with a tool like Sideloadly or AltStore and your own Apple ID.
+**iPhone with iOS 16.4 or later:** there is no download yet. The app can be built from this repository, see below.
 
 ## Build
 
@@ -35,7 +35,13 @@ Windows:
 dotnet build "Salah Times/Salah Times.csproj" -c Release
 ```
 
-The iPhone app is in `mobile` and is made with Expo. The "iPhone app" workflow on GitHub Actions builds the `.ipa`. To run it on a Mac:
+The installer is made from that with [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7, into `release`:
+
+```
+iscc installer/setup.iss
+```
+
+The iPhone app is in `mobile` and is made with Expo. The "iPhone app" workflow on GitHub Actions builds an unsigned `.ipa`, which can be installed with a tool like Sideloadly and your own Apple ID. To run it on a Mac:
 
 ```
 cd mobile

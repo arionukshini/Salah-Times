@@ -12,41 +12,54 @@ namespace SalahTimes
     {
         internal const string TrayArgument = "--tray";
         private const string ClosedArgument = "--closed";
+        private const string QuitArgument = "--quit";
         private const string InstanceName = "SalahTimes.3";
 
         private readonly EventWaitHandle showRequest;
+        private readonly EventWaitHandle quitRequest;
         private AppSettings settings;
         private Reminders reminders;
         private Toasts toasts;
         private TrayIcon tray;
         private MainWindow window;
+        private bool quitting;
 
-        private App(EventWaitHandle showRequest)
+        private App(EventWaitHandle showRequest, EventWaitHandle quitRequest)
         {
             this.showRequest = showRequest;
+            this.quitRequest = quitRequest;
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
         }
 
         internal static string VersionText => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         [STAThread]
-        public static void Main()
+        public static void Main(string[] args)
         {
             using (var mutex = new Mutex(true, InstanceName, out bool first))
             using (var showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show"))
+            using (var quitRequest = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Quit"))
             {
-                if (!first && !(Environment.CommandLine.EndsWith(ClosedArgument) && WaitForExit(mutex)))
+                if (Array.IndexOf(args, QuitArgument) >= 0)
+                {
+                    // The installer needs the app closed before it can replace it.
+                    if (first) return;
+                    quitRequest.Set();
+                    WaitForExit(mutex);
+                    return;
+                }
+                if (!first && !(Array.IndexOf(args, ClosedArgument) >= 0 && WaitForExit(mutex)))
                 {
                     // Already running, maybe hidden next to the clock: bring that one up.
                     showRequest.Set();
                     return;
                 }
-                new App(showRequest).Run();
+                new App(showRequest, quitRequest).Run();
                 GC.KeepAlive(mutex);
             }
         }
 
-        /// <summary>Waits for the app that started this one to close, see WindowClosed.</summary>
+        /// <summary>Waits for the running app to close.</summary>
         private static bool WaitForExit(Mutex mutex)
         {
             try
@@ -64,7 +77,7 @@ namespace SalahTimes
             base.OnStartup(e);
             Native.SetAppId(Toasts.AppId);
             settings = AppSettings.Load();
-            tray = new TrayIcon(OpenWindow, Shutdown);
+            tray = new TrayIcon(OpenWindow, Quit);
             toasts = new Toasts(() => Dispatcher.BeginInvoke(new Action(OpenWindow)), tray.ShowBalloon);
             reminders = new Reminders(settings, toasts.Show, UpdateNext);
 
@@ -76,6 +89,13 @@ namespace SalahTimes
             reminders.Check();
 
             ThreadPool.RegisterWaitForSingleObject(showRequest, (state, timedOut) => Dispatcher.BeginInvoke(new Action(OpenWindow)), null, -1, false);
+            ThreadPool.RegisterWaitForSingleObject(quitRequest, (state, timedOut) => Dispatcher.BeginInvoke(new Action(Quit)), null, -1, true);
+        }
+
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            quitting = true;
+            base.OnSessionEnding(e);
         }
 
         protected override void OnExit(ExitEventArgs e)
@@ -114,10 +134,17 @@ namespace SalahTimes
             window.Activate();
         }
 
+        private void Quit()
+        {
+            quitting = true;
+            Shutdown();
+        }
+
         private void WindowClosed()
         {
             window = null;
             settings.Save();
+            if (quitting) return;
             // WPF keeps about 100 MB once it has shown a window. A fresh start next to the clock
             // gives all of it back.
             if (settings.KeepInTray) Process.Start(Assembly.GetExecutingAssembly().Location, TrayArgument + " " + ClosedArgument);

@@ -9,14 +9,38 @@ import { Press } from '@/components/press';
 import { Screen } from '@/components/screen';
 import { StarArt } from '@/components/star-art';
 import { Text } from '@/components/text';
+import { useTexts } from '@/texts';
 import { ARABIC, colors } from '@/theme';
 
 export function Quran() {
   const router = useRouter();
+  const { say } = useTexts();
   return (
     <Screen>
-      <Section title="Sipas sures" note={`${surahs.length} sure`} arabic="السور" icon="book" seed={1} onPress={() => router.push('/kurani/suret')} />
-      <Section title="Sipas recituesit" note={`${RECITERS.length} recitues`} arabic="القراء" icon="voice" seed={5} onPress={() => router.push('/kurani/recituesit')} />
+      <Section
+        title={say('Recitimet', 'Recitations')}
+        note={say('Të zgjedhura, edhe pa internet', 'Hand-picked, also without internet')}
+        arabic="التلاوات"
+        icon="headphones"
+        seed={3}
+        onPress={() => router.push('/kurani/recitimet')}
+      />
+      <Section
+        title={say('Sipas sures', 'By surah')}
+        note={`${surahs.length} ${say('sure', 'surahs')}`}
+        arabic="السور"
+        icon="book"
+        seed={1}
+        onPress={() => router.push('/kurani/suret')}
+      />
+      <Section
+        title={say('Sipas recituesit', 'By reciter')}
+        note={`${RECITERS.length} ${say('recitues', 'reciters')}`}
+        arabic="القراء"
+        icon="voice"
+        seed={5}
+        onPress={() => router.push('/kurani/recituesit')}
+      />
     </Screen>
   );
 }
@@ -28,7 +52,7 @@ function Section({ title, note, arabic, icon, seed, onPress }: SectionProps) {
     <Press
       onPress={onPress}
       accessibilityLabel={`${title}, ${note}`}
-      style={{ minHeight: 210, padding: 22, borderRadius: 28, borderCurve: 'continuous', overflow: 'hidden', justifyContent: 'space-between' }}>
+      style={{ minHeight: 180, padding: 22, borderRadius: 28, borderCurve: 'continuous', overflow: 'hidden', justifyContent: 'space-between' }}>
       {(pressed) => (
         <>
           <StarArt seed={seed} bright={pressed} />
@@ -40,7 +64,7 @@ function Section({ title, note, arabic, icon, seed, onPress }: SectionProps) {
               <Icon name="arrow" size={18} color={pressed ? colors.accent : '#FFFFFF'} weight="medium" />
             </View>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
             <View style={{ flexShrink: 1 }}>
               <Text style={{ fontSize: 26, fontWeight: '700', color: '#FFFFFF' }}>{title}</Text>
               <Text style={{ fontSize: 16, color: pressed ? '#FFFFFF' : colors.sky }}>{note}</Text>

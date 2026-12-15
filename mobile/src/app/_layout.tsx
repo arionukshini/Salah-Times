@@ -1,11 +1,13 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { AppTabs } from '@/components/tabs';
 import { getSettings, onSettingsChange } from '@/hooks/use-settings';
+import { resumeDownloads, startDownloads } from '@/recitations/downloads';
+import { openList, recitations } from '@/recitations/list';
+import { keepPlace, restore, startPlayer } from '@/recitations/player';
 import { askPermission, getPermission, keepPlanned, syncReminders } from '@/reminders';
 import { ARABIC, colors } from '@/theme';
 
@@ -14,13 +16,20 @@ const theme = {
   colors: { ...DarkTheme.colors, primary: colors.sky, background: colors.night, card: colors.night, text: colors.ink, border: colors.line },
 };
 
+// So a link straight to the player still has the app behind it.
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function Layout() {
   useFonts({ [ARABIC]: require('../../assets/Amiri-Bold.ttf') });
 
   useEffect(() => {
     void start();
+    startListening();
     const stop = onSettingsChange(() => void syncReminders());
-    const app = AppState.addEventListener('change', (state) => state === 'active' && void syncReminders());
+    const app = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncReminders();
+      else keepPlace();
+    });
     return () => {
       stop();
       app.remove();
@@ -30,7 +39,10 @@ export default function Layout() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="light" />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.night } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="luajtesi" options={{ presentation: 'modal' }} dangerouslySingular />
+      </Stack>
     </ThemeProvider>
   );
 }
@@ -40,4 +52,18 @@ async function start() {
   if ((notifyAtTime || notifyBefore) && (await getPermission()) === 'unknown') await askPermission();
   await syncReminders();
   await keepPlanned();
+}
+
+/** The last recitation and the unfinished downloads are there as soon as the list is. */
+function startListening() {
+  startPlayer();
+  startDownloads();
+  const begin = () => {
+    if (recitations.get().items.length === 0) return;
+    stop();
+    resumeDownloads();
+    restore();
+  };
+  const stop = recitations.follow(begin);
+  void openList();
 }

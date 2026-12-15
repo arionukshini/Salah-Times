@@ -1,6 +1,6 @@
 {
   "name": "salah-times",
-  "version": "3.0.1",
+  "version": "3.2.0",
   "main": "index.ts",
   "dependencies": {
     "expo": "~58.1.3",
@@ -8,6 +8,7 @@
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.11",
     "expo-router": "~58.1.0",

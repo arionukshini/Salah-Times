@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { clock, extrasFor, nightFor, type Extra } from '@shared/prayer';
+import { clock, extrasFor, nightFor, prayerName, type Extra } from '@shared/prayer';
 
 import { CityMenu } from '@/components/city-menu';
 import { Icon } from '@/components/icon';
@@ -8,12 +8,14 @@ import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
 import { useNow } from '@/hooks/use-now';
 import { useSettings } from '@/hooks/use-settings';
+import { useTexts } from '@/texts';
 import { colors } from '@/theme';
 
 export function Extras() {
   const now = useNow('minute');
-  const { city } = useSettings();
-  const extras = extrasFor(now, city);
+  const settings = useSettings();
+  const { city } = settings;
+  const extras = extrasFor(now, city, settings);
   const { akshami, sabahu } = nightFor(now, city);
 
   return (
@@ -29,8 +31,8 @@ export function Extras() {
         <View style={{ padding: 16, gap: 16, borderRadius: 28, borderCurve: 'continuous', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel }}>
           <View style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <NightEnd name="Akshami" at={akshami} />
-              <NightEnd name="Sabahu" at={sabahu} />
+              <NightEnd name={prayerName('akshami', settings)} at={akshami} />
+              <NightEnd name={prayerName('sabahu', settings)} at={sabahu} />
             </View>
             <NightBar value={(now - akshami) / (sabahu - akshami)} />
           </View>
@@ -46,6 +48,7 @@ export function Extras() {
 }
 
 function ExtraRow({ extra, inside = false }: { extra: Extra; inside?: boolean }) {
+  const { say } = useTexts();
   return (
     <View
       accessible
@@ -70,7 +73,7 @@ function ExtraRow({ extra, inside = false }: { extra: Extra; inside?: boolean })
       <View style={{ alignItems: 'flex-end' }}>
         <Text style={{ fontSize: 20, fontWeight: '600', color: colors.sky, fontVariant: ['tabular-nums'] }}>{clock(extra.from)}</Text>
         {extra.to !== undefined && (
-          <Text style={{ fontSize: 15, fontWeight: '500', color: colors.sky, fontVariant: ['tabular-nums'] }}>deri {clock(extra.to)}</Text>
+          <Text style={{ fontSize: 15, fontWeight: '500', color: colors.sky, fontVariant: ['tabular-nums'] }}>{say('deri', 'until')} {clock(extra.to)}</Text>
         )}
       </View>
     </View>

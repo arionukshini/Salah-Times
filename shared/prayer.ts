@@ -28,13 +28,30 @@ export type ExtraId = 'lindja' | 'duha' | 'treta' | 'mesnata' | 'nata';
 export type Prayer = { id: PrayerId; name: string; at: number };
 export type Extra = { id: ExtraId; name: string; note: string; from: number; to?: number };
 
-const PRAYERS: { id: PrayerId; name: string }[] = [
-  { id: 'sabahu', name: 'Sabahu' },
-  { id: 'dreka', name: 'Dreka' },
-  { id: 'ikindia', name: 'Ikindia' },
-  { id: 'akshami', name: 'Akshami' },
-  { id: 'jacia', name: 'Jacia' },
-];
+/** What is shown in English. Without it everything is in Albanian. */
+export type English = { englishPrayers: boolean; englishText: boolean };
+
+const ALBANIAN: English = { englishPrayers: false, englishText: false };
+
+// Albanian and English, each followed by its form in "koha e sabahut".
+const NAMES: Record<PrayerId, [string, string, string, string]> = {
+  sabahu: ['Sabahu', 'sabahut', 'Fajr', 'Fajrit'],
+  dreka: ['Dreka', 'drekës', 'Dhuhr', 'Dhuhrit'],
+  ikindia: ['Ikindia', 'ikindisë', 'Asr', 'Asrit'],
+  akshami: ['Akshami', 'akshamit', 'Maghrib', 'Maghribit'],
+  jacia: ['Jacia', 'jacisë', 'Isha', 'Ishasë'],
+};
+
+const PRAYERS = Object.keys(NAMES) as PrayerId[];
+
+export function prayerName(id: PrayerId, english = ALBANIAN) {
+  return NAMES[id][english.englishPrayers ? 2 : 0];
+}
+
+/** The name inside an Albanian sentence: "sabahut", as in "koha e sabahut". */
+export function ofPrayer(id: PrayerId, english = ALBANIAN) {
+  return NAMES[id][english.englishPrayers ? 3 : 1];
+}
 
 /** Last Sunday of a month, as the day of the month. */
 function lastSunday(year: number, month: number) {
@@ -80,21 +97,51 @@ function readDay(now: number, shift: number, city: string) {
   return { sabahu: imsaku + 20 * MINUTE, lindja, dreka, ikindia, akshami, jacia };
 }
 
-export function prayersFor(now: number, city: string, shift = 0): Prayer[] {
+export function prayersFor(now: number, city: string, shift = 0, english = ALBANIAN): Prayer[] {
   const day = readDay(now, shift, city);
-  return PRAYERS.map((prayer) => ({ ...prayer, at: day[prayer.id] }));
+  return PRAYERS.map((id) => ({ id, name: prayerName(id, english), at: day[id] }));
 }
 
-export function extrasFor(now: number, city: string): Extra[] {
+export function extrasFor(now: number, city: string, english = ALBANIAN): Extra[] {
   const day = readDay(now, 0, city);
   const { akshami, sabahu } = nightFor(now, city);
   const night = sabahu - akshami;
+  const name = (albanian: string, other: string) => (english.englishPrayers ? other : albanian);
+  const say = (albanian: string, other: string) => (english.englishText ? other : albanian);
+  const of = (id: PrayerId) => ofPrayer(id, english);
+  const plain = (id: PrayerId) => prayerName(id, english);
   return [
-    { id: 'lindja', name: 'Lindja e diellit', note: 'Mbaron koha e sabahut', from: day.lindja },
-    { id: 'duha', name: 'Duha', note: '15 min pas lindjes, deri 10 min para drekës', from: day.lindja + 15 * MINUTE, to: day.dreka - 10 * MINUTE },
-    { id: 'treta', name: '1/3 e natës', note: 'Mbaron e treta e parë e natës', from: akshami + night / 3 },
-    { id: 'mesnata', name: 'Mesi i natës', note: 'Gjysma mes akshamit dhe sabahut', from: akshami + night / 2 },
-    { id: 'nata', name: 'Namazi i natës', note: 'Fillon e treta e fundit e natës', from: akshami + (night * 2) / 3 },
+    {
+      id: 'lindja',
+      name: name('Lindja e diellit', 'Sunrise'),
+      note: say(`Mbaron koha e ${of('sabahu')}`, `The time of ${plain('sabahu')} ends`),
+      from: day.lindja,
+    },
+    {
+      id: 'duha',
+      name: 'Duha',
+      note: say(`15 min pas lindjes, deri 10 min para ${of('dreka')}`, `15 min after sunrise, until 10 min before ${plain('dreka')}`),
+      from: day.lindja + 15 * MINUTE,
+      to: day.dreka - 10 * MINUTE,
+    },
+    {
+      id: 'treta',
+      name: name('1/3 e natës', '1/3 of the night'),
+      note: say('Mbaron e treta e parë e natës', 'The first third of the night ends'),
+      from: akshami + night / 3,
+    },
+    {
+      id: 'mesnata',
+      name: name('Mesi i natës', 'Middle of the night'),
+      note: say(`Gjysma mes ${of('akshami')} dhe ${of('sabahu')}`, `Halfway between ${plain('akshami')} and ${plain('sabahu')}`),
+      from: akshami + night / 2,
+    },
+    {
+      id: 'nata',
+      name: name('Namazi i natës', 'Night prayer'),
+      note: say('Fillon e treta e fundit e natës', 'The last third of the night begins'),
+      from: akshami + (night * 2) / 3,
+    },
   ];
 }
 
@@ -108,8 +155,8 @@ export function nightFor(now: number, city: string) {
  * The prayer whose time it is now and the one that comes next. From sunrise to dreka it is
  * not the time of any prayer, so there is no current one.
  */
-export function around(now: number, city: string) {
-  const all = [-1, 0, 1].flatMap((shift) => prayersFor(now, city, shift));
+export function around(now: number, city: string, english = ALBANIAN) {
+  const all = [-1, 0, 1].flatMap((shift) => prayersFor(now, city, shift, english));
   const index = all.findIndex((prayer) => prayer.at > now);
   const last = all[index - 1];
   const over = last.id === 'sabahu' && now >= readDay(now, 0, city).lindja;
@@ -124,8 +171,12 @@ export function countdown(ms: number) {
 
 const WEEKDAYS = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'];
 const MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+const ENGLISH_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ENGLISH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export function dateLabel(now: number) {
+export function dateLabel(now: number, english = ALBANIAN) {
   const date = kosovoDate(now);
-  return `${WEEKDAYS[date.getUTCDay()]}, ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  const weekday = (english.englishText ? ENGLISH_WEEKDAYS : WEEKDAYS)[date.getUTCDay()];
+  const month = (english.englishText ? ENGLISH_MONTHS : MONTHS)[date.getUTCMonth()];
+  return `${weekday}, ${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`;
 }

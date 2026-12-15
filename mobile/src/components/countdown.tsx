@@ -5,9 +5,9 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 import { countdown } from '@shared/prayer';
 
 import { Text } from '@/components/text';
+import { useTexts } from '@/texts';
 import { colors } from '@/theme';
 
-const UNITS = ['orë', 'min', 'sek'];
 const EASE = cubicBezier(0.23, 1, 0.32, 1);
 const ROLL_IN = { from: { opacity: 0, transform: [{ translateY: -14 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } };
 const ROLL_OUT = { from: { opacity: 1, transform: [{ translateY: 0 }] }, to: { opacity: 0, transform: [{ translateY: 14 }] } };
@@ -16,14 +16,16 @@ const ROLL_OUT = { from: { opacity: 1, transform: [{ translateY: 0 }] }, to: { o
 export function Countdown({ left, width }: { left: number; width: number }) {
   const size = Math.min(92, width / 4.25);
   const parts = countdown(left);
+  const { say } = useTexts();
+  const units = [say('orë', 'hrs'), 'min', say('sek', 'sec')];
   return (
     <View
       accessible
       accessibilityRole="timer"
-      accessibilityLabel={`${Number(parts[0])} orë ${Number(parts[1])} minuta`}
+      accessibilityLabel={`${Number(parts[0])} ${say('orë', 'hours')} ${Number(parts[1])} ${say('minuta', 'minutes')}`}
       style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {parts.map((part, index) => (
-        <View key={UNITS[index]} style={{ flexDirection: 'row' }}>
+        <View key={index} style={{ flexDirection: 'row' }}>
           {index > 0 && (
             <Text maxFontSizeMultiplier={1} style={{ fontSize: size * 0.86, lineHeight: size * 1.08, fontWeight: '600', color: colors.accent, marginRight: size * 0.06, marginLeft: -size * 0.06 }}>
               :
@@ -34,7 +36,7 @@ export function Countdown({ left, width }: { left: number; width: number }) {
               <Digit value={part[0]} size={size} />
               <Digit value={part[1]} size={size} />
             </View>
-            <Text style={{ fontSize: 13, color: colors.faint }}>{UNITS[index]}</Text>
+            <Text style={{ fontSize: 13, color: colors.faint }}>{units[index]}</Text>
           </View>
         </View>
       ))}

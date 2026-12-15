@@ -6,6 +6,7 @@ import { around, clockIn } from '@shared/prayer';
 
 import { getSettings } from '@/hooks/use-settings';
 import { planReminders } from '@/plan';
+import { texts } from '@/texts';
 
 // iOS keeps at most 64 planned notifications for an app. That is 6 to 12 days, and the
 // plan is made again whenever the app opens and now and then in the background.
@@ -66,12 +67,13 @@ export async function keepPlanned() {
 }
 
 export async function testReminder() {
-  const { city } = getSettings();
-  const { next } = around(Date.now(), city);
+  const settings = getSettings();
+  const { say } = texts();
+  const { next } = around(Date.now(), settings.city, settings);
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Njoftimet funksionojnë',
-      body: `${next.name} hyn në ${clockIn(next.at, city)}`,
+      title: say('Njoftimet funksionojnë', 'Notifications work'),
+      body: `${next.name} ${say('hyn në', 'begins at')} ${clockIn(next.at, settings.city)}`,
       sound: 'default',
     },
     trigger: null,

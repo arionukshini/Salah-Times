@@ -8,6 +8,9 @@
       ],
       "@shared/*": [
         "../shared/*"
+      ],
+      "@modules/*": [
+        "./modules/*"
       ]
     }
   },

@@ -1,5 +1,6 @@
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 
+import { FloatingPlayer } from '@/components/mini-player';
 import { Text } from '@/components/text';
 import { colors } from '@/theme';
 
@@ -15,6 +16,7 @@ export function AppTabs() {
   return (
     <Tabs style={{ flex: 1 }}>
       <TabSlot style={{ flex: 1 }} />
+      <FloatingPlayer />
       <TabList style={{ height: 83, paddingBottom: 34, alignItems: 'center', justifyContent: 'space-around', backgroundColor: colors.panel }}>
         {TABS.map(([name, href, label]) => (
           <TabTrigger key={name} name={name} href={href}>

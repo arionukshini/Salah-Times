@@ -92,6 +92,17 @@ namespace SalahTimes.Controls
             chosen.Height = hover.Height = PillHeight;
         }
 
+        /// <summary>The same pills with other words on them.</summary>
+        public void Rename(params string[] labels)
+        {
+            for (int i = 0; i < labels.Length; i++)
+            {
+                items[i].Text.Text = labels[i];
+                AutomationProperties.SetName(items[i].Button, labels[i]);
+            }
+            PlaceChosen();
+        }
+
         public void Select(int index) => items[index].Button.IsChecked = true;
 
         private void Choose(int index)

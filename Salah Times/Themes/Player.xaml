@@ -1,0 +1,212 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SalahTimes.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Theme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <BooleanToVisibilityConverter x:Key="Shown" />
+
+    <Style TargetType="ToolTip">
+        <Setter Property="FontFamily" Value="{StaticResource Sans}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="#0B1A2B" BorderBrush="#2E68BCFF" BorderThickness="1" CornerRadius="12" Padding="12,6">
+                        <ContentPresenter TextBlock.FontSize="13" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Round button of the player. Lights up under the mouse and gives way when pressed. -->
+    <Style x:Key="PlayerButton" TargetType="Button">
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="#EDF2F7" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="All" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+                        <Grid.RenderTransform>
+                            <ScaleTransform />
+                        </Grid.RenderTransform>
+                        <Border x:Name="Light" CornerRadius="24" Background="White" Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="All" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0.14" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.9" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.9" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The white one in the middle -->
+    <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
+        <Setter Property="Width" Value="80" />
+        <Setter Property="Height" Value="80" />
+        <Setter Property="Foreground" Value="{StaticResource Night}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="All" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform />
+                        </Grid.RenderTransform>
+                        <Ellipse Fill="White" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.06" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.06" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Heart of a recitation, in the list and in the player -->
+    <Style x:Key="HeartButton" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Content" Value="{Binding}" />
+        <Setter Property="AutomationProperties.Name" Value="{c:Say 'Shto te të preferuarat', 'Add to favorites'}" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Grid>
+                        <c:Icon Data="{StaticResource IconHeart}" Size="20" />
+                        <c:Icon Data="{StaticResource IconHeart}" Size="20" Filled="True" Foreground="{StaticResource Sky}"
+                                Visibility="{Binding Favorite, Converter={StaticResource Shown}}" />
+                    </Grid>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Favorite}" Value="True">
+                <Setter Property="AutomationProperties.Name" Value="{c:Say 'Hiqe nga të preferuarat', 'Remove from favorites'}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- One recitation in the list: cover, name, reciter, length -->
+    <Style x:Key="RecitationRow" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding FullName}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Reciter}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <c:LightBorder x:Name="Card" CornerRadius="20" Background="{StaticResource Panel}" Padding="9,9,16,9">
+                        <DockPanel>
+                            <c:RoundClip Radius="13" Width="60" Height="60">
+                                <Border Background="{StaticResource ArtFill}" />
+                                <c:Icon Data="{StaticResource IconQuran}" Size="22" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Border x:Name="Shade" Background="#99030A12" Opacity="0" />
+                                <c:Icon x:Name="Play" Data="{StaticResource IconPlay}" Filled="True" Size="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+                                <c:PlayingBars x:Name="Bars" Playing="{Binding Playing}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </c:RoundClip>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding LengthText}" FontSize="14" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular"
+                                       TextAlignment="Right" MinWidth="52" VerticalAlignment="Center" />
+                            <Button x:Name="Heart" DockPanel.Dock="Right" Style="{StaticResource HeartButton}" Tag="Heart" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Opacity="0" />
+                            <TextBlock x:Name="Arabic" DockPanel.Dock="Right" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft"
+                                       Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,-10,4,-10" />
+                            <StackPanel Margin="14,0,8,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="16" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Medium" /><Run Text="  " /><Run Text="{Binding Detail, Mode=OneWay}" FontSize="14" Foreground="{StaticResource Sky}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Reciter}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </c:LightBorder>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Favorite}" Value="True">
+                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                            <Setter TargetName="Shade" Property="Opacity" Value="1" />
+                            <Setter TargetName="Play" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Current}" Value="True">
+                            <Setter TargetName="Card" Property="Background" Value="#400F87F1" />
+                            <Setter TargetName="Arabic" Property="Foreground" Value="White" />
+                            <Setter TargetName="Shade" Property="Opacity" Value="1" />
+                            <Setter TargetName="Play" Property="Opacity" Value="0" />
+                            <Setter TargetName="Bars" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="Tag" Value="Narrow">
+                            <Setter TargetName="Arabic" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

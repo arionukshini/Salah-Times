@@ -23,6 +23,8 @@ namespace SalahTimes.Pages
                 cards[i] = new ExtraCard((Geometry)FindResource(Icons[i]), night: i >= 2);
                 (i < 2 ? Day : Night).Children.Add(cards[i]);
             }
+            StartName.Text = PrayerTimes.NameOf(PrayerId.Akshami) + "  ";
+            EndName.Text = PrayerTimes.NameOf(PrayerId.Sabahu) + "  ";
             SizeChanged += (sender, args) => Arrange(args.NewSize.Width);
             Loaded += (sender, args) =>
             {

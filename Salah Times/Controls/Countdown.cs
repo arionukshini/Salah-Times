@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using SalahTimes.Core;
 
 namespace SalahTimes.Controls
 {
@@ -10,13 +11,13 @@ namespace SalahTimes.Controls
     public sealed class Countdown : StackPanel
     {
         private const double LineHeight = 1.04;
-        private static readonly string[] Units = { "orë", "min", "sek" };
         private readonly Digit[] digits = new Digit[6];
         private readonly TextBlock[] colons = new TextBlock[2];
 
         public Countdown()
         {
             Orientation = Orientation.Horizontal;
+            string[] units = { Texts.Say("orë", "hrs"), "min", Texts.Say("sek", "sec") };
             for (int part = 0; part < 3; part++)
             {
                 if (part > 0)
@@ -36,7 +37,7 @@ namespace SalahTimes.Controls
                 column.Children.Add(pair);
                 column.Children.Add(new TextBlock
                 {
-                    Text = Units[part],
+                    Text = units[part],
                     FontSize = 13,
                     Foreground = Palette.Faint.Brush(),
                     HorizontalAlignment = HorizontalAlignment.Center

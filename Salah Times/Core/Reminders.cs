@@ -12,15 +12,6 @@ namespace SalahTimes.Core
         private static readonly TimeSpan TooLate = TimeSpan.FromMinutes(3);
         private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(20);
 
-        private static readonly Dictionary<PrayerId, string> OfPrayer = new Dictionary<PrayerId, string>
-        {
-            { PrayerId.Sabahu, "sabahut" },
-            { PrayerId.Dreka, "drekës" },
-            { PrayerId.Ikindia, "ikindisë" },
-            { PrayerId.Akshami, "akshamit" },
-            { PrayerId.Jacia, "jacisë" }
-        };
-
         private readonly AppSettings settings;
         private readonly Action<string, string> notify;
         private readonly Action<DateTime> ticked;
@@ -61,15 +52,15 @@ namespace SalahTimes.Core
                 string place = PrayerTimes.ClockIn(prayer.At, settings.City);
                 if (settings.NotifyAtTime)
                 {
-                    reminders.Add(new Reminder { Due = prayer.At, Title = $"Hyri koha e {OfPrayer[prayer.Id]}", Text = place });
+                    reminders.Add(new Reminder { Due = prayer.At, Title = Texts.Say($"Hyri koha e {PrayerTimes.Of(prayer.Id)}", $"It is time for {prayer.Name}"), Text = place });
                 }
                 if (settings.NotifyBefore)
                 {
                     reminders.Add(new Reminder
                     {
                         Due = prayer.At.AddMinutes(-settings.BeforeMinutes),
-                        Title = $"{prayer.Name} pas {settings.BeforeMinutes} minutash",
-                        Text = "Koha hyn në " + place
+                        Title = Texts.Say($"{prayer.Name} pas {settings.BeforeMinutes} minutash", $"{prayer.Name} in {settings.BeforeMinutes} minutes"),
+                        Text = Texts.Say("Koha hyn në ", "The time begins at ") + place
                     });
                 }
             }

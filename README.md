@@ -19,7 +19,9 @@ Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPh
 - A notification when a prayer time comes in, and one 5 to 30 minutes before it if you want
 - On Windows it keeps running next to the clock after the window is closed
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
-- Quran recitations by surah or by reciter (the recordings are coming later)
+- On Windows, a player for your own Quran recitations: choose a folder with MP3 files, then sort, search and play them
+- The app is in Albanian. On Windows the surah names are in English, and the prayer names and all other text can be too
+- Built-in recitations by surah or by reciter are coming later
 
 ## Download
 

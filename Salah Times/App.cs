@@ -22,6 +22,9 @@ namespace SalahTimes
         private Toasts toasts;
         private TrayIcon tray;
         private MainWindow window;
+        private Recitations recitations;
+        private AudioPlayer player;
+        private DispatcherTimer silence;
         private bool quitting;
 
         private App(EventWaitHandle showRequest, EventWaitHandle quitRequest)
@@ -32,6 +35,21 @@ namespace SalahTimes
         }
 
         internal static string VersionText => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+
+        internal Recitations Recitations => recitations ?? (recitations = new Recitations(RecitationSettings.Load()));
+
+        internal AudioPlayer Player
+        {
+            get
+            {
+                if (player == null)
+                {
+                    player = new AudioPlayer(Recitations.Settings);
+                    player.Changed += PlayerChanged;
+                }
+                return player;
+            }
+        }
 
         [STAThread]
         public static void Main(string[] args)
@@ -77,7 +95,7 @@ namespace SalahTimes
             base.OnStartup(e);
             Native.SetAppId(Toasts.AppId);
             settings = AppSettings.Load();
-            tray = new TrayIcon(OpenWindow, Quit);
+            tray = new TrayIcon(OpenWindow, () => Player.Toggle(), Quit);
             toasts = new Toasts(() => Dispatcher.BeginInvoke(new Action(OpenWindow)), tray.ShowBalloon);
             reminders = new Reminders(settings, toasts.Show, UpdateNext);
 
@@ -100,6 +118,7 @@ namespace SalahTimes
 
         protected override void OnExit(ExitEventArgs e)
         {
+            player?.Remember();
             tray.Dispose();
             base.OnExit(e);
         }
@@ -111,10 +130,21 @@ namespace SalahTimes
             reminders.Check();
         }
 
+        /// <summary>Brings the names and texts that are already on the screen up to date.</summary>
+        internal void LanguageChanged()
+        {
+            tray.Translate();
+            recitations?.Rename();
+            player?.Rename();
+            window?.Translate();
+        }
+
         internal void TestNotification()
         {
             Prayer next = PrayerTimes.Next(DateTime.UtcNow, settings.City);
-            toasts.Show("Njoftimet funksionojnë", $"{next.Name} hyn në {PrayerTimes.ClockIn(next.At, settings.City)}");
+            toasts.Show(
+                Texts.Say("Njoftimet funksionojnë", "Notifications work"),
+                $"{next.Name} {Texts.Say("hyn në", "begins at")} {PrayerTimes.ClockIn(next.At, settings.City)}");
         }
 
         private void OpenWindow()
@@ -144,11 +174,31 @@ namespace SalahTimes
         {
             window = null;
             settings.Save();
-            if (quitting) return;
+            // What is playing goes on without the window.
+            if (!quitting && !(settings.KeepInTray && Player.Playing)) Leave();
+        }
+
+        private void Leave()
+        {
             // WPF keeps about 100 MB once it has shown a window. A fresh start next to the clock
             // gives all of it back.
             if (settings.KeepInTray) Process.Start(Assembly.GetExecutingAssembly().Location, TrayArgument + " " + ClosedArgument);
             Shutdown();
+        }
+
+        private void PlayerChanged()
+        {
+            tray.SetPlayer(player.Current?.FullName, player.Playing);
+            if (window != null || player.Playing || silence != null) return;
+            // Paused without a window: wait a little, it may go on from the keyboard.
+            silence = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+            silence.Tick += (sender, args) =>
+            {
+                silence.Stop();
+                silence = null;
+                if (window == null && !player.Playing) Leave();
+            };
+            silence.Start();
         }
 
         private void ShowTrayHint()
@@ -156,7 +206,9 @@ namespace SalahTimes
             if (settings.TrayHintShown) return;
             settings.TrayHintShown = true;
             settings.Save();
-            toasts.Show("Salah Times vazhdon në sfond", "Hape nga ikona pranë orës. Mund ta ndalësh te Cilësimet.");
+            toasts.Show(
+                Texts.Say("Salah Times vazhdon në sfond", "Salah Times keeps running"),
+                Texts.Say("Hape nga ikona pranë orës. Mund ta ndalësh te Cilësimet.", "Open it from the icon next to the clock. You can turn this off in the settings."));
         }
 
         private void UpdateNext(DateTime now)
@@ -164,7 +216,8 @@ namespace SalahTimes
             Prayer next = PrayerTimes.Next(now, settings.City);
             var left = TimeSpan.FromMinutes(Math.Ceiling((next.At - now).TotalMinutes));
             string text = $"{next.Name} {PrayerTimes.Clock(next.At)}";
-            tray.SetNext(text, left.Hours > 0 ? $"edhe {left.Hours} orë {left.Minutes} min" : $"edhe {left.Minutes} min");
+            string hours = left.Hours > 0 ? $"{left.Hours} {Texts.Say("orë", "h")} " : "";
+            tray.SetNext(text, Texts.Say($"edhe {hours}{left.Minutes} min", $"{hours}{left.Minutes} min left"));
             if (window != null) window.Title = $"{text} – Salah Times";
         }
 

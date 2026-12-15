@@ -1,0 +1,164 @@
+<UserControl x:Class="SalahTimes.Pages.PlayerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             Foreground="White" KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Resources>
+        <ResourceDictionary Source="../Themes/Player.xaml" />
+    </UserControl.Resources>
+
+    <Grid Background="#060D16">
+        <!-- The light of the cover. The old one stays below while the new one fades in. -->
+        <Image x:Name="OldGlow" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+        <Image x:Name="NewGlow" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+        <Rectangle IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush x:Name="Shade" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#1A030A12" />
+                    <GradientStop Offset="1" Color="#73030A12" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="20,14,20,0">
+                <Button x:Name="Close" Style="{StaticResource PlayerButton}" HorizontalAlignment="Left" AutomationProperties.Name="{c:Say 'Kthehu te lista', 'Back to the list'}">
+                    <c:Icon Data="{StaticResource IconChevronDown}" Size="24" />
+                </Button>
+                <TextBlock x:Name="Place" FontSize="14" FontWeight="Medium" Foreground="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+
+            <c:SmoothScroll x:Name="Scroll">
+                <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
+                    <Grid x:Name="Body" MaxWidth="1240" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="CoverColumn" Width="Auto" />
+                            <ColumnDefinition x:Name="SideColumn" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Left: cover and names -->
+                        <StackPanel x:Name="Left" VerticalAlignment="Center">
+                            <Grid x:Name="CoverBox">
+                                <Border CornerRadius="28" Background="#40000000" Margin="14,20,14,-6">
+                                    <Border.Effect>
+                                        <BlurEffect Radius="36" />
+                                    </Border.Effect>
+                                </Border>
+                                <c:RoundClip Radius="28">
+                                    <Border Background="{StaticResource ArtFill}" />
+                                    <c:StarArt Seed="4" Margin="-60" Opacity="0.12" />
+                                    <c:Icon Data="{StaticResource IconQuran}" Size="72" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Image x:Name="OldCover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image x:Name="NewCover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </c:RoundClip>
+                            </Grid>
+                            <DockPanel x:Name="Names" Margin="4,20,0,0">
+                                <Button x:Name="Heart" DockPanel.Dock="Right" Style="{StaticResource HeartButton}" Width="48" Height="48" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="Title" FontSize="26" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="Reciter" FontSize="17" Foreground="#BFFFFFFF" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+
+                        <!-- Right: the controls -->
+                        <StackPanel x:Name="Side" VerticalAlignment="Center">
+                            <StackPanel x:Name="SurahBox" Margin="0,0,0,6">
+                                <TextBlock x:Name="Arabic" FontFamily="{StaticResource Arabic}" FontSize="64" FontWeight="Bold" FlowDirection="RightToLeft" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           LineHeight="96" LineStackingStrategy="BlockLineHeight" />
+                                <TextBlock x:Name="SurahNote" FontSize="15" Foreground="#B3FFFFFF" TextAlignment="Center" />
+                            </StackPanel>
+
+                            <c:Scrubber x:Name="Seek" Height="118" SmallChange="10" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{c:Say 'Vendi në recitim', 'Place in the recitation'}" />
+                            <Grid Margin="0,10,0,0" TextElement.FontSize="14" TextElement.Foreground="#CCFFFFFF">
+                                <TextBlock x:Name="Elapsed" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock x:Name="Problem" HorizontalAlignment="Center" Foreground="White" FontWeight="Medium" Text="{c:Say 'Ky skedar nuk u hap', 'This file could not be opened'}" Visibility="Collapsed" />
+                                <TextBlock x:Name="Remaining" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular" />
+                            </Grid>
+
+                            <StackPanel x:Name="Transport" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                                <Button x:Name="Shuffle" Style="{StaticResource PlayerButton}" AutomationProperties.Name="{c:Say 'Përziej', 'Shuffle'}">
+                                    <c:Icon x:Name="ShuffleIcon" Data="{StaticResource IconShuffle}" Size="21" />
+                                </Button>
+                                <Button x:Name="Back10" Style="{StaticResource PlayerButton}" Margin="6,0,0,0" AutomationProperties.Name="{c:Say '10 sekonda mbrapa', 'Back 10 seconds'}">
+                                    <Grid>
+                                        <c:Icon Data="{StaticResource IconBack}" Size="28" Thickness="1.7" />
+                                        <TextBlock Text="10" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="Previous" Style="{StaticResource PlayerButton}" Margin="6,0,0,0" AutomationProperties.Name="{c:Say 'Recitimi i mëparshëm', 'Previous recitation'}">
+                                    <c:Icon Data="{StaticResource IconPrevious}" Filled="True" Size="24" />
+                                </Button>
+                                <Button x:Name="Play" Style="{StaticResource PlayButton}" Margin="16,0">
+                                    <c:Icon x:Name="PlayIcon" Data="{StaticResource IconPlay}" Filled="True" Size="30" />
+                                </Button>
+                                <Button x:Name="Next" Style="{StaticResource PlayerButton}" AutomationProperties.Name="{c:Say 'Recitimi tjetër', 'Next recitation'}">
+                                    <c:Icon Data="{StaticResource IconNext}" Filled="True" Size="24" />
+                                </Button>
+                                <Button x:Name="Forward10" Style="{StaticResource PlayerButton}" Margin="6,0,0,0" AutomationProperties.Name="{c:Say '10 sekonda para', 'Forward 10 seconds'}">
+                                    <Grid>
+                                        <c:Icon Data="{StaticResource IconForward}" Size="28" Thickness="1.7" />
+                                        <TextBlock Text="10" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="Repeat" Style="{StaticResource PlayerButton}" Margin="6,0,0,0">
+                                    <c:Icon x:Name="RepeatIcon" Data="{StaticResource IconRepeat}" Size="21" />
+                                </Button>
+                            </StackPanel>
+
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="1000*" MaxWidth="190" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="Mute" Style="{StaticResource PlayerButton}" Width="44" Height="44" Margin="-8,0,2,0" AutomationProperties.Name="{c:Say 'Pa zë', 'Mute'}">
+                                    <c:Icon x:Name="MuteIcon" Data="{StaticResource IconVolume}" Size="21" />
+                                </Button>
+                                <Button x:Name="Sleep" Grid.Column="4" Style="{StaticResource PlayerButton}" Width="NaN" MinWidth="44" Height="44" Padding="12,0" Margin="2,0,-6,0" AutomationProperties.Name="{c:Say 'Ndalo vetë pas një kohe', 'Sleep timer'}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource IconTimer}" Size="20" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="SleepText" FontSize="14" FontWeight="Medium" Margin="8,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="Speed" Grid.Column="3" Style="{StaticResource PlayerButton}" Width="NaN" MinWidth="44" Height="44" Padding="12,0" Margin="16,0,0,0" AutomationProperties.Name="{c:Say 'Shpejtësia', 'Speed'}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource IconSpeed}" Size="20" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="SpeedText" FontSize="14" FontWeight="Medium" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <c:Scrubber x:Name="Volume" Grid.Column="1" Live="True" Maximum="1" SmallChange="0.05" Height="32" VerticalAlignment="Center"
+                                            FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{c:Say 'Volumi', 'Volume'}" />
+                            </Grid>
+
+                            <!-- What comes after this one -->
+                            <Button x:Name="Following" Style="{StaticResource BareButton}" Margin="0,18,0,0">
+                                <Border CornerRadius="20" Background="#1AFFFFFF" Padding="9,9,18,9">
+                                    <DockPanel>
+                                        <c:RoundClip Radius="12" Width="48" Height="48">
+                                            <Border Background="{StaticResource ArtFill}" />
+                                            <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </c:RoundClip>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding LengthText}" FontSize="14" Foreground="#B3FFFFFF" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                                        <StackPanel Margin="14,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{c:Say 'Më pas', 'Up next'}" FontSize="13" Foreground="#99FFFFFF" />
+                                            <TextBlock FontSize="15" Foreground="White" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding FullName, Mode=OneWay}" FontWeight="Medium" /><Run Text="  " /><Run Text="{Binding Reciter, Mode=OneWay}" Foreground="#B3FFFFFF" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </c:SmoothScroll>
+        </DockPanel>
+    </Grid>
+</UserControl>

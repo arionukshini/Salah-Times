@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace SalahTimes.Core
@@ -29,8 +30,9 @@ namespace SalahTimes.Core
     public sealed class Prayer
     {
         public PrayerId Id;
-        public string Name;
         public DateTime At;
+
+        public string Name => PrayerTimes.NameOf(Id);
     }
 
     public sealed class Extra
@@ -64,6 +66,16 @@ namespace SalahTimes.Core
             new City("Vushtrria", -1)
         };
 
+        // Albanian and English, each followed by its form in "koha e sabahut".
+        private static readonly string[][] Names =
+        {
+            new[] { "Sabahu", "sabahut", "Fajr", "Fajrit" },
+            new[] { "Dreka", "drekës", "Dhuhr", "Dhuhrit" },
+            new[] { "Ikindia", "ikindisë", "Asr", "Asrit" },
+            new[] { "Akshami", "akshamit", "Maghrib", "Maghribit" },
+            new[] { "Jacia", "jacisë", "Isha", "Ishasë" }
+        };
+
         private static readonly string[] Weekdays = { "E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë" };
 
         private static readonly string[] Months =
@@ -75,6 +87,11 @@ namespace SalahTimes.Core
         // Month and day -> imsaku, sunrise, dreka, ikindia, akshami, jacia in minutes, winter time.
         private static readonly Dictionary<string, int[]> Table =
             Json.Embedded<Dictionary<string, int[]>>("prayer-times.json");
+
+        public static string NameOf(PrayerId id) => Names[(int)id][Texts.Current.EnglishPrayers ? 2 : 0];
+
+        /// <summary>The name inside an Albanian sentence: "sabahut", as in "koha e sabahut".</summary>
+        public static string Of(PrayerId id) => Names[(int)id][Texts.Current.EnglishPrayers ? 3 : 1];
 
         public static City FindCity(string name) => Cities.FirstOrDefault(city => city.Name == name) ?? Cities[0];
 
@@ -96,11 +113,11 @@ namespace SalahTimes.Core
             DateTime[] day = ReadDay(now, city, shift);
             return new[]
             {
-                new Prayer { Id = PrayerId.Sabahu, Name = "Sabahu", At = day[0] },
-                new Prayer { Id = PrayerId.Dreka, Name = "Dreka", At = day[2] },
-                new Prayer { Id = PrayerId.Ikindia, Name = "Ikindia", At = day[3] },
-                new Prayer { Id = PrayerId.Akshami, Name = "Akshami", At = day[4] },
-                new Prayer { Id = PrayerId.Jacia, Name = "Jacia", At = day[5] }
+                new Prayer { Id = PrayerId.Sabahu, At = day[0] },
+                new Prayer { Id = PrayerId.Dreka, At = day[2] },
+                new Prayer { Id = PrayerId.Ikindia, At = day[3] },
+                new Prayer { Id = PrayerId.Akshami, At = day[4] },
+                new Prayer { Id = PrayerId.Jacia, At = day[5] }
             };
         }
 
@@ -110,15 +127,18 @@ namespace SalahTimes.Core
             DateTime sunrise = day[1], dreka = day[2];
             (DateTime akshami, DateTime sabahu) = NightFor(now, city);
             TimeSpan night = sabahu - akshami;
+            string fajr = NameOf(PrayerId.Sabahu);
             return new[]
             {
-                new Extra { Id = ExtraId.Lindja, Name = "Lindja e diellit", Note = "Mbaron koha e sabahut", From = sunrise },
-                new Extra { Id = ExtraId.Duha, Name = "Duha", Note = "15 min pas lindjes, deri 10 min para drekës", From = sunrise.AddMinutes(15), To = dreka.AddMinutes(-10) },
-                new Extra { Id = ExtraId.Treta, Name = "1/3 e natës", Note = "Mbaron e treta e parë e natës", From = akshami + Part(night, 1, 3) },
-                new Extra { Id = ExtraId.Mesnata, Name = "Mesi i natës", Note = "Gjysma mes akshamit dhe sabahut", From = akshami + Part(night, 1, 2) },
-                new Extra { Id = ExtraId.Nata, Name = "Namazi i natës", Note = "Fillon e treta e fundit e natës", From = akshami + Part(night, 2, 3) }
+                new Extra { Id = ExtraId.Lindja, Name = Name("Lindja e diellit", "Sunrise"), Note = Texts.Say($"Mbaron koha e {Of(PrayerId.Sabahu)}", $"The time of {fajr} ends"), From = sunrise },
+                new Extra { Id = ExtraId.Duha, Name = "Duha", Note = Texts.Say($"15 min pas lindjes, deri 10 min para {Of(PrayerId.Dreka)}", $"15 min after sunrise, until 10 min before {NameOf(PrayerId.Dreka)}"), From = sunrise.AddMinutes(15), To = dreka.AddMinutes(-10) },
+                new Extra { Id = ExtraId.Treta, Name = Name("1/3 e natës", "1/3 of the night"), Note = Texts.Say("Mbaron e treta e parë e natës", "The first third of the night ends"), From = akshami + Part(night, 1, 3) },
+                new Extra { Id = ExtraId.Mesnata, Name = Name("Mesi i natës", "Middle of the night"), Note = Texts.Say($"Gjysma mes {Of(PrayerId.Akshami)} dhe {Of(PrayerId.Sabahu)}", $"Halfway between {NameOf(PrayerId.Akshami)} and {fajr}"), From = akshami + Part(night, 1, 2) },
+                new Extra { Id = ExtraId.Nata, Name = Name("Namazi i natës", "Night prayer"), Note = Texts.Say("Fillon e treta e fundit e natës", "The last third of the night begins"), From = akshami + Part(night, 2, 3) }
             };
         }
+
+        private static string Name(string albanian, string english) => Texts.Current.EnglishPrayers ? english : albanian;
 
         /// <summary>Akshami to sabahu: the night we are in, also after midnight, or else the coming one.</summary>
         public static (DateTime Akshami, DateTime Sabahu) NightFor(DateTime now, City city)
@@ -140,7 +160,9 @@ namespace SalahTimes.Core
         public static string DateLabel(DateTime now)
         {
             DateTime date = Local(now);
-            return $"{Weekdays[(int)date.DayOfWeek]}, {date.Day} {Months[date.Month - 1]} {date.Year}";
+            return Texts.Say(
+                $"{Weekdays[(int)date.DayOfWeek]}, {date.Day} {Months[date.Month - 1]} {date.Year}",
+                date.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture));
         }
 
         /// <summary>Sabahu, sunrise, dreka, ikindia, akshami and jacia of one day in Kosovo.</summary>

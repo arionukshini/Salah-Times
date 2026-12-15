@@ -42,7 +42,7 @@ namespace SalahTimes.Pages
             bool tomorrow = next.At > today[4].At;
             Date.Text = PrayerTimes.DateLabel(now);
             NextName.Text = next.Name;
-            NextTime.Text = (tomorrow ? "nesër në " : "sot në ") + PrayerTimes.Clock(next.At);
+            NextTime.Text = (tomorrow ? Texts.Say("nesër në ", "tomorrow at ") : Texts.Say("sot në ", "today at ")) + PrayerTimes.Clock(next.At);
             Sun.Update(now, today, PrayerTimes.ExtrasFor(now, city)[0].From);
             for (int i = 0; i < cards.Length; i++)
             {

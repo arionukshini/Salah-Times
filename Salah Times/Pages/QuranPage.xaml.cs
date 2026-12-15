@@ -1,7 +1,5 @@
 using System;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,10 +20,13 @@ namespace SalahTimes.Pages
             InitializeComponent();
             view = Sections;
 
-            BySurah.DataContext = new Section("Sipas sures", Quran.Surahs.Length + " sure", "السور", 1, (Geometry)FindResource("IconQuran"));
-            ByReciter.DataContext = new Section("Sipas recituesit", Quran.Reciters.Length + " recitues", "القراء", 5, (Geometry)FindResource("IconAudio"));
+            BySurah.DataContext = new Section(Texts.Say("Sipas sures", "By surah"), Quran.Surahs.Length + Texts.Say(" sure", " surahs"), "السور", 1, (Geometry)FindResource("IconQuran"));
+            ByReciter.DataContext = new Section(Texts.Say("Sipas recituesit", "By reciter"), Quran.Reciters.Length + Texts.Say(" recitues", " reciters"), "القراء", 5, (Geometry)FindResource("IconAudio"));
+            MyRecitations.DataContext = new Section(Texts.Say("Recitimet", "Recitations"), Texts.Say("Të zgjedhura, nga dosja jote", "Hand-picked, from your folder"), "التلاوات", 3, (Geometry)FindResource("IconHeadphones"));
             BySurah.Click += (sender, args) => Open(SurahView);
             ByReciter.Click += (sender, args) => Open(ReciterView);
+            MyRecitations.Click += (sender, args) => Open(RecitationView);
+            RecitationView.Closed += () => Open(Sections);
             SurahBack.Click += (sender, args) => Open(Sections);
             ReciterBack.Click += (sender, args) => Open(Sections);
 
@@ -78,6 +79,7 @@ namespace SalahTimes.Pages
             next.IsHitTestVisible = true;
             Zoom(next, deeper ? 0.97 : 1.02, 1, 0, 1, Motion.Normal, null);
             if (next == SurahView) Search.Focus();
+            if (next == RecitationView) RecitationView.Open();
         }
 
         private static void Zoom(FrameworkElement element, double fromScale, double toScale, double fromOpacity, double toOpacity, int ms, Action done)
@@ -123,14 +125,14 @@ namespace SalahTimes.Pages
         private void Filter()
         {
             string typed = Search.Text.Trim();
-            string wanted = Plain(typed);
+            string wanted = Quran.Plain(typed);
             bool any = false;
             foreach (FrameworkElement row in SurahList.Children)
             {
                 var item = (Surah)row.DataContext;
                 bool match = typed.Length == 0
                     || item.Number.ToString() == typed
-                    || (wanted.Length > 0 && Plain(item.Name).Contains(wanted))
+                    || (wanted.Length > 0 && Quran.Plain($"Surah {item.English} {item.Albanian}").Contains(wanted))
                     || item.Arabic.Contains(typed);
                 row.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
                 any |= match;
@@ -138,19 +140,14 @@ namespace SalahTimes.Pages
             SearchHint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             SearchClear.Visibility = Search.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             NoSurah.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
-            NoSurah.Text = $"Nuk ka sure me emrin „{typed}“.";
+            NoSurah.Text = Texts.Say($"Nuk ka sure me emrin „{typed}“.", $"There is no surah called “{typed}”.");
             SurahScroll.ScrollToTop();
         }
 
-        /// <summary>"El-Fet'h" and "elfeth" are the same when searching.</summary>
-        private static string Plain(string text) => new string(text.Normalize(NormalizationForm.FormD)
-            .Where(letter => char.IsLetterOrDigit(letter) && CharUnicodeInfo.GetUnicodeCategory(letter) != UnicodeCategory.NonSpacingMark)
-            .Select(char.ToLowerInvariant).ToArray());
-
         private void ShowChoice()
         {
-            Fill(ChosenSurah, surah?.Name, "Zgjidh suren");
-            Fill(ChosenReciter, reciter?.Name, "Zgjidh recituesin");
+            Fill(ChosenSurah, surah?.Name, Texts.Say("Zgjidh suren", "Choose a surah"));
+            Fill(ChosenReciter, reciter?.Name, Texts.Say("Zgjidh recituesin", "Choose a reciter"));
             if (Player.Visibility == Visibility.Visible) return;
             Player.Visibility = Visibility.Visible;
             Player.Enter(y: 100);
@@ -182,14 +179,16 @@ namespace SalahTimes.Pages
         private void Arrange(double width)
         {
             bool narrow = width < 700;
-            SectionPanel.Vertical = width < 920;
-            BySurah.FontSize = ByReciter.FontSize = width < 1000 ? 40 : 58; // the Arabic word
-            SectionPanel.Gap = narrow ? 12 : 16;
+            bool stacked = width < 920;
+            FirstSections.Vertical = stacked;
+            GrowPanel.SetGrow(FirstSections, stacked ? 2 : 1.6);
+            BySurah.FontSize = ByReciter.FontSize = MyRecitations.FontSize = width < 1000 ? 40 : 58; // the Arabic word
+            SectionPanel.Gap = FirstSections.Gap = narrow ? 12 : 16;
             ReciterList.Columns = width < 480 ? 2 : 0;
             ReciterList.Gap = narrow ? 12 : 18;
             SurahHead.Width = ReciterHead.Width = Math.Min(1180, Math.Max(0, width - 40));
             SearchBox.Width = width < 620 ? Math.Max(200, width - 40) : 300;
-            Soon.Text = width < 620 ? "Së shpejti" : "Audio së shpejti";
+            Soon.Text = width < 620 ? Texts.Say("Së shpejti", "Soon") : Texts.Say("Audio së shpejti", "Audio coming soon");
             Dot.Visibility = width < 620 ? Visibility.Collapsed : Visibility.Visible;
         }
 

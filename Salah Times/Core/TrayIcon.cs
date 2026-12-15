@@ -9,8 +9,11 @@ namespace SalahTimes.Core
     {
         private readonly NotifyIcon icon;
         private readonly ToolStripMenuItem next;
+        private readonly ToolStripItem play;
+        private readonly ToolStripItem show;
+        private readonly ToolStripItem quit;
 
-        public TrayIcon(Action open, Action exit)
+        public TrayIcon(Action open, Action togglePlayer, Action exit)
         {
             next = new ToolStripMenuItem { Enabled = false };
             var menu = new ContextMenuStrip
@@ -22,8 +25,11 @@ namespace SalahTimes.Core
             };
             menu.Items.Add(next);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Hape Salah Times", null, (sender, args) => open());
-            menu.Items.Add("Dil", null, (sender, args) => exit());
+            play = menu.Items.Add("", null, (sender, args) => togglePlayer());
+            play.Available = false;
+            show = menu.Items.Add("", null, (sender, args) => open());
+            quit = menu.Items.Add("", null, (sender, args) => exit());
+            Translate();
             foreach (ToolStripItem item in menu.Items) item.Padding = new Padding(8, 5, 8, 5);
             menu.HandleCreated += (sender, args) => Native.RoundCorners(menu.Handle);
 
@@ -43,10 +49,23 @@ namespace SalahTimes.Core
             set => icon.Visible = value;
         }
 
+        public void Translate()
+        {
+            show.Text = Texts.Say("Hape Salah Times", "Open Salah Times");
+            quit.Text = Texts.Say("Dil", "Quit");
+        }
+
         public void SetNext(string prayer, string remaining)
         {
             next.Text = prayer;
             icon.Text = $"{prayer}\n{remaining}";
+        }
+
+        /// <summary>Lets the recitation be paused from the menu, also while the window is closed.</summary>
+        public void SetPlayer(string name, bool playing)
+        {
+            play.Available = name != null;
+            play.Text = (playing ? Texts.Say("Ndale: ", "Pause: ") : Texts.Say("Vazhdo: ", "Resume: ")) + name?.Replace("&", "&&");
         }
 
         public void ShowBalloon(string title, string text)

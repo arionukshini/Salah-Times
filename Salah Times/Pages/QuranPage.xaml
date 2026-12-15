@@ -1,19 +1,23 @@
 <UserControl x:Class="SalahTimes.Pages.QuranPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:SalahTimes.Controls">
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             xmlns:p="clr-namespace:SalahTimes.Pages">
     <UserControl.Resources>
         <ResourceDictionary Source="../Themes/Quran.xaml" />
     </UserControl.Resources>
 
     <Grid>
         <Grid x:Name="Views">
-            <!-- The two sections -->
+            <!-- The three sections -->
             <c:SmoothScroll x:Name="Sections">
                 <Grid MinHeight="{Binding ViewportHeight, ElementName=Sections}">
-                    <c:GrowPanel x:Name="SectionPanel" MaxWidth="1180" MinHeight="420" Margin="20,4,20,24">
-                        <Button x:Name="BySurah" Style="{StaticResource SectionCard}" />
-                        <Button x:Name="ByReciter" Style="{StaticResource SectionCard}" />
+                    <c:GrowPanel x:Name="SectionPanel" Vertical="True" MaxWidth="1180" MinHeight="560" Margin="20,4,20,24">
+                        <c:GrowPanel x:Name="FirstSections" c:GrowPanel.Grow="1.6">
+                            <Button x:Name="BySurah" Style="{StaticResource SectionCard}" />
+                            <Button x:Name="ByReciter" Style="{StaticResource SectionCard}" />
+                        </c:GrowPanel>
+                        <Button x:Name="MyRecitations" Style="{StaticResource SectionCard}" />
                     </c:GrowPanel>
                 </Grid>
             </c:SmoothScroll>
@@ -21,23 +25,23 @@
             <!-- All surahs -->
             <DockPanel x:Name="SurahView" Visibility="Collapsed">
                 <WrapPanel x:Name="SurahHead" DockPanel.Dock="Top" MaxWidth="1180" Margin="20,4,20,6">
-                    <Button x:Name="SurahBack" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="Kthehu">
+                    <Button x:Name="SurahBack" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
                         <c:Icon Data="{StaticResource IconArrowLeft}" />
                     </Button>
-                    <TextBlock Text="Sipas sures" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,24,8" />
+                    <TextBlock Text="{c:Say 'Sipas sures', 'By surah'}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,24,8" />
                     <Grid x:Name="SearchBox" Width="300" Height="44" Margin="0,0,0,8">
                         <Border x:Name="SearchEdge" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
                         <c:Icon Data="{StaticResource IconSearch}" Size="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0" />
-                        <TextBlock x:Name="SearchHint" Text="Kërko suren" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="46,0" IsHitTestVisible="False" />
+                        <TextBlock x:Name="SearchHint" Text="{c:Say 'Kërko suren', 'Search for a surah'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="46,0" IsHitTestVisible="False" />
                         <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Sky}" SelectionBrush="{StaticResource Accent}"
-                                 VerticalContentAlignment="Center" Margin="44,0,44,0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="Kërko suren">
+                                 VerticalContentAlignment="Center" Margin="44,0,44,0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{c:Say 'Kërko suren', 'Search for a surah'}">
                             <TextBox.Template>
                                 <ControlTemplate TargetType="TextBox">
                                     <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
                                 </ControlTemplate>
                             </TextBox.Template>
                         </TextBox>
-                        <Button x:Name="SearchClear" Style="{StaticResource TextButton}" Width="40" HorizontalAlignment="Right" Margin="0,0,2,0" Visibility="Collapsed" AutomationProperties.Name="Pastro kërkimin">
+                        <Button x:Name="SearchClear" Style="{StaticResource TextButton}" Width="40" HorizontalAlignment="Right" Margin="0,0,2,0" Visibility="Collapsed" AutomationProperties.Name="{c:Say 'Pastro kërkimin', 'Clear the search'}">
                             <c:Icon Data="{StaticResource IconClose}" Size="16" Margin="12,14" />
                         </Button>
                     </Grid>
@@ -51,13 +55,16 @@
                 </Grid>
             </DockPanel>
 
+            <!-- The user's own recordings -->
+            <p:RecitationsView x:Name="RecitationView" Visibility="Collapsed" />
+
             <!-- All reciters -->
             <DockPanel x:Name="ReciterView" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="ReciterHead" MaxWidth="1180" Margin="20,4,20,6">
-                    <Button x:Name="ReciterBack" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="Kthehu">
+                    <Button x:Name="ReciterBack" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
                         <c:Icon Data="{StaticResource IconArrowLeft}" />
                     </Button>
-                    <TextBlock Text="Sipas recituesit" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,0,8" />
+                    <TextBlock Text="{c:Say 'Sipas recituesit', 'By reciter'}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,0,8" />
                 </StackPanel>
                 <Grid>
                     <c:SmoothScroll x:Name="ReciterScroll">
@@ -74,7 +81,7 @@
                 <Border Width="48" Height="48" CornerRadius="24" Background="{StaticResource Accent}">
                     <c:Icon Data="{StaticResource IconAudio}" Size="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <Button x:Name="PlayerClose" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Foreground="{StaticResource Muted}" Width="44" AutomationProperties.Name="Mbyll">
+                <Button x:Name="PlayerClose" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Foreground="{StaticResource Muted}" Width="44" AutomationProperties.Name="{c:Say 'Mbyll', 'Close'}">
                     <c:Icon Data="{StaticResource IconClose}" Size="18" Margin="13,15" />
                 </Button>
                 <Border DockPanel.Dock="Right" CornerRadius="16" Background="#330F87F1" Padding="13,6" VerticalAlignment="Center">

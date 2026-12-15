@@ -5,7 +5,7 @@
         Title="Salah Times" Icon="icon.ico" Background="{StaticResource Night}" Foreground="{StaticResource Ink}"
         FontFamily="{StaticResource Sans}" FontSize="15" MinWidth="440" MinHeight="560"
         UseLayoutRounding="True" TextOptions.TextHintingMode="Fixed" WindowStartupLocation="CenterScreen">
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.Background>
             <RadialGradientBrush Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.75" RadiusY="0.55">
                 <GradientStop Offset="0" Color="#051629" />
@@ -15,6 +15,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Grid x:Name="Bar" Margin="20,14">
@@ -22,8 +23,8 @@
                 <Image Source="Themes/logo.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock x:Name="BrandName" Text="Salah Times" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" />
             </StackPanel>
-            <c:PillTabs x:Name="Tabs" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Menyja kryesore" />
-            <c:CityPicker x:Name="Cities" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="Qyteti" />
+            <c:PillTabs x:Name="Tabs" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{c:Say 'Menyja kryesore', 'Main menu'}" />
+            <c:CityPicker x:Name="Cities" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="{c:Say 'Qyteti', 'City'}" />
         </Grid>
 
         <Grid x:Name="Pages" Grid.Row="1" ClipToBounds="True" />

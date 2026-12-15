@@ -29,6 +29,10 @@ namespace SalahTimes.Core
         [DataMember(Name = "windowHeight")] public double WindowHeight;
         [DataMember(Name = "windowMaximized")] public bool WindowMaximized;
 
+        [DataMember(Name = "englishQuran")] public bool EnglishQuran { get => Texts.Current.EnglishQuran; set => Texts.Current.EnglishQuran = value; }
+        [DataMember(Name = "englishPrayers")] public bool EnglishPrayers { get => Texts.Current.EnglishPrayers; set => Texts.Current.EnglishPrayers = value; }
+        [DataMember(Name = "englishText")] public bool EnglishText { get => Texts.Current.EnglishText; set => Texts.Current.EnglishText = value; }
+
         private AppSettings() => SetDefaults(default);
 
         public City City
@@ -61,28 +65,14 @@ namespace SalahTimes.Core
 
         public static AppSettings Load()
         {
-            AppSettings settings = ReadFile() ?? new AppSettings { cityName = ReadOldCity() };
+            AppSettings settings = Json.Load<AppSettings>(FilePath) ?? new AppSettings { cityName = ReadOldCity() };
             if (!LeadTimes.Contains(settings.BeforeMinutes)) settings.BeforeMinutes = 10;
             // The app is portable, so follow it when its folder was moved.
             if (settings.StartWithWindows) settings.StartWithWindows = true;
             return settings;
         }
 
-        public void Save()
-        {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                string draft = FilePath + ".new";
-                using (FileStream stream = File.Create(draft)) Json.Write(stream, this);
-                if (File.Exists(FilePath)) File.Replace(draft, FilePath, null);
-                else File.Move(draft, FilePath);
-            }
-            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
-            {
-                // The choice still holds until the app closes.
-            }
-        }
+        public void Save() => Json.Save(FilePath, this);
 
         [OnDeserializing]
         private void SetDefaults(StreamingContext context)
@@ -90,18 +80,7 @@ namespace SalahTimes.Core
             NotifyAtTime = true;
             BeforeMinutes = 10;
             KeepInTray = true;
-        }
-
-        private static AppSettings ReadFile()
-        {
-            try
-            {
-                using (FileStream stream = File.OpenRead(FilePath)) return Json.Read<AppSettings>(stream);
-            }
-            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is SerializationException)
-            {
-                return null;
-            }
+            EnglishQuran = true;
         }
 
         /// <summary>Version 2 kept the city in its own user.config file.</summary>

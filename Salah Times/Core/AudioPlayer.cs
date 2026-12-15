@@ -1,0 +1,383 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Threading;
+using Windows.Media;
+using Windows.Media.Core;
+using Windows.Media.Playback;
+using Windows.Storage.Streams;
+
+namespace SalahTimes.Core
+{
+    /// <summary>
+    /// Plays recitations one after another. Windows shows what is playing next to its volume,
+    /// and the media keys of the keyboard work too.
+    /// </summary>
+    internal sealed class AudioPlayer
+    {
+        /// <summary>Stands for "when this recitation ends" in the sleep timer.</summary>
+        public const int SleepAtEnd = -1;
+
+        private static readonly int[] SleepSteps = { 0, 15, 30, 60, SleepAtEnd };
+        private static readonly double[] Speeds = { 1, 1.25, 1.5, 0.75 };
+
+        private readonly RecitationSettings settings;
+        private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+        private readonly DispatcherTimer sleep = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        private readonly Random random = new Random();
+
+        private MediaPlayer media;
+        private MediaSource source;
+        private Recitation[] list = new Recitation[0]; // as it was chosen
+        private Recitation[] queue = new Recitation[0]; // as it is played, shuffled or not
+        private int at;
+        private TimeSpan? waiting; // where to go once the file is open
+        private bool wanted; // playing, or about to
+        private DateTime sleepAt;
+
+        public AudioPlayer(RecitationSettings settings)
+        {
+            this.settings = settings;
+            sleep.Tick += (sender, args) => CheckSleep();
+        }
+
+        /// <summary>Another recitation, play or pause, or one of the options.</summary>
+        public event Action Changed;
+
+        public Recitation Current { get; private set; }
+        public bool Playing { get; private set; }
+        public bool Failed { get; private set; }
+        public int Place => at + 1;
+        public int Count => queue.Length;
+        public Recitation Following => queue.Length < 2 || (at + 1 == queue.Length && Repeat != RepeatMode.All) ? null : queue[(at + 1) % queue.Length];
+
+        public bool Shuffle => settings.Shuffle;
+        public RepeatMode Repeat => settings.Repeat;
+        public double Speed => settings.Speed;
+        public int SleepMinutes { get; private set; }
+        public TimeSpan SleepLeft => sleepAt - DateTime.UtcNow;
+
+        public double Volume
+        {
+            get => settings.Volume;
+            set
+            {
+                settings.Volume = Math.Max(0, Math.Min(1, value));
+                ApplyVolume();
+                Changed?.Invoke();
+            }
+        }
+
+        public TimeSpan Position
+        {
+            get => waiting ?? (source == null ? TimeSpan.Zero : media.PlaybackSession.Position);
+            set
+            {
+                if (Current == null) return;
+                double seconds = Math.Max(0, Math.Min(Current.Length.TotalSeconds - 0.5, value.TotalSeconds));
+                var time = TimeSpan.FromSeconds(Math.Max(0, seconds));
+                if (source == null || waiting != null) waiting = time;
+                else media.PlaybackSession.Position = time;
+            }
+        }
+
+        /// <summary>Plays one, and then the others of the list it was chosen from.</summary>
+        public void Play(IEnumerable<Recitation> items, Recitation item)
+        {
+            Line(items, item);
+            Open(TimeSpan.Zero);
+        }
+
+        public void PlayShuffled(IEnumerable<Recitation> items)
+        {
+            Recitation[] all = items.ToArray();
+            if (all.Length == 0) return;
+            settings.Shuffle = true;
+            Play(all, all[random.Next(all.Length)]);
+        }
+
+        /// <summary>Puts the last one back where it was left, without playing it.</summary>
+        public void Restore(IEnumerable<Recitation> items)
+        {
+            Recitation last = items.FirstOrDefault(item => item.Id == settings.Last);
+            if (Current != null || last == null) return;
+            Line(items, last);
+            Select();
+            waiting = TimeSpan.FromSeconds(settings.LastSeconds);
+            Changed?.Invoke();
+        }
+
+        public void Toggle()
+        {
+            if (Current == null) return;
+            if (source == null || Failed) Open(Position);
+            else if (Playing) Pause();
+            else Resume();
+        }
+
+        public void Pause()
+        {
+            wanted = false;
+            if (source != null) media.Pause();
+            Show(false);
+            Remember();
+        }
+
+        public void Next() => Go(at + 1);
+
+        /// <summary>Back to the start first, and to the one before when it had only just begun.</summary>
+        public void Previous()
+        {
+            if (Position.TotalSeconds > 4) Position = TimeSpan.Zero;
+            else Go(at - 1);
+        }
+
+        public void Skip(double seconds) => Position += TimeSpan.FromSeconds(seconds);
+
+        public void Stop()
+        {
+            Remember();
+            wanted = false;
+            if (source != null)
+            {
+                media.Pause();
+                media.Source = null;
+                source.Dispose();
+                source = null;
+            }
+            SetSleep(0);
+            if (Current != null) Current.Current = Current.Playing = false;
+            Current = null;
+            waiting = null;
+            Playing = false;
+            list = queue = new Recitation[0];
+            Changed?.Invoke();
+        }
+
+        public void ToggleShuffle()
+        {
+            settings.Shuffle = !settings.Shuffle;
+            if (Current != null) Line(list, Current);
+            Keep();
+        }
+
+        public void NextRepeat()
+        {
+            settings.Repeat = (RepeatMode)(((int)settings.Repeat + 1) % 3);
+            Keep();
+        }
+
+        public void NextSpeed()
+        {
+            settings.Speed = Speeds[(Array.IndexOf(Speeds, settings.Speed) + 1) % Speeds.Length];
+            if (source != null && waiting == null) media.PlaybackSession.PlaybackRate = settings.Speed;
+            Keep();
+        }
+
+        public void NextSleep()
+        {
+            SetSleep(SleepSteps[(Array.IndexOf(SleepSteps, SleepMinutes) + 1) % SleepSteps.Length]);
+            Changed?.Invoke();
+        }
+
+        /// <summary>The names are in another language now, also for Windows.</summary>
+        public void Rename()
+        {
+            if (Current == null) return;
+            if (source != null && media.Source is MediaPlaybackItem item) Describe(item);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Saves what is playing and where, to go on from there another day.</summary>
+        public void Remember()
+        {
+            if (Current != null)
+            {
+                settings.Last = Current.Id;
+                settings.LastSeconds = Math.Round(Position.TotalSeconds);
+            }
+            settings.Save();
+        }
+
+        private void Line(IEnumerable<Recitation> items, Recitation first)
+        {
+            list = items.ToArray();
+            queue = settings.Shuffle
+                ? new[] { first }.Concat(list.Where(item => item != first).OrderBy(item => random.Next())).ToArray()
+                : list;
+            at = Math.Max(0, Array.IndexOf(queue, first));
+        }
+
+        private void Go(int place)
+        {
+            if (queue.Length == 0) return;
+            at = (place + queue.Length) % queue.Length;
+            Open(TimeSpan.Zero);
+        }
+
+        private void Select()
+        {
+            if (Current != null) Current.Current = Current.Playing = false;
+            Current = queue[at];
+            Current.Current = true;
+            Failed = false;
+        }
+
+        private void Open(TimeSpan start)
+        {
+            Select();
+            wanted = true;
+            waiting = start;
+            if (media == null) CreateMedia();
+            MediaSource old = source;
+            source = MediaSource.CreateFromUri(Current.Source);
+            var item = new MediaPlaybackItem(source);
+            Describe(item);
+            media.Source = item;
+            old?.Dispose();
+            Show(true);
+            Remember();
+        }
+
+        private void CreateMedia()
+        {
+            media = new MediaPlayer { AutoPlay = false, AudioCategory = MediaPlayerAudioCategory.Media };
+            ApplyVolume();
+            media.MediaOpened += (sender, args) => Later(Opened);
+            media.MediaEnded += (sender, args) => Later(Ended);
+            media.MediaFailed += (sender, args) => Later(() =>
+            {
+                Failed = true;
+                wanted = false;
+                Show(false);
+            });
+            media.PlaybackSession.PlaybackStateChanged += (sender, args) => Later(StateChanged);
+
+            MediaPlaybackCommandManager keys = media.CommandManager;
+            keys.NextBehavior.EnablingRule = MediaCommandEnablingRule.Always;
+            keys.PreviousBehavior.EnablingRule = MediaCommandEnablingRule.Always;
+            keys.NextReceived += (sender, args) =>
+            {
+                args.Handled = true;
+                Later(Next);
+            };
+            keys.PreviousReceived += (sender, args) =>
+            {
+                args.Handled = true;
+                Later(Previous);
+            };
+        }
+
+        private void Opened()
+        {
+            if (source == null) return;
+            media.PlaybackSession.PlaybackRate = settings.Speed;
+            if (waiting is TimeSpan start)
+            {
+                if (start > TimeSpan.Zero) media.PlaybackSession.Position = start;
+                waiting = null;
+            }
+            if (wanted) media.Play();
+        }
+
+        private void Ended()
+        {
+            if (SleepMinutes == SleepAtEnd)
+            {
+                SetSleep(0);
+                Finish();
+            }
+            else if (Repeat == RepeatMode.One) Resume();
+            else if (Following == null) Finish();
+            else Go(at + 1);
+        }
+
+        private void Finish()
+        {
+            Position = TimeSpan.Zero;
+            Pause();
+        }
+
+        private void Resume()
+        {
+            wanted = true;
+            media.Play();
+            Show(true);
+        }
+
+        /// <summary>Follows Windows, where it can also be paused and played.</summary>
+        private void StateChanged()
+        {
+            if (source == null || waiting != null) return;
+            MediaPlaybackState state = media.PlaybackSession.PlaybackState;
+            if (state == MediaPlaybackState.Playing && !Playing)
+            {
+                wanted = true;
+                Show(true);
+            }
+            else if (state == MediaPlaybackState.Paused && Playing && Position < Current.Length - TimeSpan.FromSeconds(1))
+            {
+                wanted = false;
+                Show(false);
+                Remember();
+            }
+        }
+
+        private void Show(bool playing)
+        {
+            Playing = playing;
+            if (Current != null) Current.Playing = playing;
+            Changed?.Invoke();
+        }
+
+        private void SetSleep(int minutes)
+        {
+            SleepMinutes = minutes;
+            sleepAt = DateTime.UtcNow.AddMinutes(minutes);
+            sleep.IsEnabled = minutes > 0;
+        }
+
+        private void CheckSleep()
+        {
+            if (DateTime.UtcNow < sleepAt) return;
+            SetSleep(0);
+            Pause();
+        }
+
+        private void Keep()
+        {
+            settings.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>The ear hears steps and not power, so the lower half of the slider gets more room.</summary>
+        private void ApplyVolume()
+        {
+            if (media != null) media.Volume = settings.Volume * settings.Volume;
+        }
+
+        private void Later(Action action) => dispatcher.BeginInvoke(action);
+
+        /// <summary>The name and the cover for the little player of Windows.</summary>
+        private void Describe(MediaPlaybackItem item)
+        {
+            MediaItemDisplayProperties shown = item.GetDisplayProperties();
+            shown.Type = MediaPlaybackType.Music;
+            shown.MusicProperties.Title = Current.FullName;
+            shown.MusicProperties.Artist = Current.Reciter;
+            shown.MusicProperties.AlbumTitle = Texts.Current.EnglishQuran ? "Quran" : "Kurani";
+            byte[] cover = Current.ReadCover();
+            if (cover != null)
+            {
+                var stream = new InMemoryRandomAccessStream();
+                using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
+                {
+                    writer.WriteBytes(cover);
+                    writer.StoreAsync().AsTask().Wait();
+                }
+                shown.Thumbnail = RandomAccessStreamReference.CreateFromStream(stream);
+            }
+            item.ApplyDisplayProperties(shown);
+        }
+    }
+}

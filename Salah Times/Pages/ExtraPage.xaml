@@ -5,8 +5,8 @@
     <c:SmoothScroll x:Name="Scroll">
         <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
             <StackPanel MaxWidth="1180" Margin="20,4,20,24" VerticalAlignment="Center">
-                <TextBlock Text="Kohët shtesë" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="Kohët e ditës dhe të natës, përveç pesë namazeve." Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,18" />
+                <TextBlock Text="{c:Say 'Kohët shtesë', 'Extra times'}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{c:Say 'Kohët e ditës dhe të natës, përveç pesë namazeve.', 'Times of the day and night, besides the five prayers.'}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,18" />
 
                 <c:TileGrid x:Name="Day" Columns="2" Gap="16" />
 
@@ -14,10 +14,10 @@
                     <StackPanel>
                         <Grid>
                             <TextBlock Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular">
-                                <Run Text="Akshami  " /><Run x:Name="Start" FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
+                                <Run x:Name="StartName" /><Run x:Name="Start" FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
                             </TextBlock>
                             <TextBlock Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right">
-                                <Run Text="Sabahu  " /><Run x:Name="End" FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
+                                <Run x:Name="EndName" /><Run x:Name="End" FontWeight="SemiBold" Foreground="{StaticResource Ink}" />
                             </TextBlock>
                         </Grid>
                         <c:NightBar x:Name="Progress" Height="24" Margin="0,12,0,20" />

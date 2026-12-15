@@ -32,6 +32,14 @@ namespace SalahTimes.Core
             Set(window, TextColor, 0xCAB39C);
         }
 
+        /// <summary>The title bar follows what is below it.</summary>
+        public static void ColorTitleBar(IntPtr window, System.Windows.Media.Color color)
+        {
+            int value = color.B << 16 | color.G << 8 | color.R;
+            Set(window, CaptionColor, value);
+            Set(window, BorderColor, value);
+        }
+
         public static void RoundCorners(IntPtr window) => Set(window, CornerPreference, 2);
 
         /// <summary>Gives the memory the window used back to Windows.</summary>

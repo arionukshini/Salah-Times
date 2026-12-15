@@ -42,8 +42,8 @@
 
     <c:SmoothScroll>
         <StackPanel MaxWidth="1180" Margin="20,4,20,24">
-            <TextBlock Text="Cilësimet" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="Ndryshimet ruhen menjëherë." Foreground="{StaticResource Muted}" Margin="0,2,0,18" />
+            <TextBlock Text="{c:Say 'Cilësimet', 'Settings'}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{c:Say 'Ndryshimet ruhen menjëherë.', 'Changes are saved right away.'}" Foreground="{StaticResource Muted}" Margin="0,2,0,18" />
 
             <Grid x:Name="Groups">
                 <Grid.ColumnDefinitions>
@@ -62,32 +62,32 @@
                                 <Border Style="{StaticResource Tile}">
                                     <c:Icon Data="{StaticResource IconBell}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="Njoftimet" Style="{StaticResource GroupTitle}" />
+                                <TextBlock Text="{c:Say 'Njoftimet', 'Notifications'}" Style="{StaticResource GroupTitle}" />
                             </StackPanel>
                             <DockPanel Style="{StaticResource Row}">
-                                <c:Switch x:Name="AtTime" AutomationProperties.Name="Njofto kur hyn koha e namazit" />
+                                <c:Switch x:Name="AtTime" AutomationProperties.Name="{c:Say 'Njofto kur hyn koha e namazit', 'Notify when a prayer time begins'}" />
                                 <StackPanel>
-                                    <TextBlock Text="Kur hyn koha e namazit" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="Njoftim në Windows sapo të hyjë koha." Style="{StaticResource Note}" />
+                                    <TextBlock Text="{c:Say 'Kur hyn koha e namazit', 'When a prayer time begins'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Njoftim në Windows sapo të hyjë koha.', 'A Windows notification as soon as it begins.'}" Style="{StaticResource Note}" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}">
-                                <c:Switch x:Name="Before" AutomationProperties.Name="Njofto para kohës së namazit" />
+                                <c:Switch x:Name="Before" AutomationProperties.Name="{c:Say 'Njofto para kohës së namazit', 'Notify before a prayer time'}" />
                                 <StackPanel>
-                                    <TextBlock Text="Para kohës së namazit" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="Një kujtesë pak më herët." Style="{StaticResource Note}" />
+                                    <TextBlock Text="{c:Say 'Para kohës së namazit', 'Before a prayer time'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Një kujtesë pak më herët.', 'A reminder a little earlier.'}" Style="{StaticResource Note}" />
                                 </StackPanel>
                             </DockPanel>
                             <c:Reveal x:Name="MinutesRow">
                                 <WrapPanel Margin="0,0,0,14">
-                                    <TextBlock Text="Sa minuta para" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,8,18,8" />
-                                    <c:PillTabs x:Name="Minutes" PillHeight="34" PillPadding="11" VerticalAlignment="Center" AutomationProperties.Name="Sa minuta para namazit" />
+                                    <TextBlock Text="{c:Say 'Sa minuta para', 'Minutes before'}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,8,18,8" />
+                                    <c:PillTabs x:Name="Minutes" PillHeight="34" PillPadding="11" VerticalAlignment="Center" AutomationProperties.Name="{c:Say 'Sa minuta para namazit', 'Minutes before the prayer'}" />
                                 </WrapPanel>
                             </c:Reveal>
                             <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,14" Margin="0,4,0,0">
                                 <WrapPanel>
-                                    <Button x:Name="Test" Style="{StaticResource FillButton}" Foreground="{StaticResource Sky}" Padding="20,0" Content="Provo njoftimin" Margin="0,0,16,0" />
-                                    <TextBlock x:Name="TestHint" Style="{StaticResource Note}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,6" Text="Nuk erdhi? Shiko „Mos shqetëso“ në Windows." />
+                                    <Button x:Name="Test" Style="{StaticResource FillButton}" Foreground="{StaticResource Sky}" Padding="20,0" Content="{c:Say 'Provo njoftimin', 'Test the notification'}" Margin="0,0,16,0" />
+                                    <TextBlock x:Name="TestHint" Style="{StaticResource Note}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,6" Text="{c:Say 'Nuk erdhi? Shiko „Mos shqetëso“ në Windows.', 'Nothing came? Check “Do not disturb” in Windows.'}" />
                                 </WrapPanel>
                             </Border>
                         </StackPanel>
@@ -99,54 +99,88 @@
                                 <Border Style="{StaticResource Tile}">
                                     <c:Icon Data="{StaticResource IconWindow}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="Në sfond" Style="{StaticResource GroupTitle}" />
+                                <TextBlock Text="{c:Say 'Në sfond', 'In the background'}" Style="{StaticResource GroupTitle}" />
                             </StackPanel>
                             <DockPanel Style="{StaticResource Row}">
-                                <c:Switch x:Name="Tray" AutomationProperties.Name="Vazhdo në sfond kur mbyllet dritarja" />
+                                <c:Switch x:Name="Tray" AutomationProperties.Name="{c:Say 'Vazhdo në sfond kur mbyllet dritarja', 'Keep running when the window is closed'}" />
                                 <StackPanel>
-                                    <TextBlock Text="Vazhdo kur mbyllet dritarja" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="Butoni X e fsheh aplikacionin te ikonat pranë orës." Style="{StaticResource Note}" />
+                                    <TextBlock Text="{c:Say 'Vazhdo kur mbyllet dritarja', 'Keep running when the window is closed'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Butoni X e fsheh aplikacionin te ikonat pranë orës.', 'The X button hides the app in the icons next to the clock.'}" Style="{StaticResource Note}" />
                                 </StackPanel>
                             </DockPanel>
                             <c:Reveal x:Name="TrayWarning">
                                 <Border Background="{StaticResource AccentSoft}" CornerRadius="16" Padding="16,12" Margin="0,0,0,10">
                                     <DockPanel>
                                         <c:Icon Data="{StaticResource IconWarning}" Size="17" Foreground="{StaticResource Sky}" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                        <TextBlock Text="Pa këtë, njoftimet vijnë vetëm sa kohë dritarja është e hapur." Style="{StaticResource Note}" Foreground="{StaticResource Sky}" />
+                                        <TextBlock Text="{c:Say 'Pa këtë, njoftimet vijnë vetëm sa kohë dritarja është e hapur.', 'Without this, notifications only come while the window is open.'}" Style="{StaticResource Note}" Foreground="{StaticResource Sky}" />
                                     </DockPanel>
                                 </Border>
                             </c:Reveal>
                             <DockPanel Style="{StaticResource Row}">
-                                <c:Switch x:Name="Startup" AutomationProperties.Name="Hapu bashkë me Windows" />
+                                <c:Switch x:Name="Startup" AutomationProperties.Name="{c:Say 'Hapu bashkë me Windows', 'Open together with Windows'}" />
                                 <StackPanel>
-                                    <TextBlock Text="Hapu bashkë me Windows" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="Nis i fshehur sapo të ndizet kompjuteri." Style="{StaticResource Note}" />
+                                    <TextBlock Text="{c:Say 'Hapu bashkë me Windows', 'Open together with Windows'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Nis i fshehur sapo të ndizet kompjuteri.', 'Starts hidden as soon as the computer turns on.'}" Style="{StaticResource Note}" />
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
-                <Border x:Name="CityGroup" Style="{StaticResource Group}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <Border Style="{StaticResource Tile}">
-                                <c:Icon Data="{StaticResource IconPin}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Qyteti" Style="{StaticResource GroupTitle}" />
+                <StackPanel x:Name="More">
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Border Style="{StaticResource Tile}">
+                                    <c:Icon Data="{StaticResource IconLanguage}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{c:Say 'Gjuha', 'Language'}" Style="{StaticResource GroupTitle}" />
+                            </StackPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <c:Switch x:Name="EnglishQuran" AutomationProperties.Name="{c:Say 'Kurani në anglisht', 'Quran in English'}" />
+                                <StackPanel>
+                                    <TextBlock Text="{c:Say 'Kurani në anglisht', 'Quran in English'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Surah Al-Kahf në vend të El-Kehf, edhe te recituesit.', 'Surah Al-Kahf and not El-Kehf, for reciters too.'}" Style="{StaticResource Note}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <c:Switch x:Name="EnglishPrayers" AutomationProperties.Name="{c:Say 'Namazet në anglisht', 'Prayers in English'}" />
+                                <StackPanel>
+                                    <TextBlock Text="{c:Say 'Namazet në anglisht', 'Prayers in English'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Fajr, Dhuhr, Asr, Maghrib dhe Isha.', 'Fajr, Dhuhr, Asr, Maghrib and Isha.'}" Style="{StaticResource Note}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <c:Switch x:Name="EnglishText" AutomationProperties.Name="{c:Say 'Teksti tjetër në anglisht', 'Other text in English'}" />
+                                <StackPanel>
+                                    <TextBlock Text="{c:Say 'Teksti tjetër në anglisht', 'Other text in English'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Menytë, cilësimet, data dhe njoftimet.', 'Menus, settings, the date and notifications.'}" Style="{StaticResource Note}" />
+                                </StackPanel>
+                            </DockPanel>
                         </StackPanel>
-                        <TextBlock Text="Minuta ndaj orarit bazë të Takvimit." Style="{StaticResource Note}" Foreground="{StaticResource Muted}" Margin="0,0,0,10" />
-                        <Grid Margin="-8,0">
-                            <Canvas>
-                                <Border x:Name="CityMark" Height="44" CornerRadius="16" Background="{StaticResource Accent}" Width="{Binding ActualWidth, ElementName=CityRows}" />
-                            </Canvas>
-                            <StackPanel x:Name="CityRows" />
-                        </Grid>
-                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,8" Margin="0,12,0,0">
-                            <TextBlock Text="Burimi: Takvimi 2026, fq. 6." Style="{StaticResource Note}" />
-                        </Border>
-                    </StackPanel>
-                </Border>
+                    </Border>
+
+                    <Border Style="{StaticResource Group}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Style="{StaticResource Tile}">
+                                    <c:Icon Data="{StaticResource IconPin}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{c:Say 'Qyteti', 'City'}" Style="{StaticResource GroupTitle}" />
+                            </StackPanel>
+                            <TextBlock Text="{c:Say 'Minuta ndaj orarit bazë të Takvimit.', 'Minutes compared to the base Takvimi timetable.'}" Style="{StaticResource Note}" Foreground="{StaticResource Muted}" Margin="0,0,0,10" />
+                            <Grid Margin="-8,0">
+                                <Canvas>
+                                    <Border x:Name="CityMark" Height="44" CornerRadius="16" Background="{StaticResource Accent}" Width="{Binding ActualWidth, ElementName=CityRows}" />
+                                </Canvas>
+                                <StackPanel x:Name="CityRows" />
+                            </Grid>
+                            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,8" Margin="0,12,0,0">
+                                <TextBlock Text="{c:Say 'Burimi: Takvimi 2026, fq. 6.', 'Source: Takvimi 2026, page 6.'}" Style="{StaticResource Note}" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </Grid>
 
             <TextBlock x:Name="VersionLine" Style="{StaticResource Note}" HorizontalAlignment="Center" Margin="0,22,0,0" />

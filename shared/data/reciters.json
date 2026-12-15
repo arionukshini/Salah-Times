@@ -1,12 +1,12 @@
 [
-  {"id": "alafasy", "name": "Mishary Alafasy", "arabic": "مشاري العفاسي", "country": "Kuvajt"},
-  {"id": "sudais", "name": "Abdurrahman es-Sudejs", "arabic": "عبد الرحمن السديس", "country": "Arabi Saudite"},
-  {"id": "abdulbasit", "name": "Abdul Basit Abdus-Samed", "arabic": "عبد الباسط عبد الصمد", "country": "Egjipt"},
-  {"id": "husary", "name": "Mahmud Halil el-Husari", "arabic": "محمود خليل الحصري", "country": "Egjipt"},
-  {"id": "minshawi", "name": "Muhamed Siddik el-Minshavi", "arabic": "محمد صديق المنشاوي", "country": "Egjipt"},
-  {"id": "muaiqly", "name": "Maher el-Muajkli", "arabic": "ماهر المعيقلي", "country": "Arabi Saudite"},
-  {"id": "ghamdi", "name": "Saad el-Gamidi", "arabic": "سعد الغامدي", "country": "Arabi Saudite"},
-  {"id": "shuraim", "name": "Saud esh-Shurejm", "arabic": "سعود الشريم", "country": "Arabi Saudite"},
-  {"id": "dosari", "name": "Jasir ed-Dosari", "arabic": "ياسر الدوسري", "country": "Arabi Saudite"},
-  {"id": "qatami", "name": "Nasir el-Katami", "arabic": "ناصر القطامي", "country": "Arabi Saudite"}
+  {"id": "alafasy", "name": "Mishary Alafasy", "english": "Mishary Rashid Alafasy", "arabic": "مشاري العفاسي", "country": "Kuvajt", "countryEnglish": "Kuwait"},
+  {"id": "sudais", "name": "Abdurrahman es-Sudejs", "english": "Abdul Rahman Al-Sudais", "arabic": "عبد الرحمن السديس", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
+  {"id": "abdulbasit", "name": "Abdul Basit Abdus-Samed", "english": "Abdul Basit Abdul Samad", "arabic": "عبد الباسط عبد الصمد", "country": "Egjipt", "countryEnglish": "Egypt"},
+  {"id": "husary", "name": "Mahmud Halil el-Husari", "english": "Mahmoud Khalil Al-Husary", "arabic": "محمود خليل الحصري", "country": "Egjipt", "countryEnglish": "Egypt"},
+  {"id": "minshawi", "name": "Muhamed Siddik el-Minshavi", "english": "Mohamed Siddiq Al-Minshawi", "arabic": "محمد صديق المنشاوي", "country": "Egjipt", "countryEnglish": "Egypt"},
+  {"id": "muaiqly", "name": "Maher el-Muajkli", "english": "Maher Al-Muaiqly", "arabic": "ماهر المعيقلي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
+  {"id": "ghamdi", "name": "Saad el-Gamidi", "english": "Saad Al-Ghamdi", "arabic": "سعد الغامدي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
+  {"id": "shuraim", "name": "Saud esh-Shurejm", "english": "Saud Al-Shuraim", "arabic": "سعود الشريم", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
+  {"id": "dosari", "name": "Jasir ed-Dosari", "english": "Yasser Al-Dosari", "arabic": "ياسر الدوسري", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
+  {"id": "qatami", "name": "Nasir el-Katami", "english": "Nasser Al-Qatami", "arabic": "ناصر القطامي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"}
 ]

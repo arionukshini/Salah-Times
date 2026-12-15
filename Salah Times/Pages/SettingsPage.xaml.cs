@@ -26,8 +26,16 @@ namespace SalahTimes.Pages
             Bind(Before, settings.NotifyBefore, value => settings.NotifyBefore = value);
             Bind(Tray, settings.KeepInTray, value => settings.KeepInTray = value);
             Bind(Startup, settings.StartWithWindows, value => settings.StartWithWindows = value);
+            Bind(EnglishQuran, settings.EnglishQuran, value => settings.EnglishQuran = value);
+            Bind(EnglishPrayers, settings.EnglishPrayers, value => settings.EnglishPrayers = value);
+            Bind(EnglishText, settings.EnglishText, value => settings.EnglishText = value);
+            foreach (Switch part in new[] { EnglishQuran, EnglishPrayers, EnglishText })
+            {
+                part.Checked += (sender, args) => app.LanguageChanged();
+                part.Unchecked += (sender, args) => app.LanguageChanged();
+            }
 
-            foreach (int minutes in AppSettings.LeadTimes) Minutes.Add(minutes.ToString(), name: minutes + " minuta");
+            foreach (int minutes in AppSettings.LeadTimes) Minutes.Add(minutes.ToString(), name: minutes + " min");
             Minutes.Select(Array.IndexOf(AppSettings.LeadTimes, settings.BeforeMinutes));
             Minutes.Selected += index =>
             {
@@ -109,9 +117,9 @@ namespace SalahTimes.Pages
         {
             bool narrow = width < 900;
             Second.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            Grid.SetColumn(CityGroup, narrow ? 0 : 1);
-            Grid.SetRow(CityGroup, narrow ? 1 : 0);
-            CityGroup.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(16, 0, 0, 0);
+            Grid.SetColumn(More, narrow ? 0 : 1);
+            Grid.SetRow(More, narrow ? 1 : 0);
+            More.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(16, 0, 0, 0);
         }
     }
 }

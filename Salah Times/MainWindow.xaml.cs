@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -22,7 +23,12 @@ namespace SalahTimes
         private readonly AppSettings settings;
         private readonly FrameworkElement[] pages = new FrameworkElement[4];
         private readonly DispatcherTimer clock = new DispatcherTimer(DispatcherPriority.Normal);
+        private readonly AudioPlayer player = ((App)Application.Current).Player;
         private int current = -1;
+        private MiniPlayer miniPlayer;
+        private PlayerPage playerPage;
+        private IInputElement focusBefore; // the player was opened
+        private bool playerOpen;
 
         public MainWindow(AppSettings settings)
         {
@@ -30,10 +36,8 @@ namespace SalahTimes
             InitializeComponent();
             RestoreSize();
 
-            Tabs.Add("Ballina", (Geometry)FindResource("IconHome"));
-            Tabs.Add("Extra", (Geometry)FindResource("IconExtra"));
-            Tabs.Add("Kurani", (Geometry)FindResource("IconQuran"));
-            Tabs.Add("Cilësimet", (Geometry)FindResource("IconSettings"));
+            foreach (string icon in new[] { "IconHome", "IconExtra", "IconQuran", "IconSettings" }) Tabs.Add("", (Geometry)FindResource(icon));
+            NameTabs();
             Tabs.Selected += Open;
 
             Cities.ItemsSource = PrayerTimes.Cities;
@@ -45,6 +49,8 @@ namespace SalahTimes
             Loaded += (sender, args) => Tabs.Select(0);
             clock.Tick += (sender, args) => Tick();
             StateChanged += (sender, args) => Tick();
+            player.Changed += ShowMiniPlayer;
+            ShowMiniPlayer();
         }
 
         protected override void OnClosing(CancelEventArgs e)
@@ -58,6 +64,7 @@ namespace SalahTimes
         protected override void OnClosed(EventArgs e)
         {
             clock.Stop();
+            player.Changed -= ShowMiniPlayer;
             base.OnClosed(e);
         }
 
@@ -69,6 +76,85 @@ namespace SalahTimes
             (pages[3] as SettingsPage)?.ShowCity();
             ((App)Application.Current).SettingsChanged();
             UpdatePage();
+        }
+
+        /// <summary>Another language was chosen in the settings, which follow on their own.</summary>
+        internal void Translate()
+        {
+            NameTabs();
+            // The rest is made again when it is opened.
+            for (int i = 0; i < pages.Length; i++)
+            {
+                if (i != current) pages[i] = null;
+            }
+            Root.Children.Remove(playerPage);
+            playerPage = null;
+        }
+
+        private void NameTabs() => Tabs.Rename(
+            Texts.Say("Ballina", "Home"), "Extra", Texts.Say("Kurani", "Quran"), Texts.Say("Cilësimet", "Settings"));
+
+        /// <summary>The big player, over everything else in the window.</summary>
+        internal void OpenPlayer()
+        {
+            if (playerOpen || player.Current == null) return;
+            playerOpen = true;
+            focusBefore = Keyboard.FocusedElement;
+            if (playerPage == null)
+            {
+                playerPage = new PlayerPage();
+                playerPage.Closed += ClosePlayer;
+                playerPage.Colored += ColorTitleBar;
+                Grid.SetRowSpan(playerPage, 3);
+            }
+            if (!Root.Children.Contains(playerPage)) Root.Children.Add(playerPage);
+            playerPage.IsHitTestVisible = true;
+            playerPage.Enter(y: 70, ms: Motion.Slow);
+            playerPage.Play.Focus();
+            ColorTitleBar();
+        }
+
+        private void ColorTitleBar()
+        {
+            IntPtr window = new WindowInteropHelper(this).Handle;
+            if (playerOpen) Native.ColorTitleBar(window, playerPage.TopColor);
+            else Native.StyleTitleBar(window);
+        }
+
+        private void ClosePlayer()
+        {
+            if (!playerOpen) return;
+            playerOpen = false;
+            playerPage.IsHitTestVisible = false;
+            ColorTitleBar();
+            var move = new TranslateTransform();
+            playerPage.RenderTransform = move;
+            move.Animate(TranslateTransform.YProperty, 70);
+            playerPage.Animate(OpacityProperty, 0, done: () =>
+            {
+                if (!playerOpen) Root.Children.Remove(playerPage);
+            });
+            focusBefore?.Focus();
+        }
+
+        private void ShowMiniPlayer()
+        {
+            if (player.Current == null)
+            {
+                if (miniPlayer != null) miniPlayer.Visibility = Visibility.Collapsed;
+                return;
+            }
+            if (miniPlayer == null)
+            {
+                miniPlayer = new MiniPlayer();
+                miniPlayer.Opened += OpenPlayer;
+                Grid.SetRow(miniPlayer, 2);
+                // Under the big player, which may be open already.
+                Root.Children.Insert(Root.Children.IndexOf(Pages) + 1, miniPlayer);
+            }
+            if (miniPlayer.Visibility != Visibility.Visible || !miniPlayer.IsLoaded) miniPlayer.Enter(y: 60);
+            miniPlayer.Visibility = Visibility.Visible;
+            miniPlayer.Refresh();
         }
 
         private void Open(int index)

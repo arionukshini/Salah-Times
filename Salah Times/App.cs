@@ -24,7 +24,8 @@ namespace SalahTimes
         private MainWindow window;
         private Recitations recitations;
         private AudioPlayer player;
-        private DispatcherTimer silence;
+        private Downloads downloads;
+        private DispatcherTimer rest;
         private bool quitting;
 
         private App(EventWaitHandle showRequest, EventWaitHandle quitRequest)
@@ -50,6 +51,22 @@ namespace SalahTimes
                 return player;
             }
         }
+
+        internal Downloads Downloads
+        {
+            get
+            {
+                if (downloads == null)
+                {
+                    downloads = new Downloads(Recitations, item => Player.LetGo(item));
+                    downloads.Changed += LeaveSoon;
+                }
+                return downloads;
+            }
+        }
+
+        /// <summary>What is playing or on its way to the disk goes on without the window.</summary>
+        private bool Busy => player?.Playing == true || player?.Loading == true || downloads?.Left > 0;
 
         [STAThread]
         public static void Main(string[] args)
@@ -159,6 +176,8 @@ namespace SalahTimes
                 window.Closed += (sender, args) => WindowClosed();
                 window.Show();
                 UpdateNext(DateTime.UtcNow);
+                // Downloads that were not finished the last time.
+                if (Downloads.Left == 0 && Recitations.Settings.Downloads.Count > 0) Recitations.Open();
             }
             if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
             window.Activate();
@@ -174,8 +193,7 @@ namespace SalahTimes
         {
             window = null;
             settings.Save();
-            // What is playing goes on without the window.
-            if (!quitting && !(settings.KeepInTray && Player.Playing)) Leave();
+            if (!quitting && !(settings.KeepInTray && Busy)) Leave();
         }
 
         private void Leave()
@@ -189,16 +207,21 @@ namespace SalahTimes
         private void PlayerChanged()
         {
             tray.SetPlayer(player.Current?.FullName, player.Playing);
-            if (window != null || player.Playing || silence != null) return;
-            // Paused without a window: wait a little, it may go on from the keyboard.
-            silence = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-            silence.Tick += (sender, args) =>
+            LeaveSoon();
+        }
+
+        /// <summary>Paused without a window: waits a little, it may go on from the keyboard.</summary>
+        private void LeaveSoon()
+        {
+            if (window != null || Busy || rest != null) return;
+            rest = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+            rest.Tick += (sender, args) =>
             {
-                silence.Stop();
-                silence = null;
-                if (window == null && !player.Playing) Leave();
+                rest.Stop();
+                rest = null;
+                if (window == null && !Busy) Leave();
             };
-            silence.Start();
+            rest.Start();
         }
 
         private void ShowTrayHint()

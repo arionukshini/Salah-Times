@@ -69,6 +69,10 @@ Name: "{autodesktop}\{#App}"; Filename: "{app}\{#Exe}"; AppUserModelID: "{#Windo
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "{#App}"; ValueType: none; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#WindowsId}"; ValueType: none; Flags: dontcreatekey uninsdeletekey
 
+[UninstallDelete]
+; The downloaded recitations can be big. The settings stay, for the next time.
+Type: filesandordirs; Name: "{localappdata}\{#App}\Recitations"
+
 [Run]
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#App}}"; Flags: nowait postinstall skipifsilent
 

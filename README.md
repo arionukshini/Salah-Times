@@ -1,6 +1,6 @@
 # Salah Times
 
-Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPhone. Everything is stored inside the app, so it works without internet.
+Prayer times for Kosovo with a countdown to the next prayer, and Quran recitations to listen to, for Windows and iPhone. The prayer times are stored inside the app, so they work without internet.
 
 ## Screenshots
 
@@ -9,6 +9,10 @@ Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPh
 ![Extra times](assets/readme/extra.png)
 
 ![Quran](assets/readme/kurani.png)
+
+![Recitations](assets/readme/recitimet.png)
+
+![Player](assets/readme/luajtesi.png)
 
 ![Settings](assets/readme/cilesimet.png)
 
@@ -19,7 +23,7 @@ Prayer times for Kosovo with a countdown to the next prayer, for Windows and iPh
 - A notification when a prayer time comes in, and one 5 to 30 minutes before it if you want
 - On Windows it keeps running next to the clock after the window is closed
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
-- On Windows, a player for your own Quran recitations: choose a folder with MP3 files, then sort, search and play them
+- Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On Windows for now, on iPhone with the next version
 - The app is in Albanian. On Windows the surah names are in English, and the prayer names and all other text can be too
 - Built-in recitations by surah or by reciter are coming later
 
@@ -52,6 +56,13 @@ npx expo run:ios
 ```
 
 The prayer times are in `shared/data/prayer-times.json`. They are made from `takvimi.sqlite` with `python tools/build_data.py`.
+
+The recitations are hosted on Cloudflare R2, at the address in `shared/data/hosting.json`. To add some, put tagged MP3 files in a folder and run:
+
+```
+python tools/prepare_recitations.py "path/to/the/folder"
+python tools/upload_recitations.py
+```
 
 ## Credits
 

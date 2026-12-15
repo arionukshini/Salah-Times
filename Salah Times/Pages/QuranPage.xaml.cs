@@ -22,7 +22,7 @@ namespace SalahTimes.Pages
 
             BySurah.DataContext = new Section(Texts.Say("Sipas sures", "By surah"), Quran.Surahs.Length + Texts.Say(" sure", " surahs"), "السور", 1, (Geometry)FindResource("IconQuran"));
             ByReciter.DataContext = new Section(Texts.Say("Sipas recituesit", "By reciter"), Quran.Reciters.Length + Texts.Say(" recitues", " reciters"), "القراء", 5, (Geometry)FindResource("IconAudio"));
-            MyRecitations.DataContext = new Section(Texts.Say("Recitimet", "Recitations"), Texts.Say("Të zgjedhura, nga dosja jote", "Hand-picked, from your folder"), "التلاوات", 3, (Geometry)FindResource("IconHeadphones"));
+            MyRecitations.DataContext = new Section(Texts.Say("Recitimet", "Recitations"), Texts.Say("Të zgjedhura, edhe pa internet", "Hand-picked, also without internet"), "التلاوات", 3, (Geometry)FindResource("IconHeadphones"));
             BySurah.Click += (sender, args) => Open(SurahView);
             ByReciter.Click += (sender, args) => Open(ReciterView);
             MyRecitations.Click += (sender, args) => Open(RecitationView);

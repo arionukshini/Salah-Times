@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net.NetworkInformation;
+using System.Threading.Tasks;
 using System.Windows.Threading;
 using Windows.Media;
 using Windows.Media.Core;
@@ -21,9 +24,14 @@ namespace SalahTimes.Core
         private static readonly int[] SleepSteps = { 0, 15, 30, 60, SleepAtEnd };
         private static readonly double[] Speeds = { 1, 1.25, 1.5, 0.75 };
 
+        private const int Tries = 3; // in a row, before it says that there is no internet
+        private const int LongWait = 20; // seconds without a sound
+        private static readonly TimeSpan GiveUp = TimeSpan.FromMinutes(3); // it should not start again at night
+
         private readonly RecitationSettings settings;
         private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
         private readonly DispatcherTimer sleep = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        private readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         private readonly Random random = new Random();
 
         private MediaPlayer media;
@@ -33,12 +41,24 @@ namespace SalahTimes.Core
         private int at;
         private TimeSpan? waiting; // where to go once the file is open
         private bool wanted; // playing, or about to
+        private bool saved; // it plays from the disk
+        private TimeSpan heard; // how far it came before the connection was lost
+        private int tries;
+        private int silent; // seconds
+        private int steady; // seconds
+        private DateTime failedAt;
+        private bool loading;
         private DateTime sleepAt;
 
         public AudioPlayer(RecitationSettings settings)
         {
             this.settings = settings;
             sleep.Tick += (sender, args) => CheckSleep();
+            watch.Tick += (sender, args) => Watch();
+            NetworkChange.NetworkAddressChanged += (sender, args) => Later(() =>
+            {
+                if (Failed && wanted) Again();
+            });
         }
 
         /// <summary>Another recitation, play or pause, or one of the options.</summary>
@@ -47,6 +67,11 @@ namespace SalahTimes.Core
         public Recitation Current { get; private set; }
         public bool Playing { get; private set; }
         public bool Failed { get; private set; }
+
+        /// <summary>It should play, but the sound is still on its way.</summary>
+        public bool Loading => wanted && !Failed && source != null && (waiting != null
+            || media.PlaybackSession.PlaybackState == MediaPlaybackState.Buffering || media.PlaybackSession.PlaybackState == MediaPlaybackState.Opening);
+
         public int Place => at + 1;
         public int Count => queue.Length;
         public Recitation Following => queue.Length < 2 || (at + 1 == queue.Length && Repeat != RepeatMode.All) ? null : queue[(at + 1) % queue.Length];
@@ -76,6 +101,7 @@ namespace SalahTimes.Core
                 if (Current == null) return;
                 double seconds = Math.Max(0, Math.Min(Current.Length.TotalSeconds - 0.5, value.TotalSeconds));
                 var time = TimeSpan.FromSeconds(Math.Max(0, seconds));
+                heard = time;
                 if (source == null || waiting != null) waiting = time;
                 else media.PlaybackSession.Position = time;
             }
@@ -85,7 +111,7 @@ namespace SalahTimes.Core
         public void Play(IEnumerable<Recitation> items, Recitation item)
         {
             Line(items, item);
-            Open(TimeSpan.Zero);
+            Start(TimeSpan.Zero);
         }
 
         public void PlayShuffled(IEnumerable<Recitation> items)
@@ -110,7 +136,7 @@ namespace SalahTimes.Core
         public void Toggle()
         {
             if (Current == null) return;
-            if (source == null || Failed) Open(Position);
+            if (source == null || Failed) Start(Position);
             else if (Playing) Pause();
             else Resume();
         }
@@ -138,17 +164,12 @@ namespace SalahTimes.Core
         {
             Remember();
             wanted = false;
-            if (source != null)
-            {
-                media.Pause();
-                media.Source = null;
-                source.Dispose();
-                source = null;
-            }
+            Close();
             SetSleep(0);
             if (Current != null) Current.Current = Current.Playing = false;
             Current = null;
             waiting = null;
+            Failed = false;
             Playing = false;
             list = queue = new Recitation[0];
             Changed?.Invoke();
@@ -212,7 +233,7 @@ namespace SalahTimes.Core
         {
             if (queue.Length == 0) return;
             at = (place + queue.Length) % queue.Length;
-            Open(TimeSpan.Zero);
+            Start(TimeSpan.Zero);
         }
 
         private void Select()
@@ -223,13 +244,23 @@ namespace SalahTimes.Core
             Failed = false;
         }
 
+        private void Start(TimeSpan start)
+        {
+            tries = 0;
+            Open(start);
+        }
+
         private void Open(TimeSpan start)
         {
             Select();
             wanted = true;
-            waiting = start;
+            waiting = heard = start;
+            silent = steady = 0;
+            watch.Start();
             if (media == null) CreateMedia();
             MediaSource old = source;
+            if (Current.Download == DownloadState.Saved && !File.Exists(Current.SavedPath)) Current.Download = DownloadState.None;
+            saved = Current.Download == DownloadState.Saved;
             source = MediaSource.CreateFromUri(Current.Source);
             var item = new MediaPlaybackItem(source);
             Describe(item);
@@ -245,12 +276,7 @@ namespace SalahTimes.Core
             ApplyVolume();
             media.MediaOpened += (sender, args) => Later(Opened);
             media.MediaEnded += (sender, args) => Later(Ended);
-            media.MediaFailed += (sender, args) => Later(() =>
-            {
-                Failed = true;
-                wanted = false;
-                Show(false);
-            });
+            media.MediaFailed += (sender, args) => Later(Again);
             media.PlaybackSession.PlaybackStateChanged += (sender, args) => Later(StateChanged);
 
             MediaPlaybackCommandManager keys = media.CommandManager;
@@ -278,6 +304,14 @@ namespace SalahTimes.Core
                 waiting = null;
             }
             if (wanted) media.Play();
+            CheckLoading();
+        }
+
+        private void CheckLoading()
+        {
+            if (loading == Loading) return;
+            loading = !loading;
+            Changed?.Invoke();
         }
 
         private void Ended()
@@ -301,6 +335,7 @@ namespace SalahTimes.Core
         private void Resume()
         {
             wanted = true;
+            watch.Start();
             media.Play();
             Show(true);
         }
@@ -308,6 +343,7 @@ namespace SalahTimes.Core
         /// <summary>Follows Windows, where it can also be paused and played.</summary>
         private void StateChanged()
         {
+            CheckLoading();
             if (source == null || waiting != null) return;
             MediaPlaybackState state = media.PlaybackSession.PlaybackState;
             if (state == MediaPlaybackState.Playing && !Playing)
@@ -321,6 +357,77 @@ namespace SalahTimes.Core
                 Show(false);
                 Remember();
             }
+        }
+
+        /// <summary>Windows goes on by itself after short cuts. This is for what it does not manage.</summary>
+        private void Watch()
+        {
+            if (!wanted || Current == null) watch.Stop();
+            else if (Failed)
+            {
+                if (DateTime.UtcNow - failedAt > GiveUp) wanted = false;
+                else if (++silent % 10 == 0) Again();
+            }
+            else if (Loading)
+            {
+                steady = 0;
+                if (++silent >= LongWait) Again();
+            }
+            else
+            {
+                silent = 0;
+                heard = Position;
+                if (++steady > 5) tries = 0;
+                if (steady % 30 == 0) Remember();
+            }
+        }
+
+        /// <summary>The connection was lost: opens it once more at the same place.</summary>
+        private void Again()
+        {
+            if (source == null) return;
+            TimeSpan place = waiting ?? heard;
+            if (!wanted)
+            {
+                Close();
+                waiting = place;
+            }
+            else if (saved)
+            {
+                // The file is broken or gone.
+                Current.Download = DownloadState.None;
+                Open(place);
+            }
+            else if (Failed || ++tries <= Tries) Open(place);
+            else
+            {
+                if (tries == Tries + 1) failedAt = DateTime.UtcNow;
+                waiting = place;
+                Failed = true;
+                Show(false);
+            }
+        }
+
+        /// <summary>Its file is about to be deleted, so it goes on from the internet.</summary>
+        public void LetGo(Recitation item)
+        {
+            if (item != Current || source == null || !saved) return;
+            TimeSpan place = Position;
+            if (wanted) Start(place);
+            else
+            {
+                Close();
+                waiting = place;
+            }
+        }
+
+        private void Close()
+        {
+            if (source == null) return;
+            media.Pause();
+            media.Source = null;
+            source.Dispose();
+            source = null;
         }
 
         private void Show(bool playing)
@@ -359,24 +466,25 @@ namespace SalahTimes.Core
         private void Later(Action action) => dispatcher.BeginInvoke(action);
 
         /// <summary>The name and the cover for the little player of Windows.</summary>
-        private void Describe(MediaPlaybackItem item)
+        private async void Describe(MediaPlaybackItem item)
         {
             MediaItemDisplayProperties shown = item.GetDisplayProperties();
             shown.Type = MediaPlaybackType.Music;
             shown.MusicProperties.Title = Current.FullName;
             shown.MusicProperties.Artist = Current.Reciter;
             shown.MusicProperties.AlbumTitle = Texts.Current.EnglishQuran ? "Quran" : "Kurani";
-            byte[] cover = Current.ReadCover();
-            if (cover != null)
+            item.ApplyDisplayProperties(shown);
+
+            string key = Current.Cover;
+            byte[] cover = await Task.Run(() => Covers.Read(key));
+            if (cover == null) return;
+            var stream = new InMemoryRandomAccessStream();
+            using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
             {
-                var stream = new InMemoryRandomAccessStream();
-                using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
-                {
-                    writer.WriteBytes(cover);
-                    writer.StoreAsync().AsTask().Wait();
-                }
-                shown.Thumbnail = RandomAccessStreamReference.CreateFromStream(stream);
+                writer.WriteBytes(cover);
+                await writer.StoreAsync();
             }
+            shown.Thumbnail = RandomAccessStreamReference.CreateFromStream(stream);
             item.ApplyDisplayProperties(shown);
         }
     }

@@ -157,14 +157,14 @@ namespace SalahTimes.Controls
             }
         }
 
-        /// <summary>The middle of all values that fall on one bar.</summary>
+        /// <summary>The middle of all values that fall on one bar, with the quiet ones lower so the pauses stand out.</summary>
         private double Level(int bar, int count)
         {
             int from = bar * levels.Length / count;
             int to = Math.Max(from + 1, (bar + 1) * levels.Length / count);
             double sum = 0;
             for (int i = from; i < to; i++) sum += levels[i];
-            return sum / (to - from);
+            return Math.Pow(sum / (to - from), 1.8);
         }
 
         private void DrawLabel(DrawingContext context, double place)

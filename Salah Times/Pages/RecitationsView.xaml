@@ -8,6 +8,36 @@
                 <ResourceDictionary Source="../Themes/Quran.xaml" />
                 <ResourceDictionary Source="../Themes/Player.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Shows only some of the list. The content is the icon. -->
+            <Style x:Key="FilterToggle" TargetType="ToggleButton">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Width" Value="44" />
+                <Setter Property="Height" Value="44" />
+                <Setter Property="Margin" Value="0,0,10,8" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Grid>
+                                <Border x:Name="Fill" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                                <c:Icon x:Name="Icon" Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Size="19" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                                    <Setter TargetName="Fill" Property="BorderBrush" Value="#800F87F1" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                                    <Setter TargetName="Fill" Property="Background" Value="{StaticResource Accent}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -18,7 +48,7 @@
                     <c:Icon Data="{StaticResource IconArrowLeft}" />
                 </Button>
                 <TextBlock Text="{c:Say 'Recitimet', 'Recitations'}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,24,8" />
-                <Grid x:Name="SearchBox" Width="300" Height="44" Margin="0,0,10,8">
+                <Grid x:Name="SearchBox" Width="300" Height="44" Margin="0,0,0,8">
                     <Border x:Name="SearchEdge" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
                     <c:Icon Data="{StaticResource IconSearch}" Size="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0" />
                     <TextBlock x:Name="SearchHint" Text="{c:Say 'Kërko suren ose recituesin', 'Search surahs and reciters'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="46,0,0,0" IsHitTestVisible="False" />
@@ -34,43 +64,32 @@
                         <c:Icon Data="{StaticResource IconClose}" Size="16" Margin="12,14" />
                     </Button>
                 </Grid>
-                <Button x:Name="ChooseFolder" Style="{StaticResource FillButton}" Width="44" Margin="0,0,0,8" AutomationProperties.Name="{c:Say 'Ndrysho dosjen', 'Change the folder'}" ToolTip="{c:Say 'Ndrysho dosjen', 'Change the folder'}">
-                    <c:Icon Data="{StaticResource IconFolder}" Size="19" />
-                </Button>
             </WrapPanel>
             <WrapPanel x:Name="Tools">
                 <c:PillTabs x:Name="Sorts" PillHeight="36" PillPadding="14" Margin="0,0,10,8" VerticalAlignment="Center" AutomationProperties.Name="{c:Say 'Rendit sipas', 'Sort by'}" />
                 <Button x:Name="Reverse" Style="{StaticResource FillButton}" Width="44" Margin="0,0,10,8" AutomationProperties.Name="{c:Say 'Ktheje renditjen', 'Reverse the order'}" ToolTip="{c:Say 'Ktheje renditjen', 'Reverse the order'}">
                     <c:Icon x:Name="ReverseIcon" Data="{StaticResource IconSortUp}" Size="19" />
                 </Button>
-                <ToggleButton x:Name="OnlyFavorites" Cursor="Hand" Height="44" Width="44" Margin="0,0,10,8" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{c:Say 'Vetëm të preferuarat', 'Only favorites'}" ToolTip="{c:Say 'Vetëm të preferuarat', 'Only favorites'}">
-                    <ToggleButton.Template>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Grid>
-                                <Border x:Name="Fill" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
-                                <c:Icon x:Name="Heart" Data="{StaticResource IconHeart}" Size="19" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Grid>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Heart" Property="Foreground" Value="White" />
-                                    <Setter TargetName="Fill" Property="BorderBrush" Value="#800F87F1" />
-                                </Trigger>
-                                <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Heart" Property="Foreground" Value="White" />
-                                    <Setter TargetName="Fill" Property="Background" Value="{StaticResource Accent}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                </ToggleButton>
-                <Button x:Name="ShuffleAll" Style="{StaticResource FillButton}" Padding="18,0" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Luaj përzier', 'Shuffle play'}">
+                <ToggleButton x:Name="OnlyFavorites" Style="{StaticResource FilterToggle}" Content="{StaticResource IconHeart}" AutomationProperties.Name="{c:Say 'Vetëm të preferuarat', 'Only favorites'}" />
+                <ToggleButton x:Name="OnlySaved" Style="{StaticResource FilterToggle}" Content="{StaticResource IconSaved}" AutomationProperties.Name="{c:Say 'Vetëm të shkarkuarat', 'Only downloaded'}" />
+                <Button x:Name="ShuffleAll" Style="{StaticResource FillButton}" Padding="18,0" Margin="0,0,10,8" AutomationProperties.Name="{c:Say 'Luaj përzier', 'Shuffle play'}">
                     <StackPanel Orientation="Horizontal">
                         <c:Icon Data="{StaticResource IconShuffle}" Size="18" VerticalAlignment="Center" />
                         <TextBlock x:Name="ShuffleText" Text="{c:Say 'Luaj përzier', 'Shuffle play'}" Margin="9,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
+                <Button x:Name="DownloadAll" Style="{StaticResource FillButton}" Padding="18,0" Margin="0,0,14,8">
+                    <StackPanel Orientation="Horizontal">
+                        <c:Icon x:Name="DownloadIcon" Data="{StaticResource IconDownload}" Size="18" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DownloadText" Margin="9,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    </StackPanel>
+                </Button>
                 <TextBlock x:Name="Total" Foreground="{StaticResource Faint}" FontSize="14" VerticalAlignment="Center" Margin="0,0,0,8" />
             </WrapPanel>
+            <DockPanel x:Name="Trouble" Margin="2,2,0,8" Visibility="Collapsed">
+                <c:Icon x:Name="TroubleIcon" Data="{StaticResource IconOffline}" Size="17" Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock x:Name="TroubleText" Style="{StaticResource Note}" Foreground="{StaticResource Sky}" />
+            </DockPanel>
         </StackPanel>
 
         <Grid>
@@ -80,14 +99,20 @@
             <Rectangle Style="{StaticResource ListEdge}" />
             <TextBlock x:Name="Nothing" Foreground="{StaticResource Muted}" TextAlignment="Center" HorizontalAlignment="Center" Margin="20,60" TextWrapping="Wrap" Visibility="Collapsed" />
 
-            <!-- Nothing to show until there is a folder -->
-            <StackPanel x:Name="NoFolder" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="20,0,20,60" Visibility="Collapsed">
+            <!-- The first time, until the list is here -->
+            <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="20,0,20,60" Visibility="Collapsed">
                 <Border Width="72" Height="72" CornerRadius="24" Background="{StaticResource AccentSoft}">
-                    <c:Icon Data="{StaticResource IconFolder}" Size="30" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Grid>
+                        <c:Ring x:Name="EmptyBusy" Spinning="True" Width="30" Height="30" Thickness="3" Foreground="{StaticResource Sky}" />
+                        <c:Icon x:Name="EmptyOffline" Data="{StaticResource IconOffline}" Size="30" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
                 </Border>
-                <TextBlock x:Name="NoFolderTitle" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,4" />
-                <TextBlock x:Name="NoFolderText" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20" />
-                <Button x:Name="FirstFolder" Style="{StaticResource FillButton}" Padding="24,0" HorizontalAlignment="Center" Content="{c:Say 'Zgjidh dosjen', 'Choose the folder'}" />
+                <TextBlock x:Name="EmptyTitle" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,4" />
+                <StackPanel x:Name="EmptyHelp">
+                    <TextBlock Text="{c:Say 'Lista e recitimeve vjen nga interneti herën e parë. Pastaj hapet edhe pa të.', 'The list of recitations comes from the internet the first time. After that it opens without it too.'}"
+                               Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20" />
+                    <Button x:Name="Retry" Style="{StaticResource FillButton}" Padding="24,0" HorizontalAlignment="Center" Content="{c:Say 'Provo përsëri', 'Try again'}" />
+                </StackPanel>
             </StackPanel>
         </Grid>
     </DockPanel>

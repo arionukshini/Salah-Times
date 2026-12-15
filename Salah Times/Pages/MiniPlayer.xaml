@@ -14,9 +14,12 @@
                     <Button x:Name="Previous" Style="{StaticResource PlayerButton}" Width="42" Height="42" AutomationProperties.Name="{c:Say 'Recitimi i mëparshëm', 'Previous recitation'}">
                         <c:Icon Data="{StaticResource IconPrevious}" Filled="True" Size="18" />
                     </Button>
-                    <Button x:Name="Play" Style="{StaticResource PlayButton}" Width="46" Height="46" Margin="4,0">
-                        <c:Icon x:Name="PlayIcon" Data="{StaticResource IconPlay}" Filled="True" Size="18" />
-                    </Button>
+                    <Grid Margin="4,0">
+                        <Button x:Name="Play" Style="{StaticResource PlayButton}" Width="46" Height="46">
+                            <c:Icon x:Name="PlayIcon" Data="{StaticResource IconPlay}" Filled="True" Size="18" />
+                        </Button>
+                        <c:Ring x:Name="PlayBusy" Spinning="True" Thickness="2.5" Margin="-4" Visibility="Collapsed" />
+                    </Grid>
                     <Button x:Name="Next" Style="{StaticResource PlayerButton}" Width="42" Height="42" AutomationProperties.Name="{c:Say 'Recitimi tjetër', 'Next recitation'}">
                         <c:Icon Data="{StaticResource IconNext}" Filled="True" Size="18" />
                     </Button>

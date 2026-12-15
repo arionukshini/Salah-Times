@@ -1,24 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
+using System.Net.NetworkInformation;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using SalahTimes.Controls;
 using SalahTimes.Core;
-using Windows.Storage;
-using Windows.Storage.Pickers;
 
 namespace SalahTimes.Pages
 {
-    /// <summary>The user's own recordings: sorted, searched and played from here.</summary>
+    /// <summary>The hand-picked recordings: sorted, searched, played and downloaded from here.</summary>
     public partial class RecitationsView : UserControl
     {
-        private const int FirstRows = 20;
+        private const int FirstRows = 14;
 
         private readonly App app = (App)Application.Current;
         private readonly Dictionary<Recitation, Button> rows = new Dictionary<Recitation, Button>();
@@ -26,6 +23,7 @@ namespace SalahTimes.Pages
         private Recitation[] shown = new Recitation[0];
         private int fills;
         private bool opened;
+        private bool offline; // some covers are missing
         private bool narrow;
 
         public RecitationsView()
@@ -57,15 +55,34 @@ namespace SalahTimes.Pages
                 Search.Focus();
             };
             OnlyFavorites.Click += (sender, args) => Arrange(true);
+            OnlySaved.Click += (sender, args) => Arrange(true);
+            DownloadAll.Click += (sender, args) =>
+            {
+                if (app.Downloads.Left > 0) app.Downloads.CancelAll();
+                else app.Downloads.Add(shown);
+            };
+            Retry.Click += (sender, args) => app.Recitations.Open();
             ShuffleAll.Click += (sender, args) =>
             {
                 if (shown.Length == 0) return;
                 app.Player.PlayShuffled(shown);
                 OpenPlayer();
             };
-            ChooseFolder.Click += (sender, args) => PickFolder();
-            FirstFolder.Click += (sender, args) => PickFolder();
             SizeChanged += (sender, args) => Fit(args.NewSize.Width);
+
+            Loaded += (sender, args) =>
+            {
+                app.Recitations.Changed += ShowList;
+                app.Downloads.Changed += ShowDownloads;
+                NetworkChange.NetworkAddressChanged += NetworkChanged;
+                if (opened) ShowList();
+            };
+            Unloaded += (sender, args) =>
+            {
+                app.Recitations.Changed -= ShowList;
+                app.Downloads.Changed -= ShowDownloads;
+                NetworkChange.NetworkAddressChanged -= NetworkChanged;
+            };
         }
 
         /// <summary>Back to the sections.</summary>
@@ -73,41 +90,72 @@ namespace SalahTimes.Pages
 
         private RecitationSettings Settings => app.Recitations.Settings;
 
-        /// <summary>Called each time the section is opened. Reads the folder the first time.</summary>
-        public async void Open()
+        /// <summary>Called each time the section is opened.</summary>
+        public void Open()
         {
             Search.Focus();
-            if (opened) return;
             opened = true;
-            await Load();
+            ShowList();
+            app.Recitations.Open();
         }
 
-        private async Task Load()
+        private void NetworkChanged(object sender, EventArgs args) => Dispatcher.BeginInvoke(new Action(() =>
         {
-            items = await app.Recitations.Items;
-            rows.Clear();
-            foreach (Recitation item in items) rows.Add(item, MakeRow(item));
+            if (!opened) return;
+            if (items.Length == 0) app.Recitations.Open();
+            else if (offline) LoadThumbs();
+        }));
+
+        private void ShowList()
+        {
+            bool empty = app.Recitations.Items.Length == 0;
+            bool loading = app.Recitations.Loading;
+            Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+            Tools.Visibility = SearchBox.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+            EmptyTitle.Text = loading ? Texts.Say("Po ngarkohen recitimet", "Loading the recitations") : Texts.Say("Nuk ka internet", "There is no internet");
+            EmptyBusy.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+            EmptyOffline.Visibility = EmptyHelp.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+            if (empty || items == app.Recitations.Items) return;
+
+            bool first = items.Length == 0;
+            items = app.Recitations.Items;
+            foreach (Recitation item in items.Where(item => !rows.ContainsKey(item))) rows.Add(item, MakeRow(item));
             app.Player.Restore(Recitations.Sorted(items, Settings.Sort, Settings.Reversed));
-            Arrange(true);
-            bool empty = items.Length == 0;
-            NoFolder.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
-            Tools.Visibility = SearchBox.Visibility = ChooseFolder.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
-            if (!empty)
+            Arrange(first);
+            ShowDownloads();
+            LoadThumbs();
+        }
+
+        /// <summary>From the top down. The same cover is only loaded once.</summary>
+        private async void LoadThumbs()
+        {
+            Recitation[] missing = shown.Concat(items.Except(shown)).Where(item => item.Thumb == null).ToArray();
+            await Task.Run(() => Parallel.ForEach(missing.GroupBy(item => item.Cover), new ParallelOptions { MaxDegreeOfParallelism = 4 }, group =>
             {
-                Recitation[] inOrder = shown;
-                await Task.Run(() =>
-                {
-                    foreach (Recitation item in inOrder) item.LoadThumb();
-                });
-                return;
-            }
-            bool chosen = !string.IsNullOrEmpty(Settings.Folder);
-            NoFolderTitle.Text = !chosen ? Texts.Say("Zgjidh dosjen me recitimet", "Choose the folder with the recitations")
-                : app.Recitations.FolderFound ? Texts.Say("Nuk ka recitime në këtë dosje", "There are no recitations in this folder")
-                : Texts.Say("Dosja nuk u gjet", "The folder was not found");
-            NoFolderText.Text = chosen ? Settings.Folder : Texts.Say(
-                "Skedarët MP3 lexohen nga kompjuteri yt, bashkë me emrin, recituesin dhe kopertinën.",
-                "The MP3 files are read from your computer, with their name, reciter and cover.");
+                foreach (Recitation item in group) item.LoadThumb();
+            }));
+            offline = missing.Any(item => item.Thumb == null);
+        }
+
+        private void ShowDownloads()
+        {
+            if (OnlySaved.IsChecked == true && !shown.SequenceEqual(Wanted())) Arrange(false);
+            Downloads downloads = app.Downloads;
+            bool busy = downloads.Left > 0;
+            Recitation[] missing = shown.Where(item => item.Download == DownloadState.None).ToArray();
+            string size = Downloads.Size(missing.Sum(item => item.Bytes));
+            DownloadAll.Visibility = busy || missing.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            DownloadIcon.Data = (Geometry)FindResource(busy ? "IconClose" : "IconDownload");
+            DownloadText.Text = busy ? downloads.Left + Texts.Say(" mbeten", " left") : size;
+            string name = busy ? Texts.Say("Ndalo shkarkimet", "Stop the downloads") : Texts.Say("Shkarko krejt listën", "Download the whole list");
+            System.Windows.Automation.AutomationProperties.SetName(DownloadAll, name);
+            DownloadAll.ToolTip = busy ? name : $"{name}, {missing.Length} ({size})";
+
+            Trouble.Visibility = downloads.DiskFull || (downloads.Offline && busy) ? Visibility.Visible : Visibility.Collapsed;
+            TroubleIcon.Data = (Geometry)FindResource(downloads.DiskFull ? "IconWarning" : "IconOffline");
+            TroubleText.Text = downloads.DiskFull
+                ? Texts.Say("Nuk mund të ruhej. Shiko a ka vend të lirë në disk.", "It could not be saved. Check if there is free space on the disk.")
+                : Texts.Say("Nuk ka internet. Shkarkimi vazhdon vetë sapo të kthehet lidhja.", "There is no internet. The download goes on by itself once it is back.");
         }
 
         private Button MakeRow(Recitation item)
@@ -115,11 +163,15 @@ namespace SalahTimes.Pages
             var row = new Button { DataContext = item, Style = (Style)FindResource("RecitationRow"), Tag = narrow ? "Narrow" : null };
             row.Click += (sender, args) =>
             {
-                if ((args.OriginalSource as FrameworkElement)?.Tag as string == "Heart")
+                switch ((args.OriginalSource as FrameworkElement)?.Tag as string)
                 {
-                    app.Recitations.SetFavorite(item, !item.Favorite);
-                    if (OnlyFavorites.IsChecked == true) Arrange(false);
-                    return;
+                    case "Heart":
+                        app.Recitations.SetFavorite(item, !item.Favorite);
+                        if (OnlyFavorites.IsChecked == true) Arrange(false);
+                        return;
+                    case "Download":
+                        app.Downloads.Switch(item);
+                        return;
                 }
                 if (app.Player.Current != item) app.Player.Play(shown, item);
                 OpenPlayer();
@@ -138,15 +190,7 @@ namespace SalahTimes.Pages
         private void Arrange(bool animate)
         {
             string typed = Search.Text.Trim();
-            string wanted = Quran.Plain(typed);
-            bool onlyFavorites = OnlyFavorites.IsChecked == true;
-            bool isNumber = int.TryParse(typed, out int number);
-            shown = Recitations.Sorted(items, Settings.Sort, Settings.Reversed)
-                .Where(item => !onlyFavorites || item.Favorite)
-                .Where(item => typed.Length == 0
-                    || (isNumber ? item.Surah?.Number == number : wanted.Length > 0 && item.SearchText.Contains(wanted))
-                    || item.Arabic.Contains(typed))
-                .ToArray();
+            shown = Wanted();
 
             SearchHint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             SearchClear.Visibility = Search.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -156,9 +200,26 @@ namespace SalahTimes.Pages
             Nothing.Visibility = shown.Length > 0 || items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             Nothing.Text = typed.Length > 0
                 ? Texts.Say($"Nuk ka recitim për „{typed}“.", $"There is no recitation for “{typed}”.")
+                : OnlySaved.IsChecked == true ? Texts.Say("Këtu ende nuk ka asgjë të shkarkuar.", "Nothing is downloaded here yet.")
                 : Texts.Say("Ende nuk ke të preferuara. Shtoji me zemrën te recitimi.", "No favorites yet. Add them with the heart on a recitation.");
 
             Fill(animate);
+            if (items.Length > 0) ShowDownloads();
+        }
+
+        /// <summary>What fits the search and the buttons, in order.</summary>
+        private Recitation[] Wanted()
+        {
+            string typed = Search.Text.Trim();
+            string wanted = Quran.Plain(typed);
+            bool isNumber = int.TryParse(typed, out int number);
+            return Recitations.Sorted(items, Settings.Sort, Settings.Reversed)
+                .Where(item => OnlyFavorites.IsChecked != true || item.Favorite)
+                .Where(item => OnlySaved.IsChecked != true || item.Download == DownloadState.Saved)
+                .Where(item => typed.Length == 0
+                    || (isNumber ? item.Surah?.Number == number : wanted.Length > 0 && item.SearchText.Contains(wanted))
+                    || item.Arabic.Contains(typed))
+                .ToArray();
         }
 
         /// <summary>Puts the rows on the page. Stops when it is asked to do it again in the meantime.</summary>
@@ -173,7 +234,7 @@ namespace SalahTimes.Pages
             {
                 Recitation[] all = group.ToArray();
                 if (group.Key.Length > 0) Groups.Children.Add(MakeTitle(group.Key, all));
-                var grid = new TileGrid { MinTile = 400, Gap = 10, Columns = narrow ? 1 : 0 };
+                var grid = new TileGrid { MinTile = 440, Gap = 10, Columns = narrow ? 1 : 0 };
                 Groups.Children.Add(grid);
                 foreach (Recitation item in all)
                 {
@@ -235,20 +296,6 @@ namespace SalahTimes.Pages
 
         private void OpenPlayer() => (Window.GetWindow(this) as MainWindow)?.OpenPlayer();
 
-        private async void PickFolder()
-        {
-            var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.MusicLibrary };
-            picker.FileTypeFilter.Add("*");
-            ((IInitializeWithWindow)(object)picker).Initialize(new WindowInteropHelper(Window.GetWindow(this)).Handle);
-            StorageFolder folder = await picker.PickSingleFolderAsync();
-            if (folder == null || folder.Path == Settings.Folder) return;
-            app.Player.Stop();
-            Settings.Folder = folder.Path;
-            Settings.Save();
-            app.Recitations.Forget();
-            await Load();
-        }
-
         private void Fit(double width)
         {
             bool small = width < 560;
@@ -259,18 +306,12 @@ namespace SalahTimes.Pages
                 foreach (Button row in rows.Values) row.Tag = narrow ? "Narrow" : null;
             }
             Head.Width = Math.Min(1180, Math.Max(0, width - 40));
-            SearchBox.Width = width < 620 ? Math.Max(200, Math.Min(340, width - 94)) : 300;
+            SearchBox.Width = width < 620 ? Math.Max(200, Math.Min(400, width - 40)) : 300;
             bool tiny = width < 480;
             Sorts.Compact = tiny;
-            ShuffleText.Visibility = Total.Visibility = tiny ? Visibility.Collapsed : Visibility.Visible;
-            ShuffleAll.Padding = new Thickness(tiny ? 13 : 18, 0, tiny ? 13 : 18, 0);
-        }
-
-        /// <summary>Tells a Windows dialog which window it belongs to.</summary>
-        [ComImport, Guid("3E68D4BD-7135-4D10-8018-9FB6D9F33FA1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IInitializeWithWindow
-        {
-            void Initialize(IntPtr window);
+            ShuffleText.Visibility = tiny ? Visibility.Collapsed : Visibility.Visible;
+            Total.Visibility = width < 620 ? Visibility.Collapsed : Visibility.Visible;
+            ShuffleAll.Padding = DownloadAll.Padding = new Thickness(tiny ? 13 : 18, 0, tiny ? 13 : 18, 0);
         }
     }
 }

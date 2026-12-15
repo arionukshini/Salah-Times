@@ -55,7 +55,7 @@
                 </Grid>
             </DockPanel>
 
-            <!-- The user's own recordings -->
+            <!-- The hand-picked recordings -->
             <p:RecitationsView x:Name="RecitationView" Visibility="Collapsed" />
 
             <!-- All reciters -->

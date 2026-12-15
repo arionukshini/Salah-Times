@@ -149,6 +149,62 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Downloads a recitation, shows how far it is, and deletes it again -->
+    <Style x:Key="DownloadButton" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Content" Value="{Binding}" />
+        <Setter Property="AutomationProperties.Name" Value="{c:Say 'Shkarko', 'Download'}" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Grid Width="22" Height="22">
+                        <c:Icon x:Name="Get" Data="{StaticResource IconDownload}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <c:Icon x:Name="Saved" Data="{StaticResource IconSaved}" Size="20" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        <c:Icon x:Name="Delete" Data="{StaticResource IconTrash}" Size="19" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        <Grid x:Name="Busy" Visibility="Collapsed">
+                            <c:Ring Share="{Binding Progress}" Foreground="{StaticResource Sky}" />
+                            <c:Icon Data="{StaticResource IconClose}" Size="11" Thickness="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Download}" Value="Waiting">
+                            <Setter TargetName="Get" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Busy" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Download}" Value="Loading">
+                            <Setter TargetName="Get" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Busy" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Download}" Value="Saved">
+                            <Setter TargetName="Get" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Saved" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Download}" Value="Saved" />
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="Saved" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Delete" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Download}" Value="Waiting">
+                <Setter Property="AutomationProperties.Name" Value="{c:Say 'Ndalo shkarkimin', 'Stop the download'}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Download}" Value="Loading">
+                <Setter Property="AutomationProperties.Name" Value="{c:Say 'Ndalo shkarkimin', 'Stop the download'}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Download}" Value="Saved">
+                <Setter Property="AutomationProperties.Name" Value="{c:Say 'E shkarkuar. Fshije nga kompjuteri', 'Downloaded. Delete from the computer'}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- One recitation in the list: cover, name, reciter, length -->
     <Style x:Key="RecitationRow" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
@@ -171,28 +227,50 @@
                             </c:RoundClip>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding LengthText}" FontSize="14" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular"
                                        TextAlignment="Right" MinWidth="52" VerticalAlignment="Center" />
-                            <Button x:Name="Heart" DockPanel.Dock="Right" Style="{StaticResource HeartButton}" Tag="Heart" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Opacity="0" />
-                            <TextBlock x:Name="Arabic" DockPanel.Dock="Right" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft"
-                                       Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,-10,4,-10" />
+                            <!-- The Arabic name gives its place to the buttons under the mouse -->
+                            <Grid DockPanel.Dock="Right" MinWidth="80" VerticalAlignment="Center">
+                                <TextBlock x:Name="Arabic" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft"
+                                           Foreground="{StaticResource Sky}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-10,4,-10" />
+                                <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Opacity="0">
+                                    <Button Style="{StaticResource DownloadButton}" Tag="Download" Foreground="{StaticResource Muted}" />
+                                    <Button Style="{StaticResource HeartButton}" Tag="Heart" Foreground="{StaticResource Muted}" />
+                                </StackPanel>
+                            </Grid>
                             <StackPanel Margin="14,0,8,0" VerticalAlignment="Center">
                                 <TextBlock FontSize="16" TextTrimming="CharacterEllipsis">
                                     <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Medium" /><Run Text="  " /><Run Text="{Binding Detail, Mode=OneWay}" FontSize="14" Foreground="{StaticResource Sky}" />
                                 </TextBlock>
-                                <TextBlock Text="{Binding Reciter}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                                <DockPanel>
+                                    <c:Icon x:Name="Saved" Data="{StaticResource IconSaved}" Size="14" Foreground="{StaticResource Sky}" Thickness="2.2" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <c:Ring x:Name="Busy" Share="{Binding Progress}" Width="14" Height="14" Foreground="{StaticResource Sky}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <c:Icon x:Name="Liked" Data="{StaticResource IconHeart}" Filled="True" Size="13" Foreground="{StaticResource Sky}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <TextBlock Text="{Binding Reciter}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
                             </StackPanel>
                         </DockPanel>
                     </c:LightBorder>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Favorite}" Value="True">
-                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                            <Setter TargetName="Liked" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Download}" Value="Waiting">
+                            <Setter TargetName="Busy" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Download}" Value="Loading">
+                            <Setter TargetName="Busy" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Download}" Value="Saved">
+                            <Setter TargetName="Saved" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                            <Setter TargetName="Buttons" Property="Opacity" Value="1" />
+                            <Setter TargetName="Arabic" Property="Opacity" Value="0" />
                             <Setter TargetName="Shade" Property="Opacity" Value="1" />
                             <Setter TargetName="Play" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                            <Setter TargetName="Buttons" Property="Opacity" Value="1" />
+                            <Setter TargetName="Arabic" Property="Opacity" Value="0" />
                         </Trigger>
                         <DataTrigger Binding="{Binding Current}" Value="True">
                             <Setter TargetName="Card" Property="Background" Value="#400F87F1" />

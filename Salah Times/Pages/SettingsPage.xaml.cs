@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -13,6 +15,7 @@ namespace SalahTimes.Pages
         private const double CityRowHeight = 48;
 
         private readonly AppSettings settings;
+        private readonly App app = (App)Application.Current;
         private readonly SolidColorBrush[] cityColors = new SolidColorBrush[PrayerTimes.Cities.Length];
         private readonly RadioButton[] cityRows = new RadioButton[PrayerTimes.Cities.Length];
 
@@ -20,7 +23,6 @@ namespace SalahTimes.Pages
         {
             this.settings = settings;
             InitializeComponent();
-            var app = (App)Application.Current;
 
             Bind(AtTime, settings.NotifyAtTime, value => settings.NotifyAtTime = value);
             Bind(Before, settings.NotifyBefore, value => settings.NotifyBefore = value);
@@ -31,8 +33,8 @@ namespace SalahTimes.Pages
             Bind(EnglishText, settings.EnglishText, value => settings.EnglishText = value);
             foreach (Switch part in new[] { EnglishQuran, EnglishPrayers, EnglishText })
             {
-                part.Checked += (sender, args) => app.LanguageChanged();
-                part.Unchecked += (sender, args) => app.LanguageChanged();
+                part.Checked += (sender, args) => LanguageChanged();
+                part.Unchecked += (sender, args) => LanguageChanged();
             }
 
             foreach (int minutes in AppSettings.LeadTimes) Minutes.Add(minutes.ToString(), name: minutes + " min");
@@ -49,11 +51,25 @@ namespace SalahTimes.Pages
                 TestHint.Visibility = Visibility.Visible;
             };
 
+            DeleteSaved.Click += (sender, args) => AskToDelete();
+            Loaded += (sender, args) =>
+            {
+                app.Downloads.Changed += ShowSaved;
+                ShowSaved();
+            };
+            Unloaded += (sender, args) => app.Downloads.Changed -= ShowSaved;
+
             for (int i = 0; i < cityRows.Length; i++) AddCity(i, setCity);
             ShowCity();
             ShowExtras(false);
             VersionLine.Text = "Salah Times " + App.VersionText;
             SizeChanged += (sender, args) => Arrange(args.NewSize.Width);
+        }
+
+        private void LanguageChanged()
+        {
+            app.LanguageChanged();
+            ShowSaved();
         }
 
         /// <summary>Follows the city, also when it was changed in the top bar.</summary>
@@ -63,6 +79,30 @@ namespace SalahTimes.Pages
             cityRows[chosen].IsChecked = true;
             CityMark.Animate(Canvas.TopProperty, chosen * CityRowHeight + 2, IsLoaded ? Motion.Normal : 0, IsLoaded ? (double?)null : 0);
             for (int i = 0; i < cityColors.Length; i++) cityColors[i].Animate(i == chosen ? Colors.White : Palette.Muted);
+        }
+
+        private void ShowSaved()
+        {
+            FileInfo[] files = Downloads.Saved();
+            string count = files.Length == 1 ? Texts.Say("1 recitim", "1 recitation") : files.Length + Texts.Say(" recitime", " recitations");
+            SavedText.Text = files.Length == 0
+                ? Texts.Say("Ende asnjë. Shkarkoji te Kurani, për t'i dëgjuar edhe pa internet.", "None yet. Download them in Quran, to hear them without internet too.")
+                : $"{count}, {Downloads.Size(files.Sum(file => file.Length))}. {Texts.Say("Luhen edhe pa internet.", "They play without internet too.")}";
+            DeleteSaved.Visibility = files.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            DeleteSaved.Tag = null;
+            DeleteSaved.Content = Texts.Say("Fshiji", "Delete");
+        }
+
+        /// <summary>The first click asks, the second one deletes.</summary>
+        private void AskToDelete()
+        {
+            if (DeleteSaved.Tag != null)
+            {
+                app.Downloads.RemoveAll();
+                return;
+            }
+            DeleteSaved.Tag = "Asked";
+            DeleteSaved.Content = Texts.Say("Po, fshiji të gjitha", "Yes, delete all");
         }
 
         private void Bind(Switch control, bool value, Action<bool> change)
@@ -75,7 +115,7 @@ namespace SalahTimes.Pages
             {
                 change(on);
                 ShowExtras(true);
-                ((App)Application.Current).SettingsChanged();
+                app.SettingsChanged();
             }
         }
 

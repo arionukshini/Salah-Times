@@ -41,6 +41,7 @@ namespace SalahTimes.Pages
             PlayIcon.Data = (Geometry)FindResource(player.Playing ? "IconPause" : "IconPlay");
             PlayIcon.Margin = new Thickness(player.Playing ? 0 : 2, 0, 0, 0);
             AutomationProperties.SetName(Play, player.Playing ? Texts.Say("Pauzë", "Pause") : Texts.Say("Luaj", "Play"));
+            PlayBusy.ShowLate(player.Loading);
             ShowTime();
         }
 
@@ -48,7 +49,7 @@ namespace SalahTimes.Pages
         {
             if (player.Current == null) return;
             TimeSpan position = player.Position;
-            Time.Text = $"{Recitation.Clock(position)} / {player.Current.LengthText}";
+            Time.Text = player.Failed ? Texts.Say("Nuk ka internet", "No internet") : $"{Recitation.Clock(position)} / {player.Current.LengthText}";
             double share = position.TotalSeconds / Math.Max(1, player.Current.Length.TotalSeconds);
             Done.Width = Math.Max(0, ((FrameworkElement)Done.Parent).ActualWidth * Math.Min(1, share));
         }

@@ -42,6 +42,7 @@ namespace SalahTimes.Pages
             Following.Click += (sender, args) => player.Next();
             Mute.Click += (sender, args) => ToggleMute();
             Heart.Click += (sender, args) => app.Recitations.SetFavorite(shown, !shown.Favorite);
+            Save.Click += (sender, args) => app.Downloads.Switch(shown);
             Volume.Moved += value => player.Volume = value;
             Seek.Moved += value =>
             {
@@ -120,6 +121,7 @@ namespace SalahTimes.Pages
             PlayIcon.Margin = new Thickness(player.Playing ? 0 : 3, 0, 0, 0);
             AutomationProperties.SetName(Play, player.Playing ? Texts.Say("Pauzë", "Pause") : Texts.Say("Luaj", "Play"));
             Problem.Visibility = player.Failed ? Visibility.Visible : Visibility.Collapsed;
+            PlayBusy.ShowLate(player.Loading);
 
             Light(Shuffle, player.Shuffle);
             Light(Repeat, player.Repeat != RepeatMode.Off);
@@ -143,7 +145,7 @@ namespace SalahTimes.Pages
         {
             bool first = shown == null;
             shown = item;
-            Heart.DataContext = item;
+            Heart.DataContext = Save.DataContext = item;
             Title.Text = item.FullName;
             Title.ToolTip = item.FullName;
             Reciter.Text = item.Reciter;
@@ -153,12 +155,13 @@ namespace SalahTimes.Pages
                 : $"{Texts.Say("Surja", "Surah")} {item.Surah.Number}, {item.Surah.Note}";
             Seek.Maximum = Math.Max(1, item.Length.TotalSeconds);
             Seek.Levels = null;
+            Seek.Levels = item.Levels;
 
             BitmapSource glow = null;
             Color top = Palette.Night;
             BitmapSource cover = await Task.Run(() =>
             {
-                BitmapSource picture = item.Picture();
+                BitmapSource picture = Covers.Picture(item.Cover);
                 if (picture != null) glow = Glow.From(picture, out top);
                 return picture;
             });
@@ -167,9 +170,6 @@ namespace SalahTimes.Pages
             Swap(OldGlow, NewGlow, glow, first);
             TopColor = Mix(top, Palette.Night, Shade.GradientStops[0].Color.A / 255.0);
             Colored?.Invoke();
-
-            float[] levels = await Task.Run(() => Loudness.Read(item.Source.LocalPath, item.Length));
-            if (shown == item) Seek.Levels = levels;
         }
 
         /// <summary>Fades from one picture to the next.</summary>
@@ -243,15 +243,16 @@ namespace SalahTimes.Pages
             SideColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
             Grid.SetColumn(Side, wide ? 1 : 0);
             Grid.SetRow(Side, wide ? 0 : 1);
-            Side.Margin = wide ? new Thickness(Math.Min(88, size.Width * 0.06), 0, 0, 0) : new Thickness(0, 4, 0, 0);
+            double between = wide ? Math.Min(88, size.Width * 0.06) : 0;
+            Side.Margin = new Thickness(between, wide ? 0 : 4, 0, 0);
 
             SurahBox.Visibility = wide && height > 520 ? Visibility.Visible : Visibility.Collapsed;
             Following.SetValue(HeightProperty, wide && height > 600 ? double.NaN : 0.0);
             Seek.Height = wide ? 118 : 92;
-            bool tight = size.Width < 470;
+            bool tight = size.Width - margin * 2 - (wide ? cover + between : 0) < 440;
             foreach (Button button in new[] { Shuffle, Back10, Previous, Next, Forward10, Repeat }) button.Width = tight ? 42 : 48;
             Play.Width = Play.Height = tight ? 68 : 80;
-            Play.Margin = new Thickness(tight ? 8 : 16, 0, tight ? 8 : 16, 0);
+            PlayBox.Margin = new Thickness(tight ? 8 : 16, 0, tight ? 8 : 16, 0);
         }
     }
 }

@@ -2,6 +2,12 @@ name: iPhone app
 
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: The Mac to build on. Try the Intel one when the others are busy
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
   push:
     branches: ['**']
     paths:
@@ -13,13 +19,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}${{ inputs.mac && format('-{0}', inputs.mac) }}
   cancel-in-progress: true
 
 jobs:
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: mobile

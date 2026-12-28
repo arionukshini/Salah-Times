@@ -31,7 +31,8 @@ namespace SalahTimes.Core
         public int Id { get; }
         public string Name { get; }
 
-        // "The Clear Quran" is not among them: its publisher had it taken out of Quran.com, and it needs their written consent.
+        // "The Clear Quran" (131) is not among them: its publisher only allows it with a written consent, and Quran.com
+        // does not give it to apps. Our server already knows its number, so with a consent it only has to be added here.
         public static readonly Translation[] English =
         {
             new Translation(20, "Saheeh International"),
@@ -49,13 +50,13 @@ namespace SalahTimes.Core
     }
 
     /// <summary>
-    /// The transliteration and the translations from Quran.com, fifty verses at a time. They stay on this computer
-    /// for a week, which is as long as Quran.com allows, so a surah that was opened also works without internet.
+    /// The transliteration and the translations from Quran.com, fifty verses at a time. Quran.com allows to keep them
+    /// for a week: a day on our server, and the rest here. So a surah that was opened also works without internet.
     /// </summary>
     internal static class Translations
     {
-        private const int AtOnce = 50; // the most the server gives
-        private static readonly TimeSpan Fresh = TimeSpan.FromDays(7);
+        private const int AtOnce = 50; // what the server gives
+        private static readonly TimeSpan Fresh = TimeSpan.FromDays(6);
         private static readonly string Folder = Folders.File("Quran");
         private static readonly Dictionary<string, Task<VerseTexts[]>> parts = new Dictionary<string, Task<VerseTexts[]>>();
         private static bool cleaned;
@@ -95,7 +96,7 @@ namespace SalahTimes.Core
             VerseTexts[] saved = IsOld(path) ? null : Json.Load<VerseTexts[]>(path);
             if (saved != null) return saved;
 
-            Answer answer = Cloud.Read<Answer>($"{Cloud.Quran}v4/verses/by_chapter/{surah}?words=true&word_fields=transliteration&translations={english},{albanian}&per_page={AtOnce}&page={page}");
+            Answer answer = Cloud.Read<Answer>($"{Cloud.Quran}v4/verses/by_chapter/{surah}?translations={english},{albanian}&page={page}");
             if (answer?.Verses == null || answer.Verses.Length == 0) return null;
             VerseTexts[] texts = answer.Verses.Select(verse => new VerseTexts
             {
@@ -108,7 +109,7 @@ namespace SalahTimes.Core
             return texts;
         }
 
-        /// <summary>Removes what is older than a week.</summary>
+        /// <summary>Removes what is too old.</summary>
         private static void CleanUp()
         {
             lock (parts)

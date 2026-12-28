@@ -22,7 +22,7 @@ namespace SalahTimes.Core
 
         private static readonly Hosting Places = Json.Embedded<Hosting>("hosting.json");
 
-        /// <summary>Where the answers of Quran.com come from, with a slash at the end.</summary>
+        /// <summary>Our small server, which asks Quran.com for us. See the folder "server".</summary>
         public static readonly string Quran = Places.Quran;
 
         public static readonly string Folder = Folders.File("Recitations");

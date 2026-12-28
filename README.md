@@ -61,7 +61,9 @@ The prayer times are in `shared/data/prayer-times.json`. They are made from `tak
 
 The text of the Quran is in `shared/data/quran.txt.gz`. It is made from the files of the Tanzil Project with `python tools/build_quran.py`, see the notes in there.
 
-The recitations are hosted on Cloudflare R2, at the address in `shared/data/hosting.json`. To add some, put tagged MP3 files in a folder and run:
+The translations and the lists of recitations come from Quran.com through a small server in `server`, because the keys for them may not be in the app. It runs on Cloudflare Workers with two secrets, `QF_CLIENT_ID` and `QF_CLIENT_SECRET`, from the [Quran Foundation Developer Console](https://dev-console.quran.foundation). Its address is `quran` in `shared/data/hosting.json`.
+
+The hand-picked recitations are hosted on Cloudflare R2, at the address in `shared/data/hosting.json`. To add some, put tagged MP3 files in a folder and run:
 
 ```
 python tools/prepare_recitations.py "path/to/the/folder"

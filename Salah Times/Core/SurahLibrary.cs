@@ -10,7 +10,7 @@ namespace SalahTimes.Core
 {
     /// <summary>
     /// All 114 surahs by each reciter, from Quran.com. The addresses and lengths of a reciter are asked for when
-    /// he is opened. They are kept on this computer for a week, which is as long as Quran.com allows.
+    /// he is opened. Quran.com allows to keep them for a week: a day on our server, and the rest here.
     /// Belongs to the window's own thread.
     /// </summary>
     internal sealed class SurahLibrary
@@ -21,7 +21,7 @@ namespace SalahTimes.Core
 
         private const int Sample = 36; // a surah of a usual length
 
-        private static readonly TimeSpan Week = TimeSpan.FromDays(7);
+        private static readonly TimeSpan Fresh = TimeSpan.FromDays(6);
 
         /// <summary>The lists, and a folder for each reciter with what was downloaded.</summary>
         public static readonly string Folder = Folders.File("Surahs");
@@ -62,7 +62,7 @@ namespace SalahTimes.Core
         public Task<bool> Load(Reciter reciter)
         {
             if (asking.TryGetValue(reciter, out Task<bool> running)) return running;
-            if (loaded.TryGetValue(reciter, out DateTime date) && DateTime.UtcNow - date < Week) return Task.FromResult(true);
+            if (loaded.TryGetValue(reciter, out DateTime date) && DateTime.UtcNow - date < Fresh) return Task.FromResult(true);
             Task<bool> answer = Ask(reciter);
             if (!answer.IsCompleted) asking[reciter] = answer;
             return answer;
@@ -105,7 +105,7 @@ namespace SalahTimes.Core
         private static SurahFile[] Request(Reciter reciter)
         {
             SurahFile[] files = reciter.Recitation > 0
-                ? Cloud.Read<Answer>($"{Cloud.Quran}qdc/audio/reciters/{reciter.Recitation}/audio_files")?.Files?
+                ? Cloud.Read<Answer>($"{Cloud.Quran}v4/chapter_recitations/{reciter.Recitation}")?.Files?
                     .Select(file => new SurahFile { Surah = file.Surah ?? 0, Audio = file.Audio, Seconds = (file.Milliseconds ?? 0) / 1000 }).ToArray()
                 : Cloud.Read<AudioFile[]>($"{AudioLists}{reciter.Qari}/audio_files/mp3")?
                     .Select(file => new SurahFile { Surah = file.Surah ?? 0, Audio = AudioFiles + reciter.Folder + file.Name, Seconds = Number(file.Format?.Seconds) }).ToArray();
@@ -126,7 +126,7 @@ namespace SalahTimes.Core
         private static double Number(string text) =>
             double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? number : 0;
 
-        private static bool IsOld(string path) => DateTime.UtcNow - File.GetLastWriteTimeUtc(path) >= Week;
+        private static bool IsOld(string path) => DateTime.UtcNow - File.GetLastWriteTimeUtc(path) >= Fresh;
 
         /// <summary>Also the lists of reciters that nobody opens any more may not stay longer.</summary>
         private static void DeleteOld()

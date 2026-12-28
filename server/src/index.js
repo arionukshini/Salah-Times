@@ -8,7 +8,7 @@ const LOGIN = "https://oauth2.quran.foundation/oauth2/token";
 const API = "https://apis.quran.foundation/content/api/v4/";
 const SCOPE = "content.quran.read content.translations.read content.audio.read";
 
-const TRANSLATIONS = new Set(["20", "84", "85", "88", "89"]);
+const TRANSLATIONS = new Set(["20", "84", "85", "88", "89", "131"]);
 const RECITERS = new Set(["2", "3", "4", "5", "6", "7", "9", "10", "174"]);
 
 // Quran.com allows seven days in all. The app keeps an answer for six, so here it is one at most.

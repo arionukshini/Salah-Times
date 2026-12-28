@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 
 namespace SalahTimes.Core
@@ -10,25 +11,45 @@ namespace SalahTimes.Core
         /// <summary>The size of the texts below a verse. Other places compare theirs with it.</summary>
         public const double UsualText = 18;
 
+        public const int MostTranslations = 2;
+
         private static readonly string FilePath = Folders.File("reader.json");
         private static ReaderSettings current;
 
-        [DataMember(Name = "transliteration")] public bool Transliteration;
-        [DataMember(Name = "english")] public bool English;
-        [DataMember(Name = "albanian")] public bool Albanian;
-        [DataMember(Name = "englishBy")] public int EnglishBy; // the number of the translation on Quran.com
-        [DataMember(Name = "albanianBy")] public int AlbanianBy;
-        [DataMember(Name = "reciter")] public int Reciter; // the number of the recitation on Quran.com
-        [DataMember(Name = "goOn")] public bool AutoNext; // or else it waits for the button after each verse
-        [DataMember(Name = "playOnNext")] public bool PlayOnNext; // while listening, the button also plays
         [DataMember(Name = "goal")] public int Goal; // verses a day
+        [DataMember(Name = "hideHasanat")] public bool HideHasanat;
+        [DataMember(Name = "theme")] public int Theme; // the colors of the reader, see ReaderTheme
+
+        [DataMember(Name = "transliteration")] public bool Transliteration;
+        [DataMember(Name = "translation")] public bool Translation;
+        [DataMember(Name = "translations")] public List<int> Translations; // their numbers on Quran.com, the first one on top
+
+        [DataMember(Name = "reciter")] public int Reciter; // see VerseReciter
+        [DataMember(Name = "speed")] public double Speed;
+        [DataMember(Name = "playOnNext")] public bool PlayOnNext; // the button for the next verse also plays it
+        [DataMember(Name = "goOn")] public bool AutoNext; // or else it waits for the button after each verse
+
         [DataMember(Name = "arabicSize")] public double ArabicSize;
         [DataMember(Name = "transliterationSize")] public double TransliterationSize;
+        [DataMember(Name = "transliterationBold")] public bool TransliterationBold;
         [DataMember(Name = "translationSize")] public double TranslationSize;
+        [DataMember(Name = "translationBold")] public bool TranslationBold;
+
         [DataMember(Name = "surah")] public int Surah;
         [DataMember(Name = "ayah")] public int Ayah;
+        [DataMember(Name = "bookmarks")] public List<string> Bookmarks; // "16:27", the newest one first
 
-        private ReaderSettings() => SetDefaults(default);
+        // The first version had a switch and a translator for each of the two languages.
+        [DataMember(Name = "english", EmitDefaultValue = false)] private bool? english;
+        [DataMember(Name = "englishBy", EmitDefaultValue = false)] private int? englishBy;
+        [DataMember(Name = "albanian", EmitDefaultValue = false)] private bool? albanian;
+        [DataMember(Name = "albanianBy", EmitDefaultValue = false)] private int? albanianBy;
+
+        private ReaderSettings()
+        {
+            SetDefaults(default);
+            TakeOver(default);
+        }
 
         /// <summary>One of them was changed by the user.</summary>
         public event Action Changed;
@@ -47,19 +68,33 @@ namespace SalahTimes.Core
         [OnDeserializing]
         private void SetDefaults(StreamingContext context)
         {
-            Transliteration = true;
-            English = true;
-            Albanian = true;
-            EnglishBy = 20;
-            AlbanianBy = 89;
-            Reciter = 7;
-            PlayOnNext = true;
             Goal = 10;
+            Transliteration = true;
+            Translation = true;
+            Reciter = 7;
+            Speed = 1;
+            PlayOnNext = true;
             ArabicSize = 36;
             TransliterationSize = UsualText;
             TranslationSize = UsualText;
             Surah = 1;
             Ayah = 1;
+        }
+
+        [OnDeserialized]
+        private void TakeOver(StreamingContext context)
+        {
+            Bookmarks = Bookmarks ?? new List<string>();
+            if (Translations == null)
+            {
+                Translations = new List<int>();
+                if (english != false) Translations.Add(englishBy ?? 20);
+                if (albanian != false) Translations.Add(albanianBy ?? 89);
+            }
+            english = albanian = null;
+            englishBy = albanianBy = null;
+            if (Speed < 0.5 || Speed > 2) Speed = 1;
+            if (Goal < 1) Goal = 10;
         }
     }
 }

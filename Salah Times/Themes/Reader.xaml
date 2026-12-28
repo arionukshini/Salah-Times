@@ -2,6 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="clr-namespace:SalahTimes.Controls">
 
+    <!-- The light of the reader begins softly under the top bar -->
+    <LinearGradientBrush x:Key="GlowMask" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="Transparent" />
+        <GradientStop Offset="0.3" Color="Black" />
+    </LinearGradientBrush>
+
     <!-- A group of settings with its title. Also used by the options of the reader. -->
     <Style x:Key="Group" TargetType="Border">
         <Setter Property="CornerRadius" Value="28" />
@@ -51,6 +57,7 @@
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource Accent}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -59,7 +66,7 @@
                         <Grid.RenderTransform>
                             <ScaleTransform />
                         </Grid.RenderTransform>
-                        <Border CornerRadius="26" Background="{StaticResource Accent}" />
+                        <Border CornerRadius="26" Background="{TemplateBinding Background}" />
                         <Border x:Name="Light" CornerRadius="26" Background="White" Opacity="0" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
@@ -126,32 +133,28 @@
         <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
-    <!-- Lights up while the reading goes on by itself after a verse was heard -->
-    <Style x:Key="AutoToggle" TargetType="ToggleButton">
+    <!-- A round tool on the card of the verse. Lights up while it is on. -->
+    <Style x:Key="VerseTool" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Height" Value="40" />
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="42" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid>
-                        <Border x:Name="Fill" CornerRadius="20" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
-                        <StackPanel Orientation="Horizontal" Margin="14,0" VerticalAlignment="Center">
-                            <c:Icon x:Name="Icon" Data="{StaticResource IconNext}" Size="15" Foreground="{StaticResource Faint}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="Word" Text="Auto" FontSize="14" FontWeight="Medium" Foreground="{StaticResource Faint}" Margin="7,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
+                        <Border x:Name="Back" CornerRadius="21" Background="White" Opacity="0" />
+                        <c:Icon x:Name="Icon" Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Size="20" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource AccentSoft}" />
-                            <Setter TargetName="Fill" Property="BorderBrush" Value="#800F87F1" />
-                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Sky}" />
-                            <Setter TargetName="Word" Property="Foreground" Value="{StaticResource Sky}" />
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Back" Property="Opacity" Value="0.1" />
                             <Setter TargetName="Icon" Property="Foreground" Value="White" />
-                            <Setter TargetName="Word" Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Back" Property="Opacity" Value="0.14" />
+                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Sky}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

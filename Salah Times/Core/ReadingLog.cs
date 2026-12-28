@@ -56,17 +56,19 @@ namespace SalahTimes.Core
             return sum;
         }
 
-        /// <summary>Days in a row with the goal reached. Today still has time, so it does not end them.</summary>
+        /// <summary>Days in a row on which something was read. Today still has time, so it does not end them.</summary>
         public int Streak
         {
             get
             {
                 DateTime date = Date;
-                int count = On(date)?.Goal == true ? 1 : 0;
-                for (date = date.AddDays(-1); On(date)?.Goal == true; date = date.AddDays(-1)) count++;
+                int count = WasRead(date) ? 1 : 0;
+                for (date = date.AddDays(-1); WasRead(date); date = date.AddDays(-1)) count++;
                 return count;
             }
         }
+
+        public bool WasRead(DateTime date) => On(date)?.Verses > 0;
 
         /// <summary>False when it was counted today already.</summary>
         public bool Add(Verse verse, int goal)

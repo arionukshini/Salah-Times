@@ -1,0 +1,130 @@
+<UserControl x:Class="SalahTimes.Pages.QuranReader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             Focusable="True" FocusVisualStyle="{x:Null}">
+    <Grid>
+        <!-- The light of the chosen colors -->
+        <Grid IsHitTestVisible="False" OpacityMask="{StaticResource GlowMask}">
+            <Rectangle x:Name="FirstGlow" />
+            <Rectangle x:Name="SecondGlow" />
+        </Grid>
+
+        <DockPanel MaxWidth="1000" Margin="20,4,20,16">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="Home" Style="{StaticResource FillButton}" Width="44" AutomationProperties.Name="{c:Say 'Kthehu te Kurani', 'Back to the Quran page'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <Border x:Name="Numbers" Grid.Column="1" HorizontalAlignment="Center" Height="44" CornerRadius="22" Background="#99091523" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="18,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" TextElement.FontWeight="Medium">
+                        <c:Icon Data="{StaticResource IconHeart}" Size="17" Filled="True" Foreground="#FF6B9D" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Hasanat" Margin="8,0,0,0" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                        <Rectangle Width="1" Height="18" Fill="{StaticResource Line}" Margin="14,0" />
+                        <c:Icon Data="{StaticResource IconReading}" Size="17" Foreground="#5AA9FF" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Verses" Margin="8,0,0,0" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                        <Rectangle Width="1" Height="18" Fill="{StaticResource Line}" Margin="14,0" />
+                        <c:Icon Data="{StaticResource IconClock}" Size="17" Foreground="#FF9F5A" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Time" Margin="8,0,0,0" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <!-- Keeps the surah that is open on this computer -->
+                    <Button x:Name="Save" Style="{StaticResource FillButton}" Padding="15,0" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="19" Height="19" VerticalAlignment="Center">
+                                <c:Icon x:Name="SaveIcon" Data="{StaticResource IconDownload}" Size="19" />
+                                <c:Ring x:Name="SaveRing" Thickness="2.5" Foreground="{StaticResource Sky}" Visibility="Collapsed" />
+                            </Grid>
+                            <TextBlock x:Name="SaveText" Margin="9,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="Options" Style="{StaticResource FillButton}" Width="44" AutomationProperties.Name="{c:Say 'Cilësimet e leximit', 'Reading settings'}" ToolTip="{c:Say 'Cilësimet e leximit', 'Reading settings'}">
+                        <c:Icon Data="{StaticResource IconSettings}" Size="19" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Back, done, on -->
+            <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="Back" Style="{StaticResource FillButton}" Width="104" Height="52" VerticalAlignment="Bottom" AutomationProperties.Name="{c:Say 'Ajeti i mëparshëm', 'Previous verse'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" Size="22" />
+                </Button>
+                <Button x:Name="Finish" Grid.Column="1" Style="{StaticResource FillButton}" Height="52" Margin="12,0" VerticalAlignment="Bottom" Content="{c:Say 'Përfundo', 'I am done'}" />
+                <StackPanel Grid.Column="2">
+                    <TextBlock x:Name="Reward" FontSize="13" FontWeight="Medium" HorizontalAlignment="Center" Margin="0,0,0,4" Typography.NumeralAlignment="Tabular" />
+                    <Button x:Name="Next" Style="{StaticResource MainButton}" Width="104" AutomationProperties.Name="{c:Say 'Ajeti tjetër', 'Next verse'}">
+                        <c:Icon Data="{StaticResource IconArrowRight}" Size="22" Thickness="2.4" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- The bar of it lies beside the card and not on it -->
+            <c:SmoothScroll x:Name="Scroll" Margin="0,0,-16,0">
+                <StackPanel Margin="0,0,16,0">
+                    <c:FillBar x:Name="GoalBar" Height="8" Margin="4,6,4,8" AutomationProperties.Name="{c:Say 'Qëllimi i ditës', 'Daily goal'}" />
+                    <Grid Margin="4,0,4,14" TextElement.FontSize="14" TextElement.FontWeight="Medium">
+                        <TextBlock x:Name="GoalCount" Typography.NumeralAlignment="Tabular" />
+                        <TextBlock x:Name="JuzText" HorizontalAlignment="Center" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular" />
+                        <TextBlock x:Name="GoalShare" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular" />
+                    </Grid>
+
+                    <!-- The verse -->
+                    <Border CornerRadius="28" Background="#010408" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="18,14,18,12">
+                        <StackPanel>
+                            <Grid>
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="26" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Grid>
+                                            <Button x:Name="Play" Style="{StaticResource PlayButton}" Width="42" Height="42">
+                                                <c:Icon x:Name="PlayIcon" Data="{StaticResource IconPlay}" Filled="True" Size="17" />
+                                            </Button>
+                                            <c:Ring x:Name="PlayBusy" Spinning="True" Thickness="2.5" Margin="-4" Visibility="Collapsed" />
+                                        </Grid>
+                                        <ToggleButton x:Name="Again" Style="{StaticResource VerseTool}" Content="{StaticResource IconRepeatOne}" Margin="4,0,0,0" AutomationProperties.Name="{c:Say 'Përsërite këtë ajet', 'Repeat this verse'}" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="108,0">
+                                    <TextBlock x:Name="SurahName" FontSize="18" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="AyahText" FontSize="14" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Typography.NumeralAlignment="Tabular" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <ToggleButton x:Name="Auto" Style="{StaticResource VerseTool}" Content="{StaticResource IconNext}" AutomationProperties.Name="{c:Say 'Vazhdo vetë me ajetin tjetër', 'Go on with the next verse'}" />
+                                    <ToggleButton x:Name="Bookmark" Style="{StaticResource VerseTool}" Content="{StaticResource IconBookmark}" Margin="4,0,0,0" AutomationProperties.Name="{c:Say 'Shënoje këtë ajet', 'Bookmark this verse'}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid MinHeight="130">
+                                <StackPanel x:Name="Words" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Basmala" FontFamily="{StaticResource Mushaf}" FontSize="26" FlowDirection="RightToLeft" Foreground="{StaticResource Sky}" TextAlignment="Center" Margin="0,14,0,0" />
+                                    <TextBlock x:Name="Arabic" FontFamily="{StaticResource Mushaf}" FlowDirection="RightToLeft" Foreground="White" TextAlignment="Center" TextWrapping="Wrap" LineStackingStrategy="BlockLineHeight" Margin="0,16,0,6" />
+                                </StackPanel>
+                            </Grid>
+                            <c:Scrubber x:Name="Place" Height="46" Minimum="1" SmallChange="1" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{c:Say 'Ajeti në sure', 'Verse in the surah'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- How it is read and what it means -->
+                    <StackPanel x:Name="Meaning" Margin="12,20,12,20">
+                        <TextBlock x:Name="Transliteration" Foreground="{StaticResource Sky}" TextWrapping="Wrap" />
+                        <Rectangle x:Name="Divider" Height="1" Margin="0,18" />
+                        <c:TileGrid x:Name="Translations" Gap="36" />
+                        <Button x:Name="ClearQuran" Style="{StaticResource TextButton}" FontSize="14" HorizontalAlignment="Left" Margin="0,12,0,0" Content="{c:Say 'Lexoje nga Dr. Mustafa Khattab te Quran.com', 'Read it by Dr. Mustafa Khattab on Quran.com'}" />
+                        <DockPanel x:Name="Trouble" Visibility="Collapsed">
+                            <c:Icon Data="{StaticResource IconOffline}" Size="17" Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock x:Name="TroubleText" Style="{StaticResource Note}" Foreground="{StaticResource Sky}" />
+                        </DockPanel>
+                    </StackPanel>
+                </StackPanel>
+            </c:SmoothScroll>
+        </DockPanel>
+    </Grid>
+</UserControl>

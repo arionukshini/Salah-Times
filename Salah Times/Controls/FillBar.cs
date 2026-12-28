@@ -11,11 +11,13 @@ namespace SalahTimes.Controls
         public static readonly DependencyProperty ShareProperty = DependencyProperty.Register(
             nameof(Share), typeof(double), typeof(FillBar), new PropertyMetadata(0.0, (sender, args) => ((FillBar)sender).Glide()));
 
+        public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
+            nameof(Fill), typeof(Brush), typeof(FillBar), new FrameworkPropertyMetadata(MakeFill(), FrameworkPropertyMetadataOptions.AffectsRender));
+
         private static readonly DependencyProperty ReachProperty = DependencyProperty.Register(
             "Reach", typeof(double), typeof(FillBar), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
         private static readonly Brush Track = Palette.Sky.Alpha(0.16).Brush();
-        private static readonly Brush Fill = MakeFill();
 
         public FillBar()
         {
@@ -25,6 +27,8 @@ namespace SalahTimes.Controls
 
         /// <summary>From 0 to 1.</summary>
         public double Share { get => (double)GetValue(ShareProperty); set => SetValue(ShareProperty, value); }
+
+        public Brush Fill { get => (Brush)GetValue(FillProperty); set => SetValue(FillProperty, value); }
 
         protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 

@@ -40,6 +40,9 @@ namespace SalahTimes.Controls
 
         public bool Pulling { get; private set; }
 
+        /// <summary>The knob is always there, and not only under the mouse.</summary>
+        public bool Knob { get; set; }
+
         /// <summary>The text over the mouse. Takes some room above the bars.</summary>
         public Func<double, string> Label { get; set; }
 
@@ -131,7 +134,8 @@ namespace SalahTimes.Controls
             double reach = ActualWidth * Share;
             context.DrawRoundedRectangle(Rest, null, new Rect(0, middle - thick / 2, ActualWidth, thick), thick / 2, thick / 2);
             context.DrawRoundedRectangle(Brushes.White, null, new Rect(0, middle - thick / 2, reach, thick), thick / 2, thick / 2);
-            if (active) context.DrawEllipse(Brushes.White, null, new Point(Math.Max(7, Math.Min(ActualWidth - 7, reach)), middle), 7, 7);
+            double round = Knob ? 9 : 7;
+            if (active || Knob) context.DrawEllipse(Brushes.White, null, new Point(Math.Max(round, Math.Min(ActualWidth - round, reach)), middle), round, round);
         }
 
         private void DrawBars(DrawingContext context, double top)

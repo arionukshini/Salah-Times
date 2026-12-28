@@ -83,7 +83,8 @@ namespace SalahTimes.Core
         public bool Loading { get; private set; }
         public bool Failed { get; private set; }
 
-        public async void Play(Verse verse)
+        /// <param name="by">Somebody else than the chosen one, to hear how he sounds.</param>
+        public async void Play(Verse verse, VerseReciter by = null)
         {
             int mine = ++turn;
             if (other.Playing) other.Pause();
@@ -92,7 +93,7 @@ namespace SalahTimes.Core
             Close();
             Show(playing: true, loading: true);
 
-            byte[] data = await Load(verse);
+            byte[] data = await Load(verse, by ?? VerseReciter.Chosen);
             if (mine != turn) return;
             if (data == null)
             {
@@ -126,12 +127,17 @@ namespace SalahTimes.Core
         /// <summary>Loads a verse that is likely to be next.</summary>
         public void Prepare(Verse verse)
         {
-            Task<byte[]> _ = Load(verse);
+            Task<byte[]> _ = Load(verse, VerseReciter.Chosen);
         }
 
-        private Task<byte[]> Load(Verse verse)
+        /// <summary>Also for the verse that is heard right now.</summary>
+        public void FollowSpeed()
         {
-            VerseReciter reciter = VerseReciter.Chosen;
+            if (source != null) media.PlaybackSession.PlaybackRate = ReaderSettings.Current.Speed;
+        }
+
+        private Task<byte[]> Load(Verse verse, VerseReciter reciter)
+        {
             string link = reciter.Link(verse);
             KeyValuePair<string, Task<byte[]>> known = loaded.FirstOrDefault(item => item.Key == link);
             // One that failed is tried again.
@@ -147,6 +153,7 @@ namespace SalahTimes.Core
         {
             media = new MediaPlayer { AutoPlay = false, AudioCategory = MediaPlayerAudioCategory.Media };
             media.CommandManager.IsEnabled = false; // the keys of the keyboard belong to the recitations
+            media.MediaOpened += (sender, args) => Later(FollowSpeed);
             media.MediaEnded += (sender, args) => Later(() =>
             {
                 Show();

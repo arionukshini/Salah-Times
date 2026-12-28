@@ -1,0 +1,52 @@
+<UserControl x:Class="SalahTimes.Pages.QuranFinish"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls">
+    <Grid>
+        <Rectangle x:Name="Glow" IsHitTestVisible="False" OpacityMask="{StaticResource GlowMask}" />
+        <c:SmoothScroll x:Name="Scroll">
+            <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
+                <StackPanel MaxWidth="520" Margin="20,10,20,30" VerticalAlignment="Center">
+                    <TextBlock Text="{c:Say 'Leximi u krye!', 'Session complete!'}" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" />
+                    <TextBlock x:Name="Praise" Foreground="{StaticResource Muted}" FontSize="16" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                    <Grid x:Name="Badge" Width="176" Height="176" Margin="0,24,0,10" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse x:Name="Halo" Opacity="0.28" />
+                        <c:Ring x:Name="GoalRing" Thickness="6" Foreground="White" />
+                        <c:Icon Data="{StaticResource IconQuran}" Size="76" Thickness="1.3" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- The new day comes from below while the old one goes up -->
+                    <Grid Height="74" ClipToBounds="True">
+                        <TextBlock x:Name="OldDay" FontSize="52" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+                        <TextBlock x:Name="NewDay" FontSize="52" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock x:Name="StreakText" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,22" />
+
+                    <c:TileGrid Columns="3" Gap="10">
+                        <Border Style="{StaticResource ReadingTile}" Background="#24FF6B9D" BorderBrush="#59FF6B9D" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="Hasanat" Style="{StaticResource ReadingNumber}" Margin="0" />
+                                <TextBlock Text="{c:Say 'Hasanate', 'Hasanat'}" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ReadingTile}" Background="#245AA9FF" BorderBrush="#595AA9FF" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="Verses" Style="{StaticResource ReadingNumber}" Margin="0" />
+                                <TextBlock Text="{c:Say 'Ajete', 'Verses'}" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ReadingTile}" Background="#24FF9F5A" BorderBrush="#59FF9F5A" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="Time" Style="{StaticResource ReadingNumber}" Margin="0" />
+                                <TextBlock Text="{c:Say 'Koha', 'Time'}" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </Border>
+                    </c:TileGrid>
+                    <Button x:Name="Continue" Style="{StaticResource MainButton}" Margin="0,20,0,0" Content="{c:Say 'Vazhdo', 'Continue'}" />
+                </StackPanel>
+            </Grid>
+        </c:SmoothScroll>
+        <c:Confetti x:Name="Paper" />
+    </Grid>
+</UserControl>

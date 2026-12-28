@@ -57,6 +57,7 @@ namespace SalahTimes.Core
     {
         private const int AtOnce = 50; // what the server gives
         private static readonly TimeSpan Fresh = TimeSpan.FromDays(6);
+        private static readonly TimeSpan Young = TimeSpan.FromDays(2); // not worth asking again
         private static readonly string Folder = Folders.File("Quran");
         private static readonly Dictionary<string, Task<VerseTexts[]>> parts = new Dictionary<string, Task<VerseTexts[]>>();
         private static bool cleaned;
@@ -74,12 +75,30 @@ namespace SalahTimes.Core
             Task<VerseTexts[]> _ = Part(verse);
         }
 
+        /// <summary>Asks again for the texts of a whole surah, unless they are still young. False without internet.</summary>
+        public static Task<bool> Renew(Surah surah)
+        {
+            int english = Translation.Of(Translation.English, ReaderSettings.Current.EnglishBy).Id;
+            int albanian = Translation.Of(Translation.Albanian, ReaderSettings.Current.AlbanianBy).Id;
+            return Task.Run(() =>
+            {
+                CleanUp();
+                for (int page = 1; page <= (surah.Ayahs - 1) / AtOnce + 1; page++)
+                {
+                    string path = PathOf(surah.Number, page, english, albanian);
+                    if (DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < Young) continue;
+                    if (Request(path, surah.Number, page, english, albanian) == null) return false;
+                }
+                return true;
+            });
+        }
+
         private static async Task<VerseTexts[]> Part(Verse verse)
         {
             int english = Translation.Of(Translation.English, ReaderSettings.Current.EnglishBy).Id;
             int albanian = Translation.Of(Translation.Albanian, ReaderSettings.Current.AlbanianBy).Id;
             int surah = verse.Surah.Number, page = (verse.Ayah - 1) / AtOnce + 1;
-            string key = $"{surah:000}-{page}-{english}-{albanian}";
+            string key = PathOf(surah, page, english, albanian);
             if (!parts.TryGetValue(key, out Task<VerseTexts[]> part))
             {
                 parts.Add(key, part = Task.Run(() => Load(key, surah, page, english, albanian)));
@@ -89,13 +108,14 @@ namespace SalahTimes.Core
             return texts;
         }
 
-        private static VerseTexts[] Load(string key, int surah, int page, int english, int albanian)
+        private static VerseTexts[] Load(string path, int surah, int page, int english, int albanian)
         {
             CleanUp();
-            string path = Path.Combine(Folder, key + ".json");
-            VerseTexts[] saved = IsOld(path) ? null : Json.Load<VerseTexts[]>(path);
-            if (saved != null) return saved;
+            return (IsOld(path) ? null : Json.Load<VerseTexts[]>(path)) ?? Request(path, surah, page, english, albanian);
+        }
 
+        private static VerseTexts[] Request(string path, int surah, int page, int english, int albanian)
+        {
             Answer answer = Cloud.Read<Answer>($"{Cloud.Quran}v4/verses/by_chapter/{surah}?translations={english},{albanian}&page={page}");
             if (answer?.Verses == null || answer.Verses.Length == 0) return null;
             VerseTexts[] texts = answer.Verses.Select(verse => new VerseTexts
@@ -127,6 +147,8 @@ namespace SalahTimes.Core
                 // It is tried again the next time.
             }
         }
+
+        private static string PathOf(int surah, int page, int english, int albanian) => Path.Combine(Folder, $"{surah:000}-{page}-{english}-{albanian}.json");
 
         private static bool IsOld(string path) => DateTime.UtcNow - File.GetLastWriteTimeUtc(path) >= Fresh;
 

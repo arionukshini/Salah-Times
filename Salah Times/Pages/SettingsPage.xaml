@@ -148,6 +148,13 @@
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}">
+                                <c:Switch x:Name="EnglishDuas" AutomationProperties.Name="{c:Say 'Duatë në anglisht', 'Duas in English'}" />
+                                <StackPanel>
+                                    <TextBlock Text="{c:Say 'Duatë në anglisht', 'Duas in English'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{c:Say 'Emrat, kuptimi dhe kur thuhen.', 'Their names, their meaning and when they are said.'}" Style="{StaticResource Note}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
                                 <c:Switch x:Name="EnglishText" AutomationProperties.Name="{c:Say 'Teksti tjetër në anglisht', 'Other text in English'}" />
                                 <StackPanel>
                                     <TextBlock Text="{c:Say 'Teksti tjetër në anglisht', 'Other text in English'}" Style="{StaticResource RowTitle}" />

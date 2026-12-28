@@ -30,6 +30,7 @@ namespace SalahTimes.Core
         public static readonly VerseReciter[] All = new[]
         {
             new VerseReciter(7, "alafasy", Server + "Alafasy/mp3/"),
+            new VerseReciter(174, "dosari", Mirror + "Yasser_Ad-Dussary_128kbps/"),
             new VerseReciter(3, "sudais", Server + "Sudais/mp3/"),
             new VerseReciter(2, "abdulbasit", Server + "AbdulBaset/Murattal/mp3/", "Murattal"),
             new VerseReciter(1, "abdulbasit", Server + "AbdulBaset/Mujawwad/mp3/", "Mujawwad"),
@@ -37,10 +38,12 @@ namespace SalahTimes.Core
             new VerseReciter(9, "minshawi", Server + "Minshawi/Murattal/mp3/"),
             new VerseReciter(10, "shuraim", Server + "Shuraym/mp3/"),
             new VerseReciter(4, "shatri", Server + "Shatri/mp3/"),
-            new VerseReciter(5, "rifai", Server + "Rifai/mp3/")
+            new VerseReciter(5, "rifai", Server + "Rifai/mp3/"),
+            new VerseReciter(159, "muaiqly", Mirror + "Maher_AlMuaiqly_64kbps/"),
+            new VerseReciter(13, "ghamdi", Mirror + "Ghamadi_40kbps/")
         }.Where(item => item.Reciter != null).ToArray();
 
-        /// <summary>The number of the recitation on Quran.com.</summary>
+        /// <summary>The choice and the downloads are remembered by it. Quran.com has the same numbers.</summary>
         public int Number { get; }
 
         public string Name => style == null ? Reciter.Name : $"{Reciter.Name} ({style})";
@@ -54,7 +57,7 @@ namespace SalahTimes.Core
 
     /// <summary>
     /// Plays single verses. The next one is already loaded while one plays, so they follow each other without a gap.
-    /// Nothing of it stays on the disk.
+    /// Only surahs that were downloaded come from the disk, see OfflineSurahs.
     /// </summary>
     internal sealed class VersePlayer
     {
@@ -128,13 +131,14 @@ namespace SalahTimes.Core
 
         private Task<byte[]> Load(Verse verse)
         {
-            string link = VerseReciter.Chosen.Link(verse);
+            VerseReciter reciter = VerseReciter.Chosen;
+            string link = reciter.Link(verse);
             KeyValuePair<string, Task<byte[]>> known = loaded.FirstOrDefault(item => item.Key == link);
             // One that failed is tried again.
             if (known.Value != null && !(known.Value.IsCompleted && known.Value.Result == null)) return known.Value;
             loaded.RemoveAll(item => item.Key == link);
             if (loaded.Count >= Kept) loaded.RemoveAt(0);
-            Task<byte[]> task = Task.Run(() => Cloud.Read(link));
+            Task<byte[]> task = Task.Run(() => OfflineSurahs.Read(verse, reciter) ?? Cloud.Read(link));
             loaded.Add(new KeyValuePair<string, Task<byte[]>>(link, task));
             return task;
         }

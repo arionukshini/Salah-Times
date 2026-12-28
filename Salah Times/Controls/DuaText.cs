@@ -13,15 +13,15 @@ namespace SalahTimes.Controls
         private readonly TextBlock spoken = new TextBlock { Foreground = Palette.Sky.Brush(), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0) };
         private readonly TextBlock meaning = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private readonly double size; // of the Arabic, compared to the one in the settings
+        private readonly double fontSize; // of the other two, when the settings have the usual one
 
         public DuaText(double size, double fontSize, bool centered)
         {
             this.size = size;
+            this.fontSize = fontSize;
             arabic.SetResourceReference(TextBlock.FontFamilyProperty, "Mushaf");
             arabic.Foreground = Palette.Ink.Brush();
             meaning.Foreground = Palette.Ink.Brush();
-            spoken.FontSize = meaning.FontSize = fontSize;
-            spoken.LineHeight = meaning.LineHeight = Math.Round(fontSize * 1.5);
             if (centered) arabic.TextAlignment = spoken.TextAlignment = meaning.TextAlignment = TextAlignment.Center;
             Children.Add(arabic);
             Children.Add(spoken);
@@ -43,6 +43,12 @@ namespace SalahTimes.Controls
             Follow();
         }
 
+        private void Resize(TextBlock text, double chosen)
+        {
+            text.FontSize = Math.Round(fontSize * chosen / ReaderSettings.UsualText);
+            text.LineHeight = Math.Round(text.FontSize * 1.5);
+        }
+
         private void Follow()
         {
             ReaderSettings settings = ReaderSettings.Current;
@@ -51,6 +57,8 @@ namespace SalahTimes.Controls
             arabic.FontSize = Math.Max(18, Math.Round(settings.ArabicSize * size * length));
             // The font asks for more room between the lines than it needs.
             arabic.LineHeight = Math.Round(arabic.FontSize * 2.3);
+            Resize(spoken, settings.TransliterationSize);
+            Resize(meaning, settings.TranslationSize);
             spoken.Visibility = settings.Transliteration ? Visibility.Visible : Visibility.Collapsed;
         }
     }

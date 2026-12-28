@@ -30,8 +30,9 @@ namespace SalahTimes.Pages
             Bind(Startup, settings.StartWithWindows, value => settings.StartWithWindows = value);
             Bind(EnglishQuran, settings.EnglishQuran, value => settings.EnglishQuran = value);
             Bind(EnglishPrayers, settings.EnglishPrayers, value => settings.EnglishPrayers = value);
+            Bind(EnglishDuas, settings.EnglishDuas, value => settings.EnglishDuas = value);
             Bind(EnglishText, settings.EnglishText, value => settings.EnglishText = value);
-            foreach (Switch part in new[] { EnglishQuran, EnglishPrayers, EnglishText })
+            foreach (Switch part in new[] { EnglishQuran, EnglishPrayers, EnglishDuas, EnglishText })
             {
                 part.Checked += (sender, args) => LanguageChanged();
                 part.Unchecked += (sender, args) => LanguageChanged();
@@ -84,11 +85,18 @@ namespace SalahTimes.Pages
         private void ShowSaved()
         {
             FileInfo[] files = Downloads.Saved();
-            string count = files.Length == 1 ? Texts.Say("1 recitim", "1 recitation") : files.Length + Texts.Say(" recitime", " recitations");
-            SavedText.Text = files.Length == 0
+            int surahs = OfflineSurahs.Count(out long bytes); // to read, verse by verse
+            string count = string.Join(", ", new[]
+            {
+                files.Length == 0 ? null : files.Length == 1 ? Texts.Say("1 recitim", "1 recitation") : files.Length + Texts.Say(" recitime", " recitations"),
+                surahs == 0 ? null : surahs == 1 ? Texts.Say("1 sure për lexim", "1 surah to read") : surahs + Texts.Say(" sure për lexim", " surahs to read")
+            }.Where(part => part != null));
+            bool nothing = files.Length == 0 && bytes == 0;
+            if (count.Length == 0) count = Texts.Say("Shkarkime të papërfunduara", "Unfinished downloads");
+            SavedText.Text = nothing
                 ? Texts.Say("Ende asnjë. Shkarkoji te Recitimet, për t'i dëgjuar edhe pa internet.", "None yet. Download them in Recitations, to hear them without internet too.")
-                : $"{count}, {Downloads.Size(files.Sum(file => file.Length))}. {Texts.Say("Luhen edhe pa internet.", "They play without internet too.")}";
-            DeleteSaved.Visibility = files.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+                : $"{count}, {Downloads.Size(files.Sum(file => file.Length) + bytes)}. {Texts.Say("Luhen edhe pa internet.", "They play without internet too.")}";
+            DeleteSaved.Visibility = nothing ? Visibility.Collapsed : Visibility.Visible;
             DeleteSaved.Tag = null;
             DeleteSaved.Content = Texts.Say("Fshiji", "Delete");
         }
@@ -98,6 +106,7 @@ namespace SalahTimes.Pages
         {
             if (DeleteSaved.Tag != null)
             {
+                OfflineSurahs.Current.DeleteAll();
                 app.Downloads.RemoveAll();
                 return;
             }

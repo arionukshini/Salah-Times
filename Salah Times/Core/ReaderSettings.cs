@@ -7,6 +7,9 @@ namespace SalahTimes.Core
     [DataContract]
     internal sealed class ReaderSettings
     {
+        /// <summary>The size of the texts below a verse. Other places compare theirs with it.</summary>
+        public const double UsualText = 18;
+
         private static readonly string FilePath = Folders.File("reader.json");
         private static ReaderSettings current;
 
@@ -16,9 +19,12 @@ namespace SalahTimes.Core
         [DataMember(Name = "englishBy")] public int EnglishBy; // the number of the translation on Quran.com
         [DataMember(Name = "albanianBy")] public int AlbanianBy;
         [DataMember(Name = "reciter")] public int Reciter; // the number of the recitation on Quran.com
-        [DataMember(Name = "autoNext")] public bool AutoNext;
+        [DataMember(Name = "goOn")] public bool AutoNext; // or else it waits for the button after each verse
+        [DataMember(Name = "playOnNext")] public bool PlayOnNext; // while listening, the button also plays
         [DataMember(Name = "goal")] public int Goal; // verses a day
         [DataMember(Name = "arabicSize")] public double ArabicSize;
+        [DataMember(Name = "transliterationSize")] public double TransliterationSize;
+        [DataMember(Name = "translationSize")] public double TranslationSize;
         [DataMember(Name = "surah")] public int Surah;
         [DataMember(Name = "ayah")] public int Ayah;
 
@@ -47,9 +53,11 @@ namespace SalahTimes.Core
             EnglishBy = 20;
             AlbanianBy = 89;
             Reciter = 7;
-            AutoNext = true;
+            PlayOnNext = true;
             Goal = 10;
             ArabicSize = 36;
+            TransliterationSize = UsualText;
+            TranslationSize = UsualText;
             Surah = 1;
             Ayah = 1;
         }

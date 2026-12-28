@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -29,6 +31,7 @@ namespace SalahTimes.Pages
         private readonly List<DayMark> marks = new List<DayMark>();
         private FrameworkElement view;
         private Verse verse;
+        private bool listening; // since it was played for the first time, also while it waits for the button
         private DateTime touched = DateTime.UtcNow;
         private int turn;
         private int span; // today, this week or everything
@@ -40,17 +43,27 @@ namespace SalahTimes.Pages
             view = Reader;
             Reader.Opacity = 0; // until the text is read
 
-            Next.Click += (sender, args) => GoOn(voice.Playing);
-            Back.Click += (sender, args) => GoTo(QuranText.At(verse.Index - 1), -1, voice.Playing);
+            Next.Click += (sender, args) => GoOn(PlaysNext);
+            Back.Click += (sender, args) => GoBack();
             Play.Click += (sender, args) => TogglePlay();
-            Finish.Click += (sender, args) => ShowSummary();
+            Finish.Click += (sender, args) => End();
             Continue.Click += (sender, args) => HideSummary();
+            Leave.Click += (sender, args) =>
+            {
+                HideSummary();
+                session.Verses = session.Seconds = 0;
+                session.Hasanat = 0;
+                OpenPicker();
+            };
+            Save.Click += (sender, args) => SwitchSaved();
+            Save.LostKeyboardFocus += (sender, args) => ShowSaved();
+            ClearQuran.Click += (sender, args) => Process.Start($"https://quran.com/{verse.Surah.Number}/{verse.Ayah}?translations=131");
             Auto.Click += (sender, args) =>
             {
                 settings.AutoNext = Auto.IsChecked == true;
                 settings.Apply();
             };
-            Place.Moved += value => GoTo(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)), 0, false);
+            Place.Moved += value => Jump(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)));
             Place.Label = value => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 
             Choose.Click += (sender, args) => OpenPicker();
@@ -116,8 +129,8 @@ namespace SalahTimes.Pages
                 if (verse == null || Keyboard.FocusedElement is Scrubber) return;
                 switch (e.Key)
                 {
-                    case Key.Right: GoOn(voice.Playing); break;
-                    case Key.Left: GoTo(QuranText.At(verse.Index - 1), -1, voice.Playing); break;
+                    case Key.Right: GoOn(PlaysNext); break;
+                    case Key.Left: GoBack(); break;
                     case Key.Space: TogglePlay(); break;
                     default: return;
                 }
@@ -140,9 +153,13 @@ namespace SalahTimes.Pages
             e.Handled = true;
         }
 
+        /// <summary>The next verse is heard at once by somebody who is listening.</summary>
+        private bool PlaysNext => listening && settings.PlayOnNext;
+
         private async void Enter()
         {
             settings.Changed += SettingsChanged;
+            OfflineSurahs.Current.Changed += ShowSaved;
             NetworkChange.NetworkAddressChanged += NetworkChanged;
             touched = DateTime.UtcNow;
             clock.Start();
@@ -156,14 +173,16 @@ namespace SalahTimes.Pages
             ShowVerse();
             ShowLog();
             if (view == Reader) Focus();
+            OfflineSurahs.Current.Renew();
         }
 
         private void Exit()
         {
             settings.Changed -= SettingsChanged;
+            OfflineSurahs.Current.Changed -= ShowSaved;
             NetworkChange.NetworkAddressChanged -= NetworkChanged;
             clock.Stop();
-            voice.Stop();
+            Silence();
             log.Save();
         }
 
@@ -187,6 +206,15 @@ namespace SalahTimes.Pages
             CountVerse();
             if (verse.Index + 1 < QuranText.Count) GoTo(QuranText.At(verse.Index + 1), 1, play);
             else ShowSummary(); // the whole Quran
+        }
+
+        private void GoBack() => GoTo(QuranText.At(verse.Index - 1), -1, PlaysNext);
+
+        /// <summary>To a verse somewhere else. That is not the next one, so it stays quiet.</summary>
+        private void Jump(Verse next)
+        {
+            Silence();
+            GoTo(next, 0, false);
         }
 
         private void GoTo(Verse next, int direction, bool play)
@@ -227,10 +255,22 @@ namespace SalahTimes.Pages
 
         private void TogglePlay()
         {
-            if (voice.Playing) voice.Stop();
-            else voice.Play(verse);
+            if (voice.Playing)
+            {
+                Silence();
+                return;
+            }
+            listening = true;
+            voice.Play(verse);
         }
 
+        private void Silence()
+        {
+            listening = false;
+            voice.Stop();
+        }
+
+        /// <summary>Goes on by itself, or waits until the button is pressed.</summary>
         private void VoiceEnded()
         {
             if (settings.AutoNext) GoOn(true);
@@ -265,8 +305,18 @@ namespace SalahTimes.Pages
             Back.IsEnabled = verse.Index > 0;
             Reward.Text = "+" + verse.Hasanat;
             Auto.IsChecked = settings.AutoNext;
+            Resize(Transliteration, settings.TransliterationSize);
+            Resize(English, settings.TranslationSize);
+            Resize(Albanian, settings.TranslationSize);
+            ShowSaved();
             ShowVoice();
             ShowMeaning();
+        }
+
+        private static void Resize(TextBlock text, double size)
+        {
+            text.FontSize = size;
+            text.LineHeight = Math.Round(size * 1.55);
         }
 
         private async void ShowMeaning()
@@ -355,10 +405,17 @@ namespace SalahTimes.Pages
             PagesRead.Text = sum.Pages.ToString();
         }
 
+        /// <summary>The reading is over. The verse that is open stays the place where it goes on another time.</summary>
+        private void End()
+        {
+            Silence();
+            if (session.Verses > 0) ShowSummary();
+            else OpenPicker(); // nothing to look back at
+        }
+
         private void ShowSummary()
         {
-            voice.Stop();
-            CountVerse(); // the one that is open was read too
+            Silence();
             int streak = log.Streak;
             SummaryText.Text = log.Today.Goal
                 ? Texts.Say($"Qëllimi i sotëm u arrit. {(streak == 1 ? "Dita e parë" : streak + " ditë radhazi")}.", $"Today's goal is reached. {(streak == 1 ? "The first day" : streak + " days in a row")}.")
@@ -368,16 +425,54 @@ namespace SalahTimes.Pages
             SummaryTime.Text = Length(session.Seconds);
             Summary.Visibility = Visibility.Visible;
             Summary.Enter(y: 0, ms: Motion.Normal);
-            Continue.Focus();
+            Leave.Focus();
         }
 
         private void HideSummary()
         {
-            session.Verses = session.Seconds = 0;
-            session.Hasanat = 0;
             Summary.Animate(OpacityProperty, 0, Motion.Quick, done: () => Summary.Visibility = Visibility.Collapsed);
-            if (verse.Index + 1 < QuranText.Count) GoTo(QuranText.At(verse.Index + 1), 1, false);
             Focus();
+        }
+
+        // Without internet
+
+        /// <summary>Downloads the surah, stops that, or deletes it again after a second click.</summary>
+        private void SwitchSaved()
+        {
+            OfflineSurahs offline = OfflineSurahs.Current;
+            if (offline.Progress(verse.Surah) != null) offline.Cancel(verse.Surah);
+            else if (!offline.IsSaved(verse.Surah)) offline.Save(verse.Surah);
+            else if (Save.Tag != null) offline.Delete(verse.Surah);
+            else
+            {
+                Save.Tag = "Asked";
+                SaveIcon.Data = (Geometry)FindResource("IconTrash");
+                SaveText.Text = Texts.Say("Ta fshij?", "Delete it?");
+                AutomationProperties.SetName(Save, Texts.Say("Po, fshije suren", "Yes, delete the surah"));
+                Save.Focus();
+            }
+        }
+
+        private void ShowSaved()
+        {
+            if (verse == null) return;
+            OfflineSurahs offline = OfflineSurahs.Current;
+            double? progress = offline.Progress(verse.Surah);
+            bool saved = offline.IsSaved(verse.Surah);
+            Save.Tag = null;
+            SaveIcon.Data = (Geometry)FindResource(saved ? "IconSaved" : "IconDownload");
+            SaveIcon.Visibility = Seen(progress == null);
+            SaveRing.Visibility = Seen(progress != null);
+            SaveRing.Share = progress ?? 0;
+            SaveText.Text = progress != null ? Math.Floor(progress.Value * 100) + "%"
+                : saved ? Texts.Say("E shkarkuar", "Downloaded")
+                : offline.Failed ? Texts.Say("Provo përsëri", "Try again")
+                : Texts.Say("Shkarko", "Download");
+            string name = progress != null ? Texts.Say("Ndalo shkarkimin", "Stop the download")
+                : saved ? Texts.Say("Surja lexohet dhe dëgjohet pa internet. Kliko për ta fshirë", "This surah can be read and heard without internet. Click to delete it")
+                : Texts.Say("Shkarko suren, për ta lexuar dhe dëgjuar pa internet", "Download the surah, to read and hear it without internet");
+            AutomationProperties.SetName(Save, name);
+            Save.ToolTip = name;
         }
 
         // Choosing
@@ -387,7 +482,7 @@ namespace SalahTimes.Pages
             if (next == view) return;
             FrameworkElement old = view;
             view = next;
-            if (next != Reader) voice.Stop();
+            if (next != Reader) Silence();
             old.Visibility = Visibility.Collapsed;
             next.Visibility = Visibility.Visible;
             next.Enter(ms: Motion.Normal);
@@ -400,7 +495,12 @@ namespace SalahTimes.Pages
             Search.Clear();
             Search.Focus();
             if (SurahList.Children.Count == 0) FillPicker();
-            foreach (RadioButton row in SurahList.Children) row.IsChecked = row.DataContext == verse.Surah;
+            foreach (RadioButton row in SurahList.Children)
+            {
+                var item = (SurahRow)row.DataContext;
+                item.Refresh();
+                row.IsChecked = item.Surah == verse.Surah;
+            }
         }
 
         /// <summary>The rows below the window come a few at a time, so it opens at once.</summary>
@@ -410,7 +510,7 @@ namespace SalahTimes.Pages
             filling = true;
             foreach (Surah item in Quran.Surahs)
             {
-                AddRow(SurahList, item, QuranText.Find(item.Number, 1));
+                AddRow(SurahList, new SurahRow(item), QuranText.Find(item.Number, 1));
                 if (item.Number > 24 && item.Number % 4 == 0) await Dispatcher.Yield(DispatcherPriority.Background);
             }
             for (int juz = 1; juz <= QuranText.Juzs; juz++)
@@ -424,16 +524,16 @@ namespace SalahTimes.Pages
 
         private void AddRow(Panel list, object item, Verse first)
         {
-            var row = new RadioButton { DataContext = item, GroupName = list == JuzList ? "juz" : "readerSurah", Style = (Style)FindResource("SurahRow"), IsChecked = item == verse.Surah };
+            var row = new RadioButton { DataContext = item, GroupName = list == JuzList ? "juz" : "readerSurah", Style = (Style)FindResource("SurahRow"), IsChecked = (item as SurahRow)?.Surah == verse.Surah };
             // A click and not the choice itself, because the one that is open can be chosen again.
-            row.Click += (sender, args) => Take(item == verse.Surah ? verse : first);
+            row.Click += (sender, args) => Take((item as SurahRow)?.Surah == verse.Surah ? verse : first);
             list.Children.Add(row);
         }
 
         private void Take(Verse chosen)
         {
             Show(Reader);
-            GoTo(chosen, 0, false);
+            Jump(chosen);
         }
 
         private void ShowKind(bool juzs)
@@ -452,7 +552,7 @@ namespace SalahTimes.Pages
             bool any = false;
             foreach (FrameworkElement row in (JuzList.Visibility == Visibility.Visible ? JuzList : SurahList).Children)
             {
-                bool match = typed.Length == 0 || (row.DataContext is Surah surah ? Fits(surah, typed, wanted) : ((JuzRow)row.DataContext).Fits(typed, wanted));
+                bool match = typed.Length == 0 || (row.DataContext is SurahRow surah ? Fits(surah.Surah, typed, wanted) : ((JuzRow)row.DataContext).Fits(typed, wanted));
                 row.Visibility = Seen(match);
                 any |= match;
             }
@@ -471,7 +571,7 @@ namespace SalahTimes.Pages
             }
             var first = (juzs ? JuzList : SurahList).Children.OfType<RadioButton>().FirstOrDefault(row => row.Visibility == Visibility.Visible);
             if (Search.Text.Trim().Length == 0 || first == null) return;
-            if (first.DataContext is Surah surah) Take(QuranText.Find(surah.Number, 1));
+            if (first.DataContext is SurahRow surah) Take(QuranText.Find(surah.Surah.Number, 1));
             else Take(QuranText.StartOfJuz(((JuzRow)first.DataContext).Number));
         }
 
@@ -488,7 +588,7 @@ namespace SalahTimes.Pages
                 Surah item = Quran.Surahs[surah - 1];
                 string name = ayah > 1 ? Texts.Say("Ajeti Kursi", "Ayat al-Kursi") : Texts.Current.EnglishQuran ? item.English : item.Albanian;
                 var button = new Button { Style = (Style)FindResource("FillButton"), Height = 38, Padding = new Thickness(15, 0, 15, 0), Margin = new Thickness(0, 0, 8, 8), Content = name };
-                button.Click += (sender, args) => GoTo(QuranText.Find(surah, ayah), 0, false);
+                button.Click += (sender, args) => Jump(QuranText.Find(surah, ayah));
                 Shortcuts.Children.Add(button);
             }
         }
@@ -510,7 +610,8 @@ namespace SalahTimes.Pages
             // Below the verse it is part of the page that scrolls already.
             Side.VerticalScrollBarVisibility = wide ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
             ChooseText.Visibility = Seen(!narrow);
-            Choose.Padding = new Thickness(narrow ? 13 : 16, 0, narrow ? 13 : 16, 0);
+            Choose.Padding = Save.Padding = new Thickness(narrow ? 12 : 16, 0, narrow ? 12 : 16, 0);
+            SaveText.Visibility = Seen(!narrow);
             PickerHead.Width = Math.Min(Sizes.PageWidth, Math.Max(0, width - 40));
         }
 
@@ -532,6 +633,22 @@ namespace SalahTimes.Pages
         private static DateTime Monday(DateTime date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 
         private static string DayName(DayOfWeek day) => Texts.Say("DHMMEPS", "SMTWTFS").Substring((int)day, 1);
+
+        /// <summary>A surah in the list, which also says when it can be read without internet.</summary>
+        private sealed class SurahRow : INotifyPropertyChanged
+        {
+            public SurahRow(Surah surah) => Surah = surah;
+
+            public event PropertyChangedEventHandler PropertyChanged;
+
+            public Surah Surah { get; }
+            public int Number => Surah.Number;
+            public string Name => Surah.Name;
+            public string Note => OfflineSurahs.Current.IsSaved(Surah) ? $"{Surah.Note}  ·  {Texts.Say("e shkarkuar", "downloaded")}" : Surah.Note;
+            public string Arabic => Surah.Arabic;
+
+            public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Note)));
+        }
 
         /// <summary>A juz in the list. It looks like a surah there.</summary>
         private sealed class JuzRow

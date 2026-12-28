@@ -35,12 +35,27 @@
             <c:Switch x:Name="AutoNext" AutomationProperties.Name="{c:Say 'Vazhdo vetë me ajetin tjetër', 'Go on with the next verse'}" />
             <StackPanel>
                 <TextBlock Text="{c:Say 'Vazhdo vetë', 'Go on by itself'}" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="{c:Say 'Kur mbaron zëri i një ajeti, vjen i radhës.', 'When a verse was recited, the next one comes.'}" Style="{StaticResource Note}" />
+                <TextBlock Text="{c:Say 'Kur mbaron një ajet, vjen vetë i radhës. Pa këtë, pret derisa të shtypësh Tjetri.', 'When a verse ends, the next one comes by itself. Without this, it waits until you press Next.'}" Style="{StaticResource Note}" />
+            </StackPanel>
+        </DockPanel>
+        <DockPanel Style="{StaticResource Row}">
+            <c:Switch x:Name="PlayOnNext" AutomationProperties.Name="{c:Say 'Luaj kur shtyp Tjetri', 'Play when I press Next'}" />
+            <StackPanel>
+                <TextBlock Text="{c:Say 'Luaj kur shtyp Tjetri', 'Play when I press Next'}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{c:Say 'Sa kohë je duke dëgjuar, ajeti që hap luhet menjëherë.', 'While you are listening, the verse you open plays right away.'}" Style="{StaticResource Note}" />
             </StackPanel>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
             <c:Stepper x:Name="ArabicSize" DockPanel.Dock="Right" TextWidth="44" Margin="20,0,0,0" />
             <TextBlock Text="{c:Say 'Madhësia e arabishtes', 'Size of the Arabic'}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+        <DockPanel Style="{StaticResource Row}">
+            <c:Stepper x:Name="TransliterationSize" DockPanel.Dock="Right" TextWidth="44" Margin="20,0,0,0" />
+            <TextBlock Text="{c:Say 'Madhësia e transliterimit', 'Size of the transliteration'}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+        <DockPanel Style="{StaticResource Row}">
+            <c:Stepper x:Name="TranslationSize" DockPanel.Dock="Right" TextWidth="44" Margin="20,0,0,0" />
+            <TextBlock Text="{c:Say 'Madhësia e përkthimit', 'Size of the translation'}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
         </DockPanel>
         <StackPanel Margin="0,13">
             <TextBlock Text="{c:Say 'Recituesi i ajeteve', 'Reciter of the verses'}" Style="{StaticResource RowTitle}" Margin="0,0,0,10" />

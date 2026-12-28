@@ -43,7 +43,9 @@
       "when": "Kush e thotë me bindje ditën dhe vdes para mbrëmjes, ose natën dhe vdes para mëngjesit, është nga banorët e Xhenetit.",
       "whenEnglish": "Whoever says it with certainty by day and dies before the evening, or by night and dies before the morning, is one of the people of Paradise.",
       "source": "bukhari",
-      "hadith": "6306"
+      "hadith": "6306",
+      "also": "night",
+      "words": "istigfar istighfar pendim repentance"
     },
     {
       "id": "subhanallah-wa-bihamdihi-100",
@@ -58,7 +60,8 @@
       "when": "Kush e thotë njëqind herë në mëngjes dhe në mbrëmje, askush nuk vjen me diçka më të mirë në Ditën e Kiametit, përveç atij që ka thënë po aq ose më shumë.",
       "whenEnglish": "Whoever says it a hundred times in the morning and in the evening, no one will bring anything better on the Day of Resurrection except one who said the same or more.",
       "source": "muslim",
-      "hadith": "2692"
+      "hadith": "2692",
+      "also": "night"
     },
     {
       "id": "tahlil-100",
@@ -208,7 +211,8 @@
       "when": "Kush merr abdes siç duhet dhe e thotë këtë, i hapen tetë dyert e Xhenetit dhe hyn nga cila të dojë.",
       "whenEnglish": "Whoever makes wudu well and says this, the eight gates of Paradise are opened for him and he enters by whichever he wishes.",
       "source": "muslim",
-      "hadith": "234"
+      "hadith": "234",
+      "words": "abdest avdes ablution"
     },
     {
       "id": "after-adhan",
@@ -223,7 +227,8 @@
       "when": "Kush e thotë kur e dëgjon ezanin, e fiton ndërmjetësimin e Profetit (a.s.) në Ditën e Kiametit.",
       "whenEnglish": "Whoever says it when he hears the call will have the intercession of the Prophet (peace be upon him) on the Day of Resurrection.",
       "source": "bukhari",
-      "hadith": "614"
+      "hadith": "614",
+      "words": "ezan azan"
     },
     {
       "id": "entering-mosque",
@@ -236,7 +241,8 @@
       "meaningEnglish": "O Allah, open for me the gates of Your mercy.",
       "count": 1,
       "source": "muslim",
-      "hadith": "713"
+      "hadith": "713",
+      "words": "xhami masjid"
     },
     {
       "id": "leaving-mosque",
@@ -249,7 +255,8 @@
       "meaningEnglish": "O Allah, I ask You of Your bounty.",
       "count": 1,
       "source": "muslim",
-      "hadith": "713"
+      "hadith": "713",
+      "words": "xhami masjid"
     },
     {
       "id": "opening-the-prayer",
@@ -280,6 +287,36 @@
       "whenEnglish": "The Prophet (peace be upon him) said it often in his bowing and prostration.",
       "source": "bukhari",
       "hadith": "817"
+    },
+    {
+      "id": "rising-from-bowing",
+      "category": "prayer",
+      "name": "Kur ngrihesh nga rukuja",
+      "english": "When you rise from bowing",
+      "arabic": "رَبَّنَا وَلَكَ الْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
+      "transliteration": "Rabbana wa lakal-hamd, hamdan kathiran tayyiban mubarakan fih",
+      "meaning": "Zoti ynë, Ty të takon falënderimi, një falënderim i shumtë, i mirë dhe i bekuar.",
+      "meaningEnglish": "Our Lord, praise be to You, praise that is abundant, good and blessed.",
+      "count": 1,
+      "when": "Një burrë e tha pas Profetit (a.s.), dhe ai tregoi se mbi tridhjetë engjëj nxituan kush ta shkruante i pari.",
+      "whenEnglish": "A man said it behind the Prophet (peace be upon him), who told him that more than thirty angels hurried to be the first to write it down.",
+      "source": "bukhari",
+      "hadith": "799"
+    },
+    {
+      "id": "forgiveness-in-prostration",
+      "category": "prayer",
+      "name": "Në sexhde, për çdo mëkat",
+      "english": "In prostration, for every sin",
+      "arabic": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ",
+      "transliteration": "Allahummaghfir li dhanbi kullah, diqqahu wa jillah, wa awwalahu wa akhirah, wa 'alaniyatahu wa sirrah",
+      "meaning": "O Allah, m'i fal të gjitha mëkatet e mia, të voglat dhe të mëdhatë, të parat dhe të fundit, të hapurat dhe të fshehtat.",
+      "meaningEnglish": "O Allah, forgive me all my sins, the small and the great, the first and the last, the open and the hidden.",
+      "count": 1,
+      "when": "Profeti (a.s.) e thoshte në sexhde.",
+      "whenEnglish": "The Prophet (peace be upon him) said it in his prostration.",
+      "source": "muslim",
+      "hadith": "483"
     },
     {
       "id": "before-salam",
@@ -339,7 +376,26 @@
       "when": "Thuaj 33 herë Subhanallah, 33 herë Alhamdu lillah, 33 herë Allahu akbar dhe një herë pjesën që mbetet: mëkatet falen edhe nëse janë sa shkuma e detit.",
       "whenEnglish": "Say Subhanallah 33 times, Alhamdu lillah 33 times, Allahu akbar 33 times and the rest once: sins are forgiven even if they are like the foam of the sea.",
       "source": "muslim",
-      "hadith": "597"
+      "hadith": "597",
+      "steps": [
+        {
+          "times": 33,
+          "text": "Subhanallah"
+        },
+        {
+          "times": 33,
+          "text": "Alhamdu lillah"
+        },
+        {
+          "times": 33,
+          "text": "Allahu akbar"
+        },
+        {
+          "times": 1,
+          "text": "La ilaha illallah"
+        }
+      ],
+      "words": "tespih tesbih"
     },
     {
       "id": "going-to-sleep",
@@ -399,7 +455,22 @@
       "when": "Thuaj 33 herë Subhanallah, 33 herë Alhamdu lillah dhe 34 herë Allahu akbar: Profeti (a.s.) i tha Fatimes se kjo është më e mirë për të se një shërbëtor.",
       "whenEnglish": "Say Subhanallah 33 times, Alhamdu lillah 33 times and Allahu akbar 34 times: the Prophet (peace be upon him) told Fatima that this is better for her than a servant.",
       "source": "bukhari",
-      "hadith": "5362"
+      "hadith": "5362",
+      "steps": [
+        {
+          "times": 33,
+          "text": "Subhanallah"
+        },
+        {
+          "times": 33,
+          "text": "Alhamdu lillah"
+        },
+        {
+          "times": 34,
+          "text": "Allahu akbar"
+        }
+      ],
+      "words": "tespih tesbih"
     },
     {
       "id": "lying-down",
@@ -444,7 +515,8 @@
       "when": "Profeti (a.s.) i urdhëroi shokët e tij ta thoshin kur shtriheshin për të fjetur.",
       "whenEnglish": "The Prophet (peace be upon him) told his companions to say it when they lay down to sleep.",
       "source": "muslim",
-      "hadith": "2713"
+      "hadith": "2713",
+      "words": "para money"
     },
     {
       "id": "thanks-before-sleep",
@@ -474,7 +546,8 @@
       "when": "Pështyj tri herë në anën e majtë, kërko tri herë mbrojtjen e Allahut nga shejtani dhe kthehu në anën tjetër.",
       "whenEnglish": "Spit to your left three times, seek refuge in Allah from Satan three times and turn over onto your other side.",
       "source": "muslim",
-      "hadith": "2262"
+      "hadith": "2262",
+      "words": "makth nightmare"
     },
     {
       "id": "two-light-phrases",
@@ -534,7 +607,8 @@
       "when": "Profeti (a.s.) tha se e bënte këtë më shumë se shtatëdhjetë herë në ditë.",
       "whenEnglish": "The Prophet (peace be upon him) said that he did this more than seventy times a day.",
       "source": "bukhari",
-      "hadith": "6307"
+      "hadith": "6307",
+      "words": "istigfar pendim repentance teube tawbah"
     },
     {
       "id": "salawat-ibrahimiyya",
@@ -597,6 +671,52 @@
       "hadith": "2721"
     },
     {
+      "id": "set-right-my-religion",
+      "category": "dhikr",
+      "name": "Për fenë, jetën dhe ahiretin",
+      "english": "For this life and the next",
+      "arabic": "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+      "transliteration": "Allahumma aslih li diniyal-ladhi huwa 'ismatu amri, wa aslih li dunyayal-lati fiha ma'ashi, wa aslih li akhiratil-lati fiha ma'adi, waj'alil-hayata ziyadatan li fi kulli khayr, waj'alil-mawta rahatan li min kulli sharr",
+      "meaning": "O Allah, ma përmirëso fenë time, e cila është mbrojtja e çështjes sime, ma përmirëso këtë botë, në të cilën është jetesa ime, dhe ma përmirëso botën tjetër, tek e cila do të kthehem. Bëje jetën shtim për mua në çdo të mirë dhe bëje vdekjen pushim për mua nga çdo e keqe.",
+      "meaningEnglish": "O Allah, set right for me my religion, which is the safeguard of my affairs, set right for me my world, in which is my livelihood, and set right for me my hereafter, to which is my return. Make life an increase for me in all good, and make death a rest for me from all evil.",
+      "count": 1,
+      "when": "Profeti (a.s.) lutej me këto fjalë.",
+      "whenEnglish": "The Prophet (peace be upon him) prayed with these words.",
+      "source": "muslim",
+      "hadith": "2720"
+    },
+    {
+      "id": "lasting-blessings",
+      "category": "dhikr",
+      "name": "Që të mos humbasin dhuntitë",
+      "english": "So that blessings do not end",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+      "transliteration": "Allahumma inni a'udhu bika min zawali ni'matik, wa tahawwuli 'afiyatik, wa fuja'ati niqmatik, wa jami'i sakhatik",
+      "meaning": "O Allah, kërkoj mbrojtjen Tënde nga humbja e dhuntisë Sate, nga ndryshimi i mirëqenies që më ke dhënë, nga ndëshkimi Yt i papritur dhe nga i gjithë zemërimi Yt.",
+      "meaningEnglish": "O Allah, I seek refuge in You from the end of Your blessing, from a change in the well-being You have given, from Your sudden punishment and from all Your anger.",
+      "count": 1,
+      "when": "Kjo ishte nga lutjet e Profetit (a.s.).",
+      "whenEnglish": "This was one of the prayers of the Prophet (peace be upon him).",
+      "source": "muslim",
+      "hadith": "2739",
+      "words": "nimet begati"
+    },
+    {
+      "id": "useful-knowledge",
+      "category": "dhikr",
+      "name": "Nga dija që nuk sjell dobi",
+      "english": "From knowledge without benefit",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+      "transliteration": "Allahumma inni a'udhu bika min 'ilmin la yanfa', wa min qalbin la yakhsha', wa min nafsin la tashba', wa min da'watin la yustajabu laha",
+      "meaning": "O Allah, kërkoj mbrojtjen Tënde nga dija që nuk sjell dobi, nga zemra që nuk përulet, nga shpirti që nuk ngopet dhe nga lutja që nuk pranohet.",
+      "meaningEnglish": "O Allah, I seek refuge in You from knowledge that does not benefit, from a heart that is not humble, from a soul that is never satisfied and from a prayer that is not answered.",
+      "count": 1,
+      "when": "Profeti (a.s.) lutej me këto fjalë.",
+      "whenEnglish": "The Prophet (peace be upon him) prayed with these words.",
+      "source": "muslim",
+      "hadith": "2722"
+    },
+    {
       "id": "leaving-home",
       "category": "life",
       "name": "Kur del nga shtëpia",
@@ -609,7 +729,8 @@
       "when": "Atij që e thotë kur del nga shtëpia i thuhet: u udhëzove, u mjaftove dhe u mbrojte, dhe shejtanët largohen prej tij.",
       "whenEnglish": "Whoever says it when leaving his house is told: you are guided, sufficed and protected, and the devils move away from him.",
       "source": "abudawud",
-      "hadith": "5095"
+      "hadith": "5095",
+      "words": "derë door work punë"
     },
     {
       "id": "entering-home",
@@ -639,7 +760,8 @@
       "when": "Profeti (a.s.) e thoshte kur hynte në tualet.",
       "whenEnglish": "The Prophet (peace be upon him) said it when he entered the toilet.",
       "source": "bukhari",
-      "hadith": "142"
+      "hadith": "142",
+      "words": "banjo wc bathroom"
     },
     {
       "id": "before-eating",
@@ -654,7 +776,8 @@
       "when": "Profeti (a.s.) i tha një djali: përmende emrin e Allahut, ha me të djathtën dhe ha nga ajo që ke përpara.",
       "whenEnglish": "The Prophet (peace be upon him) told a boy: say the name of Allah, eat with your right hand and eat from what is in front of you.",
       "source": "bukhari",
-      "hadith": "5376"
+      "hadith": "5376",
+      "words": "ushqim ha buka drekë darkë food meal"
     },
     {
       "id": "after-eating",
@@ -669,7 +792,24 @@
       "when": "Profeti (a.s.) e thoshte kur ngrihej sofra.",
       "whenEnglish": "The Prophet (peace be upon him) said it when the meal was cleared away.",
       "source": "bukhari",
-      "hadith": "5458"
+      "hadith": "5458",
+      "words": "ushqim ha buka drekë darkë food meal"
+    },
+    {
+      "id": "for-the-host",
+      "category": "life",
+      "name": "Për atë që të jep ushqim",
+      "english": "For those who fed you",
+      "arabic": "اللَّهُمَّ بَارِكْ لَهُمْ فِي مَا رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ",
+      "transliteration": "Allahumma barik lahum fi ma razaqtahum, waghfir lahum warhamhum",
+      "meaning": "O Allah, jepu bekim në atë që u ke dhënë, falua mëkatet dhe mëshiroji.",
+      "meaningEnglish": "O Allah, bless them in what You have provided for them, forgive them and have mercy on them.",
+      "count": 1,
+      "when": "Profeti (a.s.) u lut kështu për një familje që i dha ushqim.",
+      "whenEnglish": "The Prophet (peace be upon him) prayed this for a family that had given him food.",
+      "source": "muslim",
+      "hadith": "2042",
+      "words": "ushqim mik mysafir iftar guest dinner"
     },
     {
       "id": "travelling",
@@ -684,7 +824,24 @@
       "when": "Kur hipte në deve për udhëtim, Profeti (a.s.) thoshte tri herë Allahu akbar dhe pastaj këtë lutje.",
       "whenEnglish": "When he mounted his camel for a journey, the Prophet (peace be upon him) said Allahu akbar three times and then this.",
       "source": "muslim",
-      "hadith": "1342"
+      "hadith": "1342",
+      "words": "udhëtim rrugë makinë aeroplan car plane travel trip"
+    },
+    {
+      "id": "returning-from-travel",
+      "category": "life",
+      "name": "Kur kthehesh nga udhëtimi",
+      "english": "When you return from a journey",
+      "arabic": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ تَائِبُونَ عَابِدُونَ سَاجِدُونَ لِرَبِّنَا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ وَنَصَرَ عَبْدَهُ وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+      "transliteration": "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir. Ayibuna, ta'ibuna, 'abiduna, sajiduna, lirabbina hamidun. Sadaqallahu wa'dah, wa nasara 'abdah, wa hazamal-ahzaba wahdah",
+      "meaning": "Nuk ka zot tjetër përveç Allahut, Një dhe i pashoq. I Tij është sundimi, Atij i takon falënderimi dhe Ai ka fuqi mbi çdo gjë. Po kthehemi të penduar, duke adhuruar, duke bërë sexhde dhe duke falënderuar Zotin tonë. Allahu e përmbushi premtimin e Tij, e ndihmoi robin e Tij dhe i mundi i vetëm ushtritë e bashkuara.",
+      "meaningEnglish": "There is no god but Allah, alone, without partner. His is the dominion, His is the praise, and He has power over all things. We return, repenting, worshipping, prostrating and praising our Lord. Allah fulfilled His promise, helped His servant and alone defeated the confederates.",
+      "count": 1,
+      "when": "Kur kthehej nga lufta, haxhi ose umreja, Profeti (a.s.) thoshte tri herë Allahu akbar në çdo vend të lartë dhe pastaj këtë lutje.",
+      "whenEnglish": "When he returned from battle, hajj or 'umrah, the Prophet (peace be upon him) said Allahu akbar three times on every high place and then this prayer.",
+      "source": "bukhari",
+      "hadith": "1797",
+      "words": "udhëtim rrugë makinë aeroplan travel trip home"
     },
     {
       "id": "rain",
@@ -699,7 +856,24 @@
       "when": "Profeti (a.s.) e thoshte kur shihte shiun.",
       "whenEnglish": "The Prophet (peace be upon him) said it when he saw the rain.",
       "source": "bukhari",
-      "hadith": "1032"
+      "hadith": "1032",
+      "words": "shi mot weather"
+    },
+    {
+      "id": "strong-wind",
+      "category": "life",
+      "name": "Kur fryn erë e fortë",
+      "english": "When a strong wind blows",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا فِيهَا وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا وَشَرِّ مَا أُرْسِلَتْ بِهِ",
+      "transliteration": "Allahumma inni as'aluka khayraha wa khayra ma fiha wa khayra ma ursilat bih, wa a'udhu bika min sharriha wa sharri ma fiha wa sharri ma ursilat bih",
+      "meaning": "O Allah, të kërkoj të mirën e saj, të mirën që ka në të dhe të mirën me të cilën u dërgua, dhe kërkoj mbrojtjen Tënde nga e keqja e saj, nga e keqja që ka në të dhe nga e keqja me të cilën u dërgua.",
+      "meaningEnglish": "O Allah, I ask You for its good, the good that is in it and the good it was sent with, and I seek refuge in You from its evil, the evil that is in it and the evil it was sent with.",
+      "count": 1,
+      "when": "Profeti (a.s.) e thoshte kur frynte erë e fortë.",
+      "whenEnglish": "The Prophet (peace be upon him) said it when the wind blew hard.",
+      "source": "muslim",
+      "hadith": "899",
+      "words": "stuhi storm"
     },
     {
       "id": "sneezing",
@@ -717,23 +891,24 @@
       "hadith": "6224"
     },
     {
-      "id": "visiting-the-sick",
+      "id": "istikhara",
       "category": "life",
-      "name": "Kur viziton një të sëmurë",
-      "english": "When you visit a sick person",
-      "arabic": "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
-      "transliteration": "Adhhibil-basa rabban-nas, ishfi wa antash-shafi, la shifa'a illa shifa'uk, shifa'an la yughadiru saqama",
-      "meaning": "Largoje vuajtjen, o Zoti i njerëzve, dhe shëro, se Ti je Shëruesi. Nuk ka shërim përveç shërimit Tënd, shërim që nuk lë asnjë sëmundje.",
-      "meaningEnglish": "Take away the suffering, Lord of mankind, and heal, for You are the Healer. There is no healing but Your healing, a healing that leaves no illness behind.",
+      "name": "Istihareja, para një vendimi",
+      "english": "Istikhara, before a decision",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ",
+      "transliteration": "Allahumma inni astakhiruka bi'ilmik, wa astaqdiruka biqudratik, wa as'aluka min fadlikal-'azim, fa'innaka taqdiru wa la aqdir, wa ta'lamu wa la a'lam, wa anta 'allamul-ghuyub. Allahumma in kunta ta'lamu anna hadhal-amra khayrun li fi dini wa ma'ashi wa 'aqibati amri, faqdurhu li wa yassirhu li, thumma barik li fih. Wa in kunta ta'lamu anna hadhal-amra sharrun li fi dini wa ma'ashi wa 'aqibati amri, fasrifhu 'anni wasrifni 'anh, waqdur liyal-khayra haythu kan, thumma ardini bih",
+      "meaning": "O Allah, kërkoj të zgjedhësh për mua me dijen Tënde, kërkoj fuqi nga fuqia Jote dhe të kërkoj nga mirësia Jote e madhe. Ti ke fuqi e unë nuk kam, Ti di e unë nuk di, dhe Ti i di të gjitha të fshehtat. O Allah, nëse Ti e di se kjo çështje është e mirë për mua në fenë time, në jetesën time dhe në përfundimin e çështjes sime, caktoma, lehtësoma dhe pastaj ma beko. E nëse Ti e di se kjo çështje është e keqe për mua në fenë time, në jetesën time dhe në përfundimin e çështjes sime, largoje nga unë dhe më largo nga ajo, ma cakto të mirën kudo që të jetë dhe pastaj më bëj të kënaqur me të.",
+      "meaningEnglish": "O Allah, I ask You to choose for me by Your knowledge, I ask You for strength by Your power, and I ask You from Your great favour. You have power and I have none, You know and I do not know, and You are the Knower of all that is hidden. O Allah, if You know that this matter is good for me in my religion, my livelihood and the end of my affairs, then decree it for me, make it easy for me and then bless me in it. And if You know that this matter is bad for me in my religion, my livelihood and the end of my affairs, then turn it away from me and turn me away from it, decree for me what is good wherever it is, and then make me content with it.",
       "count": 1,
-      "when": "Profeti (a.s.) e thoshte kur shkonte tek një i sëmurë ose kur ia sillnin një të sëmurë.",
-      "whenEnglish": "The Prophet (peace be upon him) said it when he went to a sick person or a sick person was brought to him.",
+      "when": "Fal dy rekate namaz vullnetar dhe pastaj lutu me këto fjalë. Te \"kjo çështje\" përmende atë për të cilën po vendos.",
+      "whenEnglish": "Pray two voluntary rak'ahs and then say these words. At \"this matter\", name what you are deciding about.",
       "source": "bukhari",
-      "hadith": "5675"
+      "hadith": "1166",
+      "words": "istihare istikhare zgjedhje martesë punë choice marriage job"
     },
     {
       "id": "distress",
-      "category": "life",
+      "category": "hardship",
       "name": "Në ankth dhe vështirësi",
       "english": "In distress",
       "arabic": "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ، وَرَبُّ الْأَرْضِ، وَرَبُّ الْعَرْشِ الْكَرِيمِ",
@@ -744,7 +919,370 @@
       "when": "Profeti (a.s.) e thoshte në çastet e vështira.",
       "whenEnglish": "The Prophet (peace be upon him) said it in times of distress.",
       "source": "bukhari",
-      "hadith": "6346"
+      "hadith": "6346",
+      "words": "stres stress anksioz anxiety panik sad mërzi"
+    },
+    {
+      "id": "worry-and-debt",
+      "category": "hardship",
+      "name": "Nga brenga, përtacia dhe borxhi",
+      "english": "From worry, laziness and debt",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+      "transliteration": "Allahumma inni a'udhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-jubni wal-bukhl, wa dala'id-dayni wa ghalabatir-rijal",
+      "meaning": "O Allah, kërkoj mbrojtjen Tënde nga brenga dhe pikëllimi, nga paaftësia dhe përtacia, nga frika dhe koprracia, nga barra e borxhit dhe nga shtypja e njerëzve.",
+      "meaningEnglish": "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from cowardice and miserliness, from the burden of debt and from being overpowered by people.",
+      "count": 1,
+      "when": "Profeti (a.s.) lutej me këto fjalë.",
+      "whenEnglish": "The Prophet (peace be upon him) prayed with these words.",
+      "source": "bukhari",
+      "hadith": "6369",
+      "words": "stres stress anksioz anxiety depresion sad mërzi para money"
+    },
+    {
+      "id": "allah-is-enough",
+      "category": "hardship",
+      "name": "Allahu na mjafton",
+      "english": "Allah is enough for us",
+      "arabic": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+      "transliteration": "Hasbunallahu wa ni'mal-wakil",
+      "meaning": "Na mjafton Allahu, dhe sa mbështetës i mirë është Ai.",
+      "meaningEnglish": "Allah is enough for us, and how good a guardian He is.",
+      "count": 1,
+      "when": "Ibrahimi (a.s.) e tha kur e hodhën në zjarr, dhe Profeti (a.s.) kur i thanë se njerëzit ishin mbledhur kundër tyre.",
+      "whenEnglish": "Ibrahim (peace be upon him) said it when he was thrown into the fire, and the Prophet (peace be upon him) when they were told that people had gathered against them.",
+      "source": "bukhari",
+      "hadith": "4563",
+      "words": "frikë fear hasbunallah"
+    },
+    {
+      "id": "calamity",
+      "category": "hardship",
+      "name": "Kur të godet një fatkeqësi",
+      "english": "When a calamity strikes",
+      "arabic": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+      "transliteration": "Inna lillahi wa inna ilayhi raji'un, allahumma'jurni fi musibati wa akhlif li khayran minha",
+      "meaning": "Ne i takojmë Allahut dhe tek Ai do të kthehemi. O Allah, më shpërble në fatkeqësinë time dhe ma zëvendëso me diçka më të mirë.",
+      "meaningEnglish": "We belong to Allah and to Him we return. O Allah, reward me in my calamity and give me something better in its place.",
+      "count": 1,
+      "when": "Kush e thotë kur e godet një fatkeqësi, Allahu ia zëvendëson me diçka më të mirë.",
+      "whenEnglish": "Whoever says it when a calamity strikes, Allah gives something better in its place.",
+      "source": "muslim",
+      "hadith": "918",
+      "words": "vdekje humbje death loss"
+    },
+    {
+      "id": "anger",
+      "category": "hardship",
+      "name": "Kur zemërohesh",
+      "english": "When you are angry",
+      "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+      "transliteration": "A'udhu billahi minash-shaytanir-rajim",
+      "meaning": "Kërkoj mbrojtjen e Allahut nga shejtani i mallkuar.",
+      "meaningEnglish": "I seek refuge in Allah from the accursed Satan.",
+      "count": 1,
+      "when": "Profeti (a.s.) tha për një njeri të zemëruar se, po ta thoshte këtë, do t'i kalonte.",
+      "whenEnglish": "The Prophet (peace be upon him) said of an angry man that if he said this, his anger would leave him.",
+      "source": "bukhari",
+      "hadith": "6115",
+      "words": "inat nerva nervoz mad"
+    },
+    {
+      "id": "pain",
+      "category": "hardship",
+      "name": "Kur ke dhimbje",
+      "english": "When you are in pain",
+      "arabic": "بِاسْمِ اللَّهِ، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+      "transliteration": "Bismillah. A'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir",
+      "meaning": "Me emrin e Allahut. Kërkoj mbrojtjen e Allahut dhe të fuqisë së Tij nga e keqja e asaj që ndiej dhe që kam frikë.",
+      "meaningEnglish": "In the name of Allah. I seek refuge in Allah and in His power from the evil of what I feel and what I fear.",
+      "count": 1,
+      "when": "Vëre dorën te vendi që të dhemb. Thuaj tri herë Bismillah dhe shtatë herë pjesën që mbetet.",
+      "whenEnglish": "Put your hand on the place that hurts. Say Bismillah three times and the rest seven times.",
+      "source": "muslim",
+      "hadith": "2202",
+      "steps": [
+        {
+          "times": 3,
+          "text": "Bismillah"
+        },
+        {
+          "times": 7,
+          "text": "A'udhu billahi"
+        }
+      ],
+      "words": "sëmurë ilaç kokë sick illness headache"
+    },
+    {
+      "id": "visiting-the-sick",
+      "category": "hardship",
+      "name": "Kur viziton një të sëmurë",
+      "english": "When you visit a sick person",
+      "arabic": "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+      "transliteration": "Adhhibil-basa rabban-nas, ishfi wa antash-shafi, la shifa'a illa shifa'uk, shifa'an la yughadiru saqama",
+      "meaning": "Largoje vuajtjen, o Zoti i njerëzve, dhe shëro, se Ti je Shëruesi. Nuk ka shërim përveç shërimit Tënd, shërim që nuk lë asnjë sëmundje.",
+      "meaningEnglish": "Take away the suffering, Lord of mankind, and heal, for You are the Healer. There is no healing but Your healing, a healing that leaves no illness behind.",
+      "count": 1,
+      "when": "Profeti (a.s.) e thoshte kur shkonte tek një i sëmurë ose kur ia sillnin një të sëmurë.",
+      "whenEnglish": "The Prophet (peace be upon him) said it when he went to a sick person or a sick person was brought to him.",
+      "source": "bukhari",
+      "hadith": "5675",
+      "words": "sëmundje ilaç spital hospital illness"
+    },
+    {
+      "id": "for-the-deceased",
+      "category": "hardship",
+      "name": "Për të vdekurin, te xhenazja",
+      "english": "For the deceased, at the funeral",
+      "arabic": "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ",
+      "transliteration": "Allahummaghfir lahu warhamh, wa 'afihi wa'fu 'anh, wa akrim nuzulahu wa wassi' mudkhalah, waghsilhu bilma'i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas, wa abdilhu daran khayran min darih, wa ahlan khayran min ahlih, wa zawjan khayran min zawjih, wa adkhilhul-jannah, wa a'idhhu min 'adhabil-qabr",
+      "meaning": "O Allah, fale, mëshiroje, shpëtoje dhe falja gabimet. Prite me nderim, zgjeroja hyrjen dhe laje me ujë, borë dhe breshër. Pastroje nga gabimet siç e ke pastruar rrobën e bardhë nga papastërtia. Jepi një shtëpi më të mirë se shtëpia e tij, një familje më të mirë se familja e tij dhe një bashkëshorte më të mirë se bashkëshortja e tij. Fute në Xhenet dhe ruaje nga dënimi i varrit.",
+      "meaningEnglish": "O Allah, forgive him, have mercy on him, keep him safe and pardon him. Receive him with honour, widen his entrance, and wash him with water, snow and hail. Cleanse him of his sins as You have cleansed the white garment of dirt. Give him a home better than his home, a family better than his family and a spouse better than his spouse. Admit him to Paradise and protect him from the punishment of the grave.",
+      "count": 1,
+      "when": "Profeti (a.s.) u lut kështu në një namaz të xhenazes.",
+      "whenEnglish": "The Prophet (peace be upon him) prayed this in a funeral prayer.",
+      "source": "muslim",
+      "hadith": "963",
+      "words": "vdekje varrim death janazah"
+    },
+    {
+      "id": "visiting-graves",
+      "category": "hardship",
+      "name": "Kur viziton varrezat",
+      "english": "When you visit a graveyard",
+      "arabic": "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ",
+      "transliteration": "As-salamu 'alaykum ahlad-diyari minal-mu'minina wal-muslimin, wa inna in sha'allahu lalahiqun, as'alullaha lana wa lakumul-'afiyah",
+      "meaning": "Paqja qoftë mbi ju, o banorë të këtyre vendeve, besimtarë dhe muslimanë. Ne, në dashtë Allahu, do t'ju bashkohemi. I kërkoj Allahut shpëtim për ne dhe për ju.",
+      "meaningEnglish": "Peace be upon you, people of these dwellings, believers and Muslims. We will, if Allah wills, join you. I ask Allah for well-being for us and for you.",
+      "count": 1,
+      "when": "Profeti (a.s.) ua mësonte shokëve ta thoshin kur shkonin te varrezat.",
+      "whenEnglish": "The Prophet (peace be upon him) taught his companions to say it when they went to the graves.",
+      "source": "muslim",
+      "hadith": "975",
+      "words": "vdekje varr death cemetery"
+    },
+    {
+      "id": "quran-accept-our-deeds",
+      "category": "quran",
+      "name": "Që të pranohet puna jonë",
+      "english": "That our deeds are accepted",
+      "arabic": "رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ",
+      "transliteration": "Rabbana taqabbal minna, innaka antas-sami'ul-'alim",
+      "meaning": "Zoti ynë, pranoje prej nesh. Vërtet, Ti je Dëgjuesi, i Dituri.",
+      "meaningEnglish": "Our Lord, accept it from us. You are the All-Hearing, the All-Knowing.",
+      "count": 1,
+      "when": "Lutja e Ibrahimit dhe e Ismailit (a.s.) kur i ngritën themelet e Qabes.",
+      "whenEnglish": "The prayer of Ibrahim and Isma'il (peace be upon them) as they raised the foundations of the Ka'bah.",
+      "source": "quran",
+      "hadith": "2:127"
+    },
+    {
+      "id": "quran-steadfast-heart",
+      "category": "quran",
+      "name": "Për zemër të qëndrueshme",
+      "english": "For a steadfast heart",
+      "arabic": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ",
+      "transliteration": "Rabbana la tuzigh qulubana ba'da idh hadaytana wa hab lana min ladunka rahmah, innaka antal-wahhab",
+      "meaning": "Zoti ynë, mos na i shmang zemrat pasi na udhëzove dhe na dhuro mëshirë prej Teje. Vërtet, Ti je Dhuruesi.",
+      "meaningEnglish": "Our Lord, do not let our hearts turn away after You have guided us, and grant us mercy from You. You are the Bestower.",
+      "count": 1,
+      "when": "Lutja e atyre që janë të thellë në dije.",
+      "whenEnglish": "The prayer of those who are firm in knowledge.",
+      "source": "quran",
+      "hadith": "3:8"
+    },
+    {
+      "id": "quran-good-child",
+      "category": "quran",
+      "name": "Për një fëmijë të mirë",
+      "english": "For a good child",
+      "arabic": "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ",
+      "transliteration": "Rabbi hab li min ladunka dhurriyyatan tayyibah, innaka sami'ud-du'a",
+      "meaning": "Zoti im, më dhuro prej Teje një pasardhës të mirë. Vërtet, Ti je Dëgjuesi i lutjes.",
+      "meaningEnglish": "My Lord, grant me from You a good offspring. You are the Hearer of prayer.",
+      "count": 1,
+      "when": "Lutja e Zekerijas (a.s.).",
+      "whenEnglish": "The prayer of Zakariyya (peace be upon him).",
+      "source": "quran",
+      "hadith": "3:38",
+      "words": "fëmijë baby"
+    },
+    {
+      "id": "quran-when-you-did-wrong",
+      "category": "quran",
+      "name": "Kur ke gabuar",
+      "english": "When you have done wrong",
+      "arabic": "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",
+      "transliteration": "Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna lanakunanna minal-khasirin",
+      "meaning": "Zoti ynë, i bëmë padrejtësi vetes. Nëse nuk na fal dhe nuk na mëshiron, me siguri do të jemi nga të humburit.",
+      "meaningEnglish": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",
+      "count": 1,
+      "when": "Lutja e Ademit (a.s.) dhe e gruas së tij.",
+      "whenEnglish": "The prayer of Adam (peace be upon him) and his wife.",
+      "source": "quran",
+      "hadith": "7:23"
+    },
+    {
+      "id": "quran-patience",
+      "category": "quran",
+      "name": "Për durim",
+      "english": "For patience",
+      "arabic": "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
+      "transliteration": "Rabbana afrigh 'alayna sabran wa tawaffana muslimin",
+      "meaning": "Zoti ynë, na mbush me durim dhe na jep vdekjen si muslimanë.",
+      "meaningEnglish": "Our Lord, pour patience upon us and let us die as Muslims.",
+      "count": 1,
+      "when": "Magjistarët e Faraonit u lutën kështu, kur besuan dhe ai i kërcënoi.",
+      "whenEnglish": "Pharaoh's magicians prayed this, when they believed and he threatened them.",
+      "source": "quran",
+      "hadith": "7:126"
+    },
+    {
+      "id": "quran-prayer-and-family",
+      "category": "quran",
+      "name": "Për namazin dhe familjen",
+      "english": "For prayer and family",
+      "arabic": "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ ۝ رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+      "transliteration": "Rabbij'alni muqimas-salati wa min dhurriyyati, rabbana wa taqabbal du'a. Rabbanaghfir li wa liwalidayya wa lilmu'minina yawma yaqumul-hisab",
+      "meaning": "Zoti im, më bëj të fal namazin rregullisht, mua dhe pasardhësit e mi. Zoti ynë, pranoje lutjen time. Zoti ynë, më fal mua, prindërit e mi dhe besimtarët, në ditën kur do të jepet llogaria.",
+      "meaningEnglish": "My Lord, make me one who keeps up the prayer, and also from my offspring. Our Lord, accept my prayer. Our Lord, forgive me, my parents and the believers on the day the reckoning takes place.",
+      "count": 1,
+      "when": "Lutja e Ibrahimit (a.s.).",
+      "whenEnglish": "The prayer of Ibrahim (peace be upon him).",
+      "source": "quran",
+      "hadith": "14:40-41"
+    },
+    {
+      "id": "quran-parents",
+      "category": "quran",
+      "name": "Për prindërit",
+      "english": "For your parents",
+      "arabic": "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+      "transliteration": "Rabbir-hamhuma kama rabbayani saghira",
+      "meaning": "Zoti im, mëshiroji ata të dy, siç më rritën mua në vegjëli.",
+      "meaningEnglish": "My Lord, have mercy on them both, as they raised me when I was small.",
+      "count": 1,
+      "source": "quran",
+      "hadith": "17:24",
+      "words": "nëna babai mother father"
+    },
+    {
+      "id": "quran-way-forward",
+      "category": "quran",
+      "name": "Për rrugëdalje",
+      "english": "For a way forward",
+      "arabic": "رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+      "transliteration": "Rabbana atina min ladunka rahmatan wa hayyi' lana min amrina rashada",
+      "meaning": "Zoti ynë, na jep mëshirë prej Teje dhe na e bëj të lehtë rrugën e drejtë në çështjen tonë.",
+      "meaningEnglish": "Our Lord, give us mercy from You and prepare for us right guidance in our affair.",
+      "count": 1,
+      "when": "Lutja e djelmoshave që u strehuan në shpellë.",
+      "whenEnglish": "The prayer of the youths who took shelter in the cave.",
+      "source": "quran",
+      "hadith": "18:10"
+    },
+    {
+      "id": "quran-hard-task",
+      "category": "quran",
+      "name": "Para një pune të vështirë",
+      "english": "Before a hard task or a speech",
+      "arabic": "رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",
+      "transliteration": "Rabbish-rah li sadri, wa yassir li amri, wahlul 'uqdatan min lisani, yafqahu qawli",
+      "meaning": "Zoti im, ma zgjero gjoksin, ma lehtëso punën dhe ma zgjidh nyjën e gjuhës, që ta kuptojnë fjalën time.",
+      "meaningEnglish": "My Lord, open my chest for me, make my task easy for me and untie the knot of my tongue, so that they understand my words.",
+      "count": 1,
+      "when": "Lutja e Musait (a.s.) para se të shkonte te Faraoni.",
+      "whenEnglish": "The prayer of Musa (peace be upon him) before he went to Pharaoh.",
+      "source": "quran",
+      "hadith": "20:25-28",
+      "words": "provim exam test shkollë school punë interview fjalim"
+    },
+    {
+      "id": "quran-knowledge",
+      "category": "quran",
+      "name": "Për më shumë dije",
+      "english": "For more knowledge",
+      "arabic": "رَبِّ زِدْنِي عِلْمًا",
+      "transliteration": "Rabbi zidni 'ilma",
+      "meaning": "Zoti im, ma shto dijen.",
+      "meaningEnglish": "My Lord, increase me in knowledge.",
+      "count": 1,
+      "source": "quran",
+      "hadith": "20:114",
+      "words": "provim exam shkollë school mësim study"
+    },
+    {
+      "id": "quran-yunus",
+      "category": "quran",
+      "name": "Lutja e Junusit (a.s.)",
+      "english": "The prayer of Yunus",
+      "arabic": "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+      "transliteration": "La ilaha illa anta subhanaka inni kuntu minaz-zalimin",
+      "meaning": "Nuk ka zot tjetër përveç Teje, lavdi Ty! Vërtet, unë isha nga të padrejtët.",
+      "meaningEnglish": "There is no god but You, glory be to You! I was one of the wrongdoers.",
+      "count": 1,
+      "when": "Ai e tha në errësirë, dhe Allahu iu përgjigj dhe e shpëtoi nga brenga.",
+      "whenEnglish": "He said it in the darkness, and Allah answered him and saved him from his grief.",
+      "source": "quran",
+      "hadith": "21:87"
+    },
+    {
+      "id": "quran-spouse-and-children",
+      "category": "quran",
+      "name": "Për bashkëshortin dhe fëmijët",
+      "english": "For your spouse and children",
+      "arabic": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+      "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama",
+      "meaning": "Zoti ynë, na dhuro nga bashkëshortët dhe pasardhësit tanë gëzimin e syve dhe na bëj shembull për të devotshmit.",
+      "meaningEnglish": "Our Lord, grant us from our spouses and our offspring the joy of our eyes, and make us an example for the God-fearing.",
+      "count": 1,
+      "when": "Lutja e robërve të të Gjithëmëshirshmit.",
+      "whenEnglish": "The prayer of the servants of the Most Merciful.",
+      "source": "quran",
+      "hadith": "25:74",
+      "words": "martesë familje marriage family burri gruaja husband wife"
+    },
+    {
+      "id": "quran-gratitude",
+      "category": "quran",
+      "name": "Për mirënjohje",
+      "english": "For gratitude",
+      "arabic": "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَدْخِلْنِي بِرَحْمَتِكَ فِي عِبَادِكَ الصَّالِحِينَ",
+      "transliteration": "Rabbi awzi'ni an ashkura ni'matakal-lati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardahu wa adkhilni birahmatika fi 'ibadikas-salihin",
+      "meaning": "Zoti im, më mundëso ta falënderoj dhuntinë Tënde, që ma dhe mua dhe prindërve të mi, dhe të bëj vepra të mira që Ti i pranon, dhe me mëshirën Tënde më fut te robërit e Tu të mirë.",
+      "meaningEnglish": "My Lord, enable me to be thankful for Your blessing, which You have given me and my parents, and to do good that pleases You, and admit me by Your mercy among Your righteous servants.",
+      "count": 1,
+      "when": "Lutja e Sulejmanit (a.s.).",
+      "whenEnglish": "The prayer of Sulayman (peace be upon him).",
+      "source": "quran",
+      "hadith": "27:19"
+    },
+    {
+      "id": "quran-in-need",
+      "category": "quran",
+      "name": "Kur je në nevojë",
+      "english": "When you are in need",
+      "arabic": "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",
+      "transliteration": "Rabbi inni lima anzalta ilayya min khayrin faqir",
+      "meaning": "Zoti im, kam nevojë për çdo të mirë që ma zbret.",
+      "meaningEnglish": "My Lord, I am in need of whatever good You send down to me.",
+      "count": 1,
+      "when": "Lutja e Musait (a.s.) kur arriti në Medjen.",
+      "whenEnglish": "The prayer of Musa (peace be upon him) when he came to Madyan.",
+      "source": "quran",
+      "hadith": "28:24"
+    },
+    {
+      "id": "quran-those-before-us",
+      "category": "quran",
+      "name": "Për vëllezërit në besim",
+      "english": "For those before us in faith",
+      "arabic": "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَحِيمٌ",
+      "transliteration": "Rabbanaghfir lana wa li'ikhwaninal-ladhina sabaquna bil-iman, wa la taj'al fi qulubina ghillan lilladhina amanu, rabbana innaka ra'ufun rahim",
+      "meaning": "Zoti ynë, na fal neve dhe vëllezërit tanë që na paraprinë në besim dhe mos lër në zemrat tona mllef ndaj atyre që besuan. Zoti ynë, vërtet Ti je i Dhembshur, Mëshirëplotë.",
+      "meaningEnglish": "Our Lord, forgive us and our brothers who came before us in faith, and leave no resentment in our hearts towards those who believed. Our Lord, You are Kind, Most Merciful.",
+      "count": 1,
+      "source": "quran",
+      "hadith": "59:10"
     }
   ]
 }

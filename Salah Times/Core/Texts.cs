@@ -22,6 +22,9 @@ namespace SalahTimes.Core
         /// <summary>"Fajr" and not "Sabahu".</summary>
         public bool EnglishPrayers { get; set; }
 
+        /// <summary>The names of the duas, what they mean and when they are said.</summary>
+        public bool EnglishDuas { get; set; }
+
         /// <summary>Everything that is not a name.</summary>
         public bool EnglishText
         {
@@ -34,5 +37,7 @@ namespace SalahTimes.Core
         }
 
         public static string Say(string albanian, string english) => Current.englishText ? english : albanian;
+
+        public static string SayDua(string albanian, string english) => Current.EnglishDuas ? english : albanian;
     }
 }

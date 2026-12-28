@@ -32,6 +32,18 @@ namespace SalahTimes.Core
         [DataMember(Name = "englishPrayers")] public bool EnglishPrayers { get => Texts.Current.EnglishPrayers; set => Texts.Current.EnglishPrayers = value; }
         [DataMember(Name = "englishText")] public bool EnglishText { get => Texts.Current.EnglishText; set => Texts.Current.EnglishText = value; }
 
+        [DataMember(Name = "englishDuas")] private bool? englishDuas; // came later than the others
+
+        public bool EnglishDuas
+        {
+            get => Texts.Current.EnglishDuas;
+            set
+            {
+                englishDuas = value;
+                Texts.Current.EnglishDuas = value;
+            }
+        }
+
         private AppSettings() => SetDefaults(default);
 
         public City City
@@ -66,6 +78,7 @@ namespace SalahTimes.Core
         {
             AppSettings settings = Json.Load<AppSettings>(FilePath) ?? new AppSettings { cityName = ReadOldCity() };
             if (!LeadTimes.Contains(settings.BeforeMinutes)) settings.BeforeMinutes = 10;
+            settings.EnglishDuas = settings.englishDuas ?? settings.EnglishText;
             // The app is portable, so follow it when its folder was moved.
             if (settings.StartWithWindows) settings.StartWithWindows = true;
             return settings;

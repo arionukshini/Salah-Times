@@ -31,11 +31,11 @@ namespace SalahTimes.Core
         [DataMember(Name = "source")] private string Book { get; set; }
         [DataMember(Name = "hadith")] private string Hadith { get; set; }
 
-        public string Name => Texts.Say(Albanian, English);
-        public string Meaning => Texts.Say(AlbanianMeaning, EnglishMeaning);
+        public string Name => Texts.SayDua(Albanian, English);
+        public string Meaning => Texts.SayDua(AlbanianMeaning, EnglishMeaning);
 
         /// <summary>When it is said, or what the hadith promises for it. Empty when there is nothing to add.</summary>
-        public string When => Texts.Say(AlbanianWhen, EnglishWhen) ?? "";
+        public string When => Texts.SayDua(AlbanianWhen, EnglishWhen) ?? "";
 
         /// <summary>How many times it is said each time.</summary>
         public int Count => Said < 1 ? 1 : Said;

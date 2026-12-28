@@ -104,6 +104,47 @@ test("what is not known is refused", async () => {
   assert.equal(env.db.prepare("SELECT count(*) AS n FROM reading").get().n, 0);
 });
 
+const said = (done, more = {}) => ({ day: "2026-12-28", done, run: 0, runDay: null, days: [], ...more });
+
+test("each other device brings its own duas, and the last ones it said", async () => {
+  await ask({ device: LAPTOP, version: 0, start: true, duas: said({ "sleep/ayat-al-kursi": 1 }) });
+  const phone = (await ask({ device: PHONE, version: 0, duas: said({ "prayer/after-salam": 2 }, { run: 4, runDay: "2026-12-27" }) })).data;
+  assert.deepEqual(phone.duas, [said({ "sleep/ayat-al-kursi": 1 })]);
+  await ask({ device: LAPTOP, version: 0, duas: said({}) });
+  assert.deepEqual((await ask({ device: PHONE, version: 0 })).data.duas, [said({})], "it was taken back");
+  assert.deepEqual((await ask({ device: LAPTOP, version: 0 })).data.duas, [said({ "prayer/after-salam": 2 }, { run: 4, runDay: "2026-12-27" })]);
+});
+
+test("the same duas again change nothing, and an app without duas still works", async () => {
+  const { version } = (await ask({ device: LAPTOP, version: 0, start: true, duas: said({ "a/b": 1 }) })).data;
+  assert.deepEqual((await ask({ device: LAPTOP, version, duas: said({ "a/b": 1 }) })).data, { version });
+  const old = (await ask({ device: PHONE, version: 0, days: { "2026-12-28": day(2) } })).data;
+  assert.deepEqual(old.duas, [said({ "a/b": 1 })]);
+  assert.deepEqual((await ask({ device: LAPTOP, version: 0 })).data.duas, []);
+});
+
+test("the newest plan wins, and only a plan is taken", async () => {
+  const plan = (text, at) => ({ plan: { value: text, at } });
+  await ask({ device: LAPTOP, version: 0, start: true, values: plan('[{"id":"sleep","duas":[]}]', 5) });
+  assert.equal((await ask({ device: PHONE, version: 0, values: plan("[]", 4) })).data.values.plan.value, '[{"id":"sleep","duas":[]}]');
+  for (const wrong of ["", "{}", "[", "[" + "1,".repeat(30_000) + "1]"]) assert.equal((await ask({ device: PHONE, version: 0, values: plan(wrong, 9) })).status, 400);
+});
+
+test("duas that are not as they should be are refused", async () => {
+  for (const wrong of [[], "x", { day: "today" }, said({ x: 1 }), said({ "a/b": 1.5 }), said({ "a/b": 1000 }), said({}, { run: -1 }), said({}, { runDay: "x" }), said({}, { days: [{ day: "2026-12-28" }] }), said({}, { days: Array(41).fill({ day: "2026-12-28", done: 1, of: 1 }) })]) {
+    assert.equal((await ask({ device: LAPTOP, version: 0, start: true, duas: wrong })).status, 400, JSON.stringify(wrong).slice(0, 60));
+  }
+});
+
+test("the page behind the QR code", async () => {
+  const answer = await server.fetch(new Request("https://sync/join"), env);
+  const text = await answer.text();
+  assert.equal(answer.status, 200);
+  assert.match(answer.headers.get("Content-Type"), /text\/html/);
+  assert.match(answer.headers.get("Content-Security-Policy"), /default-src 'none'/);
+  assert.match(text, /salahtimes:\/\/sync/);
+});
+
 test("the code itself is not saved, and all of it can be deleted", async () => {
   await ask({ device: LAPTOP, version: 0, start: true });
   assert.ok(!JSON.stringify(env.db.prepare("SELECT * FROM reading").all()).includes(CODE));

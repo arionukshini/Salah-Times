@@ -1,34 +1,45 @@
-// Keeps the Quran reading of Salah Times the same on the devices of one person: the place of the main recitation, the
-// goal, the bookmarks, the shortcuts, and what was read on each day. Nothing else of the app comes here.
+// Keeps the Quran reading and the daily duas of Salah Times the same on the devices of one person: the place of the main
+// recitation, the goal, the bookmarks, the shortcuts, what was read on each day, the plan of the duas and which of them
+// were said. Nothing else of the app comes here.
 //
 // There are no accounts and no names. The first device makes a long random code, and the others are given it. Whoever
-// has the code sees the reading, so only a hash of it is saved here.
+// has the code sees all of this, so only a hash of it is saved here.
 //
 //   POST /v1/reading      Authorization: Bearer <code>
-//     { device, version, start, days: { "2026-12-28": { verses, hasanat, seconds, pages, goal } }, values: { place: { value, at } } }
+//     { device, version, start,
+//       days: { "2026-12-28": { verses, hasanat, seconds, pages, goal } },     what this device has read, only grows
+//       duas: { day, done: { "moment/dua": times }, run, runDay, days },      what was said on this device, replaces the last
+//       values: { place: { value, at }, goal, bookmarks, shortcuts, plan } }  the newest one wins
 //     start is true only when the code is new. version is the one of the last answer, or 0.
 //   answers { version }, and when another device brought something new also
-//     { others: the days of all other devices added up, values: the newest of each }
+//     { others: the days of all other devices added up, duas: a list with the duas of each other device, values }
 //   DELETE /v1/reading    forgets everything of this code
+//   GET /join#<code>      the page behind the QR code. What stands after the # never comes here.
+
+import { page } from "./join.js";
 
 const MOST_DEVICES = 10;
 const LARGEST_QUESTION = 512 * 1024;
 const LARGEST_DATA = 1_900_000; // D1 keeps up to 2 MB in a row
 const TRIES = 6;
 
+const DAY = /^20\d\d-[01]\d-[0-3]\d$/;
 const VERSE = "\\d{1,3}:\\d{1,3}";
 const VALUES = {
   place: new RegExp(`^${VERSE}$`),
   goal: /^\d{1,3}$/,
   bookmarks: new RegExp(`^(${VERSE}(,${VERSE}){0,1999})?$`),
   shortcuts: new RegExp(`^(${VERSE}(,${VERSE}){0,49})?$`),
+  plan: { test: isPlan }, // of the daily duas, as the app writes it
 };
 // The most that fits in one day, so a broken device cannot spoil the sum.
 const NUMBERS = { verses: 20_000, hasanat: 100_000_000, seconds: 86_400, pages: 5_000 };
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== "/v1/reading") return say(404, "Not known here");
+    const { pathname } = new URL(request.url);
+    if (pathname === "/join" && request.method === "GET") return page();
+    if (pathname !== "/v1/reading") return say(404, "Not known here");
     if (request.method !== "POST" && request.method !== "DELETE") return say(405, "Only POST and DELETE");
     const { success } = await env.LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") ?? "" });
     if (!success) return say(429, "Too many questions");
@@ -70,13 +81,15 @@ async function sync(db, id, question) {
       if (done.meta.changes !== 1) continue;
       version++;
     }
-    return answer(known ? { version } : { version, others: addUp(data.devices, question.device), values: data.values });
+    if (known) return answer({ version });
+    const duas = Object.entries(data.duas ?? {}).filter(([device]) => device !== question.device).map(([, said]) => said);
+    return answer({ version, others: addUp(data.devices, question.device), duas, values: data.values });
   }
   return say(503, "Try again later");
 }
 
 /** Puts in what a device brings. False when all of it was there already. */
-function merge(data, { device, days, values }) {
+function merge(data, { device, days, duas, values }) {
   let changed = !data.devices[device];
   const own = (data.devices[device] ??= {});
   for (const [date, day] of Object.entries(days)) {
@@ -85,6 +98,10 @@ function merge(data, { device, days, values }) {
       if (day[name] > saved[name]) [saved[name], changed] = [day[name], true]; // a day only ever grows
     }
     if (day.goal && !saved.goal) saved.goal = changed = true;
+  }
+  if (duas && JSON.stringify(duas) !== JSON.stringify(data.duas?.[device])) {
+    (data.duas ??= {})[device] = duas; // it can also be taken back, so the last one counts and not the biggest
+    changed = true;
   }
   for (const [name, { value, at }] of Object.entries(values)) {
     if (data.values[name] && data.values[name].at >= at) continue;
@@ -114,7 +131,7 @@ function check(question) {
   if (!isObject(days) || !isObject(values)) return null;
   const clean = { device: question.device, start: question.start === true, version: Number(question.version) || 0, days: {}, values: {} };
   for (const [date, day] of Object.entries(days)) {
-    if (!/^20\d\d-[01]\d-[0-3]\d$/.test(date) || !isObject(day)) return null;
+    if (!DAY.test(date) || !isObject(day)) return null;
     clean.days[date] = { goal: day.goal === true };
     for (const [name, most] of Object.entries(NUMBERS)) {
       const number = day[name] ?? 0;
@@ -128,7 +145,37 @@ function check(question) {
     // A device whose clock is wrong would win for years.
     clean.values[name] = { value: item.value, at: Math.min(item.at, Date.now()) };
   }
+  if (question.duas !== undefined && question.duas !== null) {
+    clean.duas = checkDuas(question.duas);
+    if (!clean.duas) return null;
+  }
   return clean;
+}
+
+function checkDuas(duas) {
+  if (!isObject(duas) || !DAY.test(duas.day)) return null;
+  const { done = {}, run = 0, runDay = null, days = [] } = duas;
+  if (!isObject(done) || Object.keys(done).length > 500 || !Array.isArray(days) || days.length > 40) return null;
+  if (!isCount(run) || (runDay !== null && !DAY.test(runDay))) return null;
+  for (const [place, times] of Object.entries(done)) {
+    // Below zero when something was taken back that another device had said.
+    if (!/^[\w-]{1,40}\/[\w-]{1,60}$/.test(place) || !Number.isInteger(times) || Math.abs(times) > 100) return null;
+  }
+  if (!days.every((item) => isObject(item) && DAY.test(item.day) && isCount(item.done) && isCount(item.of))) return null;
+  return { day: duas.day, done, run, runDay, days: days.map((item) => ({ day: item.day, done: item.done, of: item.of })) };
+}
+
+function isPlan(text) {
+  if (text.length > 40_000) return false;
+  try {
+    return Array.isArray(JSON.parse(text));
+  } catch {
+    return false;
+  }
+}
+
+function isCount(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100_000;
 }
 
 /** The question, or null when it is no JSON or too long. It is not read further than that. */

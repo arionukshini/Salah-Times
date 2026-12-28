@@ -22,7 +22,7 @@ namespace SalahTimes
 #endif
 
         // Each one uses what is in the ones before it.
-        private static readonly string[] Themes = { "Icons", "Theme", "Player", "Quran", "Reader", "Dua" };
+        private static readonly string[] Themes = { "Icons", "Theme", "Player", "Quran", "Reader", "Settings", "Dua" };
 
         private readonly EventWaitHandle showRequest;
         private readonly EventWaitHandle quitRequest;

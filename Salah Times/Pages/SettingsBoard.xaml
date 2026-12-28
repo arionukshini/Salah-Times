@@ -1,0 +1,54 @@
+<UserControl x:Class="SalahTimes.Pages.SettingsBoard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             Focusable="True" FocusVisualStyle="{x:Null}">
+    <Grid x:Name="Board" MaxWidth="1240" Margin="20,4,20,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ListColumn" Width="340" />
+            <ColumnDefinition x:Name="PartColumn" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Everything there is -->
+        <DockPanel x:Name="List">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="44" Margin="0,0,0,14">
+                <Button x:Name="Back" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,0" Visibility="Collapsed" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid x:Name="SearchBox" DockPanel.Dock="Top" Height="44" Margin="0,0,0,12">
+                <Border x:Name="SearchEdge" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                <c:Icon Data="{StaticResource IconSearch}" Size="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0" />
+                <TextBlock x:Name="SearchHint" Text="{c:Say 'Kërko te cilësimet', 'Search the settings'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="46,0,0,0" IsHitTestVisible="False" />
+                <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Sky}" SelectionBrush="{StaticResource Accent}"
+                         VerticalContentAlignment="Center" Margin="44,0,16,0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{c:Say 'Kërko te cilësimet', 'Search the settings'}">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+            </Grid>
+            <c:SmoothScroll Margin="0,0,-14,0">
+                <StackPanel Margin="0,0,14,20">
+                    <StackPanel x:Name="Rows" />
+                    <TextBlock x:Name="Nothing" Style="{StaticResource Note}" Margin="4,10" Text="{c:Say 'Nuk u gjet asgjë.', 'Nothing was found.'}" Visibility="Collapsed" />
+                </StackPanel>
+            </c:SmoothScroll>
+        </DockPanel>
+
+        <!-- The one that is open -->
+        <DockPanel x:Name="Part" Grid.Column="1" Margin="28,0,0,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="44" Margin="0,0,0,14">
+                <Button x:Name="ToList" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,0" Visibility="Collapsed" AutomationProperties.Name="{c:Say 'Kthehu te lista', 'Back to the list'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <TextBlock x:Name="PartTitle" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <c:SmoothScroll x:Name="PartScroll" Margin="0,0,-16,0">
+                <ContentControl x:Name="PartHost" Focusable="False" Margin="0,0,16,24" />
+            </c:SmoothScroll>
+        </DockPanel>
+    </Grid>
+</UserControl>

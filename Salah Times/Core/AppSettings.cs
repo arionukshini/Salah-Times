@@ -28,7 +28,8 @@ namespace SalahTimes.Core
         [DataMember(Name = "windowHeight")] public double WindowHeight;
         [DataMember(Name = "windowMaximized")] public bool WindowMaximized;
 
-        [DataMember(Name = "englishText")] public bool English { get => Texts.Current.English; set => Texts.Current.English = value; }
+        [DataMember(Name = "englishText")] public bool English;
+        [DataMember(Name = "englishPrayers")] public bool EnglishPrayers;
 
         private AppSettings() => SetDefaults(default);
 
@@ -64,6 +65,7 @@ namespace SalahTimes.Core
         {
             AppSettings settings = Json.Load<AppSettings>(FilePath) ?? new AppSettings { cityName = ReadOldCity() };
             if (!LeadTimes.Contains(settings.BeforeMinutes)) settings.BeforeMinutes = 10;
+            Texts.Current.Choose(settings.English, settings.EnglishPrayers);
             // The app is portable, so follow it when its folder was moved.
             if (settings.StartWithWindows) settings.StartWithWindows = true;
             return settings;

@@ -66,14 +66,14 @@ namespace SalahTimes.Core
             new City("Vushtrria", -1)
         };
 
-        // Each one is followed by its form in "koha e sabahut".
+        // The name, its form in "koha e sabahut", and the English one.
         private static readonly string[][] Names =
         {
-            new[] { "Sabahu", "sabahut" },
-            new[] { "Dreka", "drekës" },
-            new[] { "Ikindia", "ikindisë" },
-            new[] { "Akshami", "akshamit" },
-            new[] { "Jacia", "jacisë" }
+            new[] { "Sabahu", "sabahut", "Fajr" },
+            new[] { "Dreka", "drekës", "Dhuhr" },
+            new[] { "Ikindia", "ikindisë", "Asr" },
+            new[] { "Akshami", "akshamit", "Maghrib" },
+            new[] { "Jacia", "jacisë", "Isha" }
         };
 
         private static readonly string[] Weekdays = { "E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë" };
@@ -88,7 +88,7 @@ namespace SalahTimes.Core
         private static readonly Dictionary<string, int[]> Table =
             Json.Embedded<Dictionary<string, int[]>>("prayer-times.json");
 
-        public static string NameOf(PrayerId id) => Names[(int)id][0];
+        public static string NameOf(PrayerId id) => Names[(int)id][Texts.Current.EnglishPrayers ? 2 : 0];
 
         /// <summary>The name inside an Albanian sentence: "sabahut", as in "koha e sabahut".</summary>
         public static string Of(PrayerId id) => Names[(int)id][1];

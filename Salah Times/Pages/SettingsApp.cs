@@ -47,6 +47,7 @@ namespace SalahTimes.Pages
             Add(more);
 
             StartCard();
+            AddRow("Duatë e ditës", "Daily duas", "Shtyp zilen te një pjesë e ditës: Dua, Duatë e ditës, Ndrysho.", "Press the bell on a part of the day: Dua, Daily duas, Edit.");
             var test = new Button { Style = Find("FillButton"), Foreground = Palette.Sky.Brush(), Padding = new Thickness(20, 0, 20, 0) };
             Say.Bind(test, ContentControl.ContentProperty, "Provo", "Test");
             AddRow("Provo njoftimin", "Test the notification", "Nuk erdhi? Shiko „Mos shqetëso“ në Windows.", "Nothing came? Check “Do not disturb” in Windows.", test);
@@ -77,21 +78,29 @@ namespace SalahTimes.Pages
     {
         public LanguageSection(AppSettings settings)
         {
-            AddLanguage("Shqip", false);
-            AddLanguage("English", true);
-            Children.Add(MakeNote("Namazet mbeten Sabahu, Dreka, Ikindia, Akshami dhe Jacia, kurse suret dhe recituesit mbajnë emrat anglisht. Përkthimin e Kuranit e zgjedh te Përkthimi.",
-                "The prayers stay Sabahu, Dreka, Ikindia, Akshami and Jacia, and the surahs and reciters keep their English names. The translation of the Quran is chosen in Translation."));
+            AddLanguage("Shqip", "Sabahu, Dreka, Ikindia…", false, false);
+            AddLanguage("English", "Sabahu, Dreka, Ikindia…", true, false);
+            AddLanguage("English", "Fajr, Dhuhr, Asr…", true, true);
+            Children.Add(MakeNote("Suret dhe recituesit i kanë gjithmonë emrat anglisht. Përkthimin e Kuranit e zgjedh te Përkthimi.",
+                "The surahs and reciters always have their English names. The translation of the Quran is chosen in Translation."));
 
-            void AddLanguage(string name, bool english)
+            void AddLanguage(string name, string prayers, bool english, bool englishPrayers)
             {
-                ToggleButton row = MakeChoice(name, null, settings.English == english);
-                AutomationProperties.SetName(row, name);
-                AddOneOf(row, () => settings.English == english, () =>
+                var texts = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
+                texts.Inlines.Add(new Run(name));
+                texts.Inlines.Add(new Run("   " + prayers) { Foreground = Palette.Faint.Brush(), FontWeight = FontWeights.Normal });
+                ToggleButton row = MakeChoice(texts, null, IsChosen());
+                AutomationProperties.SetName(row, $"{name}, {prayers}");
+                AddOneOf(row, IsChosen, () =>
                 {
                     settings.English = english;
+                    settings.EnglishPrayers = englishPrayers;
+                    Texts.Current.Choose(english, englishPrayers);
                     App.SettingsChanged();
                     App.LanguageChanged();
                 });
+
+                bool IsChosen() => settings.English == english && (!english || settings.EnglishPrayers == englishPrayers);
             }
         }
     }

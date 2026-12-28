@@ -58,11 +58,8 @@ namespace SalahTimes.Pages
             Save.Click += (sender, args) => SwitchSaved();
             Save.LostKeyboardFocus += (sender, args) => ShowSaved();
             ClearQuran.Click += (sender, args) => Process.Start($"https://quran.com/{verse.Surah.Number}/{verse.Ayah}?translations=131");
-            Auto.Click += (sender, args) =>
-            {
-                settings.AutoNext = Auto.IsChecked == true;
-                settings.Apply();
-            };
+            Auto.Checked += (sender, args) => SetAuto(true);
+            Auto.Unchecked += (sender, args) => SetAuto(false);
             Place.Moved += value => Jump(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)));
             Place.Label = value => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 
@@ -268,6 +265,13 @@ namespace SalahTimes.Pages
         {
             listening = false;
             voice.Stop();
+        }
+
+        private void SetAuto(bool value)
+        {
+            if (settings.AutoNext == value) return; // it only follows the options
+            settings.AutoNext = value;
+            settings.Apply();
         }
 
         /// <summary>Goes on by itself, or waits until the button is pressed.</summary>

@@ -72,6 +72,9 @@ Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#WindowsId}"; ValueType: n
 [UninstallDelete]
 ; The downloaded recitations can be big. The settings stay, for the next time.
 Type: filesandordirs; Name: "{localappdata}\{#App}\Recitations"
+Type: filesandordirs; Name: "{localappdata}\{#App}\Surahs"
+Type: filesandordirs; Name: "{localappdata}\{#App}\Quran"
+Type: files; Name: "{localappdata}\{#App}\startup.profile"
 
 [Run]
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#App}}"; Flags: nowait postinstall skipifsilent

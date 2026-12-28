@@ -24,11 +24,11 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - On Windows it keeps running next to the clock after the window is closed
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
-- The app is in Albanian or English. The surah names are in English
+- The app is in Albanian or English, on Windows also in English with Fajr, Dhuhr and Asr. The surah names are in English
 - On Windows, every surah by 12 reciters too: choose the surah or the reciter first, listen right away or download it
 - On Windows, a Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, bookmarks, and a count of verses, hasanat, pages and time. The main recitation keeps its own place, so any other surah can be read in between. Any surah can be downloaded to read and hear it without internet
-- The Quran reading can be kept in sync between devices with a code, without an account. It is off until you turn it on
-- On Windows, 50 duas in six groups with their hadith, and a daily rundown that you arrange yourself, with its own times and a progress bar
+- The Quran reading and the daily duas can be kept in sync between devices with a QR code or a typed one, without an account. It is off until you turn it on, and so far only the Windows app has it
+- On Windows, 81 duas in eight groups from sahih hadiths and the Quran, with a search and a counter, and a daily plan that you arrange yourself, with its own times, reminders and a progress bar
 
 ## Download
 
@@ -64,7 +64,9 @@ The text of the Quran is in `shared/data/quran.txt.gz`. It is made from the file
 
 The translations and the lists of recitations come from Quran.com through a small server in `server/quran`, because the keys for them may not be in the app. It runs on Cloudflare Workers with two secrets, `QF_CLIENT_ID` and `QF_CLIENT_SECRET`, from the [Quran Foundation Developer Console](https://dev-console.quran.foundation). Its address is `quran` in `shared/data/hosting.json`.
 
-The sync of the Quran reading is another small server, in `server/sync`, with a D1 database made from `schema.sql`. It saves only a hash of the code and the reading itself: the place of the main recitation, the goal, bookmarks, shortcuts, and the numbers of each day. Test it with `node --test server/sync/test/`. Its address is `sync` in the same file.
+The duas are in `shared/data/duas.json`. `python tools/check_duas.py` compares them with the hadith books and the Quran, letter by letter, see the notes in there.
+
+The sync is another small server, in `server/sync`, with a D1 database made from `schema.sql`. It saves only a hash of the code, the reading (the place of the main recitation, the goal, bookmarks, shortcuts, and the numbers of each day) and the daily duas (the plan and what was said). Test it with `node --test server/sync/test/`. Its address is `sync` in the same file.
 
 The hand-picked recitations are hosted on Cloudflare R2, at the address in `shared/data/hosting.json`. To add some, put tagged MP3 files in a folder and run:
 
@@ -75,4 +77,4 @@ python tools/upload_recitations.py
 
 ## Credits
 
-Prayer times: Takvimi 2026. Quran text: [Tanzil Project](https://tanzil.net), CC BY 3.0. Translations, transliteration and the recitations by surah and reciter: [Quran.com](https://quran.com), Quran Foundation. Duas: Sahih al-Bukhari and Sahih Muslim, and one from Sunan Abi Dawud. Fonts: [Geist](https://github.com/vercel/geist-font) and [Amiri and Amiri Quran](https://github.com/aliftype/amiri), all under the SIL Open Font License. Icons: [Lucide](https://lucide.dev).
+Prayer times: Takvimi 2026. Quran text: [Tanzil Project](https://tanzil.net), CC BY 3.0. Translations, transliteration and the recitations by surah and reciter: [Quran.com](https://quran.com), Quran Foundation. Duas: Sahih al-Bukhari and Sahih Muslim, one from Sunan Abi Dawud, and the Quran. Fonts: [Geist](https://github.com/vercel/geist-font) and [Amiri and Amiri Quran](https://github.com/aliftype/amiri), all under the SIL Open Font License. Icons: [Lucide](https://lucide.dev).

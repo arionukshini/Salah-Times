@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "salah-times-sync",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Made in the EU, with schema.sql.
+  "d1_databases": [{ "binding": "DB", "database_name": "salah-times-sync", "database_id": "f356ae74-eb26-4183-8806-eb21d8a77cbe" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } }],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

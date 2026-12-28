@@ -26,7 +26,7 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
 - The app is in Albanian. The surah names are in English, and the prayer names and all other text can be too
 - On Windows, every surah by 12 reciters too: choose the surah or the reciter first, listen right away or download it
-- On Windows, a Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, and a count of verses, hasanat, pages and time
+- On Windows, a Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, and a count of verses, hasanat, pages and time. Any surah can be downloaded to read and hear it without internet
 - On Windows, 50 duas in six groups with their hadith, and a daily rundown that you arrange yourself, with its own times and a progress bar
 
 ## Download

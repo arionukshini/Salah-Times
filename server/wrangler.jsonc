@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "salah-times-quran",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "cache": { "enabled": true },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

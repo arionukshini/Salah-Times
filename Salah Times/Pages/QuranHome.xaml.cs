@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -23,12 +24,20 @@ namespace SalahTimes.Pages
         private readonly NumberTile time = new NumberTile("IconClock", Color.FromRgb(0xFF, 0x9F, 0x5A), Texts.Say("Koha", "Time"));
         private readonly NumberTile pages = new NumberTile("IconQuran", Color.FromRgb(0x3D, 0xDC, 0x97), Texts.Say("Faqe", "Pages"));
         private int span; // today, this week or everything
+        private Choice choice;
         private bool filled;
 
         public QuranHome()
         {
             InitializeComponent();
             Read.Click += (sender, args) => Reading?.Invoke(null);
+            Move.Click += (sender, args) => Choose(Choice.Place);
+            Chosen.Click += (sender, args) => Choose(Choice.Nothing);
+            Usual.Click += (sender, args) =>
+            {
+                settings.Shortcuts = new List<string>(ReaderSettings.UsualShortcuts);
+                KeepShortcuts();
+            };
             Span.Add(Texts.Say("Sot", "Today"));
             Span.Add(Texts.Say("Java", "Week"));
             Span.Add(Texts.Say("Gjithsej", "All"));
@@ -44,7 +53,6 @@ namespace SalahTimes.Pages
                 marks.Add(new DayMark());
                 Week.Children.Add(marks[i]);
             }
-            AddShortcuts();
 
             Kinds.Add(Texts.Say("Suret", "Surahs"), (Geometry)FindResource("IconList"));
             Kinds.Add(Texts.Say("Xhuzet", "Juzs"), (Geometry)FindResource("IconQuran"));
@@ -61,7 +69,10 @@ namespace SalahTimes.Pages
             SizeChanged += (sender, args) => Arrange(args.NewSize.Width);
         }
 
-        /// <summary>To the reader, at this verse, or where it was left when it is null.</summary>
+        /// <summary>What a click in the lists is for: usually it opens the reader.</summary>
+        private enum Choice { Nothing, Place, Shortcuts }
+
+        /// <summary>To the reader, at this verse, or on with the main recitation when it is null.</summary>
         internal event Action<Verse> Reading;
 
         private Panel Shown => SavedList.Visibility == Visibility.Visible ? SavedList : JuzList.Visibility == Visibility.Visible ? JuzList : (Panel)SurahList;
@@ -69,7 +80,7 @@ namespace SalahTimes.Pages
         /// <summary>Called each time it is opened, once the text is loaded.</summary>
         internal void Refresh()
         {
-            Verse place = QuranText.Find(settings.Surah, settings.Ayah);
+            Verse place = settings.Place;
             ReadingDay today = log.Today;
             GoalCount.Text = $"{today.Verses}/{settings.Goal}";
             GoalBar.Share = (double)today.Verses / settings.Goal;
@@ -93,8 +104,18 @@ namespace SalahTimes.Pages
                 marks[i].Show(Texts.Say("DHMMEPS", "SMTWTFS").Substring((int)day.DayOfWeek, 1), log.WasRead(day), day == date);
             }
             ShowNumbers();
-            FillLists(place);
+            ShowShortcuts();
+            FillLists();
             FillSaved();
+            MarkRows();
+        }
+
+        /// <summary>Ends a choice that was begun. False when there was none.</summary>
+        internal bool GoBack()
+        {
+            if (choice == Choice.Nothing) return false;
+            Choose(Choice.Nothing);
+            return true;
         }
 
         private void ShowNumbers()
@@ -107,24 +128,20 @@ namespace SalahTimes.Pages
         }
 
         /// <summary>The rows below the window come a few at a time, so the page opens at once.</summary>
-        private async void FillLists(Verse place)
+        private async void FillLists()
         {
-            foreach (RadioButton row in SurahList.Children)
-            {
-                ((SurahRow)row.DataContext).Refresh();
-                row.IsChecked = ((SurahRow)row.DataContext).Surah == place.Surah;
-            }
+            foreach (RadioButton row in SurahList.Children) ((SurahRow)row.DataContext).Refresh();
             if (filled) return;
             filled = true;
             foreach (Surah surah in Quran.Surahs)
             {
-                AddRow(SurahList, new SurahRow(surah), () => settings.Surah == surah.Number ? null : QuranText.Find(surah.Number, 1), surah == place.Surah);
+                AddRow(SurahList, new SurahRow(surah), QuranText.Find(surah.Number, 1));
                 if (surah.Number > 12 && surah.Number % 4 == 0) await Dispatcher.Yield(DispatcherPriority.Background);
             }
             for (int juz = 1; juz <= QuranText.Juzs; juz++)
             {
                 Verse first = QuranText.StartOfJuz(juz);
-                AddRow(JuzList, new PlaceRow(juz, Texts.Say("Xhuzi ", "Juz ") + juz, $"{ReadingWords.Name(first.Surah)} {first.Ayah}", first.Surah.Arabic), () => first);
+                AddRow(JuzList, new PlaceRow(juz, Texts.Say("Xhuzi ", "Juz ") + juz, $"{ReadingWords.Name(first.Surah)} {first.Ayah}", first.Surah.Arabic), first);
                 if (juz % 4 == 0) await Dispatcher.Yield(DispatcherPriority.Background);
             }
             Filter();
@@ -135,20 +152,76 @@ namespace SalahTimes.Pages
             SavedList.Children.Clear();
             foreach (string mark in settings.Bookmarks)
             {
-                string[] parts = mark.Split(':');
-                if (parts.Length != 2 || !int.TryParse(parts[0], out int surah) || !int.TryParse(parts[1], out int ayah)) continue;
-                Verse verse = QuranText.Find(surah, ayah);
-                AddRow(SavedList, new PlaceRow(verse.Ayah, ReadingWords.Name(verse.Surah), Texts.Say($"Ajeti {verse.Ayah}, xhuzi {verse.Juz}", $"Verse {verse.Ayah}, juz {verse.Juz}"), verse.Surah.Arabic), () => verse);
+                Verse verse = QuranText.Find(mark);
+                if (verse == null) continue;
+                AddRow(SavedList, new PlaceRow(verse.Ayah, ReadingWords.Name(verse.Surah), Texts.Say($"Ajeti {verse.Ayah}, xhuzi {verse.Juz}", $"Verse {verse.Ayah}, juz {verse.Juz}"), verse.Surah.Arabic), verse);
             }
             Filter();
         }
 
-        private void AddRow(Panel list, object item, Func<Verse> verse, bool chosen = false)
+        private void AddRow(Panel list, object item, Verse verse)
         {
-            var row = new RadioButton { DataContext = item, GroupName = list.Name, Style = (Style)FindResource("SurahRow"), IsChecked = chosen };
-            // A click and not the choice itself, because the one that is open can be chosen again.
-            row.Click += (sender, args) => Reading?.Invoke(verse());
+            // Each one is a group of its own, because more than one can be a shortcut.
+            var row = new RadioButton { DataContext = item, Tag = verse, GroupName = list.Name + list.Children.Count, Style = (Style)FindResource("SurahRow") };
+            row.IsChecked = IsMarked(list, verse);
+            row.Click += (sender, args) => Take(verse);
             list.Children.Add(row);
+        }
+
+        /// <summary>The surah of the main recitation, or the shortcuts while they are chosen.</summary>
+        private bool IsMarked(Panel list, Verse verse) =>
+            choice == Choice.Shortcuts ? settings.Shortcuts.Contains(verse.Mark) : list == SurahList && verse.Surah.Number == settings.Surah;
+
+        private void MarkRows()
+        {
+            foreach (Panel list in new[] { SurahList, JuzList, SavedList })
+            {
+                foreach (RadioButton row in list.Children) row.IsChecked = IsMarked(list, (Verse)row.Tag);
+            }
+        }
+
+        /// <summary>A verse was clicked or typed.</summary>
+        private void Take(Verse verse)
+        {
+            switch (choice)
+            {
+                case Choice.Place:
+                    settings.Place = verse;
+                    settings.Save();
+                    Choose(Choice.Nothing);
+                    Refresh();
+                    Scroll.GlideTo(0);
+                    break;
+                case Choice.Shortcuts:
+                    if (!settings.Shortcuts.Remove(verse.Mark) && settings.Shortcuts.Count < ReaderSettings.MostShortcuts) settings.Shortcuts.Add(verse.Mark);
+                    KeepShortcuts();
+                    break;
+                default:
+                    MarkRows(); // the click has chosen it, but it is not the main one
+                    Reading?.Invoke(verse);
+                    break;
+            }
+        }
+
+        /// <summary>Begins to choose something in the lists, or ends it.</summary>
+        private void Choose(Choice next)
+        {
+            choice = next;
+            Search.Clear();
+            ShowShortcuts();
+            MarkRows();
+            Choosing.Visibility = Seen(next != Choice.Nothing);
+            if (next == Choice.Nothing) return;
+            bool place = next == Choice.Place;
+            ChoosingTitle.Text = place ? Texts.Say("Ku të vazhdojë leximi kryesor?", "Where should the main recitation go on?") : Texts.Say("Zgjidh shkurtoret", "Choose your shortcuts");
+            ChoosingNote.Text = place ? Texts.Say("Kliko një sure ose një xhuz, ose shkruaj ajetin, p.sh. 18:10, dhe shtyp Enter.", "Click a surah or a juz, or type a verse like 18:10 and press Enter.")
+                : Texts.Say("Kliko një sure për ta shtuar ose hequr. Ajetin shkruaje, p.sh. 2:255, dhe shtyp Enter.", "Click a surah to add it or take it out. Type a verse like 2:255 and press Enter.");
+            Chosen.Content = place ? Texts.Say("Anulo", "Cancel") : Texts.Say("Gati", "Done");
+            Usual.Visibility = Seen(!place);
+            Choosing.Enter(0, 12, ms: Motion.Normal);
+            UpdateLayout();
+            FrameworkElement first = place ? Choosing : (FrameworkElement)Shortcuts;
+            Scroll.GlideTo(Scroll.VerticalOffset + first.TranslatePoint(new Point(), Scroll).Y - 12);
         }
 
         private void ShowKind(int kind)
@@ -179,27 +252,60 @@ namespace SalahTimes.Pages
         /// <summary>Enter opens the first one that was found, or the verse that was typed: 2:255.</summary>
         private void OpenFound()
         {
-            string[] parts = Search.Text.Trim().Split(':', ' ', '.');
-            if (Shown == SurahList && parts.Length == 2 && int.TryParse(parts[0], out int surah) && int.TryParse(parts[1], out int ayah) && surah >= 1 && surah <= Quran.Surahs.Length)
+            Verse typed = QuranText.Find(Search.Text.Trim().Replace(' ', ':').Replace('.', ':'));
+            if (typed != null)
             {
                 Search.Clear();
-                Reading?.Invoke(QuranText.Find(surah, ayah));
+                Take(typed);
                 return;
             }
             RadioButton first = Shown.Children.OfType<RadioButton>().FirstOrDefault(row => row.Visibility == Visibility.Visible);
             if (Search.Text.Trim().Length > 0) first?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         }
 
-        private void AddShortcuts()
+        private void KeepShortcuts()
         {
-            foreach ((int surah, int ayah) in new[] { (67, 1), (73, 1), (56, 1), (55, 1), (36, 1), (2, 255), (18, 1), (32, 1) })
+            settings.Save();
+            ShowShortcuts();
+            MarkRows();
+        }
+
+        /// <summary>A click opens one, or takes it out while they are chosen. The last button begins that.</summary>
+        private void ShowShortcuts()
+        {
+            bool choosing = choice == Choice.Shortcuts;
+            Shortcuts.Children.Clear();
+            foreach (Verse verse in settings.Shortcuts.Select(QuranText.Find).Where(verse => verse != null))
             {
-                Surah item = Quran.Surahs[surah - 1];
-                string name = ayah > 1 ? Texts.Say("Ajeti Kursi", "Ayat al-Kursi") : Texts.Current.EnglishQuran ? item.English : item.Albanian;
-                var button = new Button { Style = (Style)FindResource("FillButton"), Height = 40, Padding = new Thickness(17, 0, 17, 0), Margin = new Thickness(0, 0, 8, 8), Content = name };
-                button.Click += (sender, args) => Reading?.Invoke(QuranText.Find(surah, ayah));
+                string name = ShortName(verse);
+                var button = MakeShortcut(name, choosing ? "IconClose" : null);
+                AutomationProperties.SetName(button, choosing ? Texts.Say("Hiqe: ", "Take out: ") + name : name);
+                button.Click += (sender, args) => Take(verse);
                 Shortcuts.Children.Add(button);
             }
+            if (choosing) return;
+            bool none = Shortcuts.Children.Count == 0;
+            string edit = Texts.Say("Zgjidh shkurtoret", "Choose your shortcuts");
+            var change = MakeShortcut(none ? edit : null, "IconEdit");
+            if (!none) change.ToolTip = edit;
+            AutomationProperties.SetName(change, edit);
+            change.Click += (sender, args) => Choose(Choice.Shortcuts);
+            Shortcuts.Children.Add(change);
+        }
+
+        private Button MakeShortcut(string name, string icon)
+        {
+            var content = new StackPanel { Orientation = Orientation.Horizontal };
+            if (name != null) content.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+            if (icon != null) content.Children.Add(new Icon { Data = (Geometry)FindResource(icon), Size = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(name == null ? 0 : 8, 0, 0, 0) });
+            double side = name == null ? 12 : 17;
+            return new Button { Style = (Style)FindResource("FillButton"), Height = 40, Padding = new Thickness(side, 0, side, 0), Margin = new Thickness(0, 0, 8, 8), Content = content };
+        }
+
+        private static string ShortName(Verse verse)
+        {
+            if (verse.Mark == "2:255") return Texts.Say("Ajeti Kursi", "Ayat al-Kursi");
+            return verse.Ayah == 1 ? verse.Surah.English : $"{verse.Surah.English} {verse.Ayah}";
         }
 
         private void Arrange(double width)

@@ -37,9 +37,13 @@
                             </DockPanel>
                             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,16">
                                 <c:FillBar x:Name="GoalBar" Height="12" Fill="White" AutomationProperties.Name="{c:Say 'Qëllimi i ditës', 'Daily goal'}" />
-                                <DockPanel Margin="0,18,0,8">
-                                    <TextBlock x:Name="QuranShare" DockPanel.Dock="Right" FontWeight="Medium" Typography.NumeralAlignment="Tabular" />
-                                    <TextBlock x:Name="PlaceText" FontWeight="Medium" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock Text="{c:Say 'Leximi kryesor', 'Main recitation'}" FontSize="14" Foreground="#CCFFFFFF" Margin="0,16,0,0" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock x:Name="QuranShare" DockPanel.Dock="Right" FontWeight="Medium" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    <Button x:Name="Move" DockPanel.Dock="Right" Style="{StaticResource PlayerButton}" Width="34" Height="34" Margin="4,-3,10,-3" ToolTip="{c:Say 'Ndrysho vendin', 'Change the place'}" AutomationProperties.Name="{c:Say 'Ndrysho vendin e leximit kryesor', 'Change the place of the main recitation'}">
+                                        <c:Icon Data="{StaticResource IconEdit}" Size="17" />
+                                    </Button>
+                                    <TextBlock x:Name="PlaceText" VerticalAlignment="Center" FontWeight="Medium" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" />
                                 </DockPanel>
                                 <c:FillBar x:Name="QuranBar" Height="6" Fill="#B3FFFFFF" AutomationProperties.Name="{c:Say 'Sa e ke lexuar Kuranin', 'How much of the Quran you have read'}" />
                             </StackPanel>
@@ -77,8 +81,20 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- What many read every week or every night -->
+                <!-- What the user reads often -->
                 <WrapPanel x:Name="Shortcuts" Margin="0,16,-8,0" />
+
+                <!-- The lists below choose something now, and do not open the reader -->
+                <Border x:Name="Choosing" Style="{StaticResource Group}" BorderBrush="{StaticResource Accent}" CornerRadius="22" Padding="20,14" Margin="0,8,0,0" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button x:Name="Chosen" DockPanel.Dock="Right" Style="{StaticResource FillButton}" Foreground="White" Padding="22,0" Margin="16,0,0,0" />
+                        <Button x:Name="Usual" DockPanel.Dock="Right" Style="{StaticResource TextButton}" FontSize="14" VerticalAlignment="Center" Margin="16,0,0,0" Content="{c:Say 'Si në fillim', 'Reset'}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="ChoosingTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ChoosingNote" Style="{StaticResource Note}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
 
                 <!-- Everything to choose from -->
                 <WrapPanel x:Name="ListHead" Margin="0,14,0,12">

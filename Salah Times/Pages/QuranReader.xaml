@@ -71,6 +71,15 @@
             <!-- The bar of it lies beside the card and not on it -->
             <c:SmoothScroll x:Name="Scroll" Margin="0,0,-16,0">
                 <StackPanel Margin="0,0,16,0">
+                    <!-- Something else than the main recitation is read, and that one waits -->
+                    <Border x:Name="Free" CornerRadius="18" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="16,10" Margin="0,4,0,12">
+                        <DockPanel>
+                            <c:Icon Data="{StaticResource IconBookmark}" Size="17" Foreground="{StaticResource Sky}" VerticalAlignment="Center" Margin="0,0,11,0" />
+                            <Button x:Name="MakeMain" DockPanel.Dock="Right" Style="{StaticResource TextButton}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" Margin="16,0,0,0" />
+                            <TextBlock x:Name="FreeText" FontSize="14" Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
                     <c:FillBar x:Name="GoalBar" Height="8" Margin="4,6,4,8" AutomationProperties.Name="{c:Say 'Qëllimi i ditës', 'Daily goal'}" />
                     <Grid Margin="4,0,4,14" TextElement.FontSize="14" TextElement.FontWeight="Medium">
                         <TextBlock x:Name="GoalCount" Typography.NumeralAlignment="Tabular" />

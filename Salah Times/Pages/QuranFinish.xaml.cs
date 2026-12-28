@@ -19,15 +19,18 @@ namespace SalahTimes.Pages
         public event Action Closed;
 
         /// <param name="newDay">This reading was the first one of today, so it made the row one day longer.</param>
-        internal void Show(ReadingDay session, bool newDay)
+        /// <param name="completed">The last verse of the Quran was read.</param>
+        internal void Show(ReadingDay session, bool newDay, bool completed)
         {
+            Heading.Text = completed ? Texts.Say("E përfundove Kuranin!", "You finished the Quran!") : Texts.Say("Leximi u krye!", "Session complete!");
             ReaderTheme theme = ReaderTheme.Chosen;
             Glow.Fill = theme.Glow(false);
             Halo.Fill = Continue.Background = theme.Color.Brush();
 
             ReadingLog log = ReadingLog.Current;
             int goal = ReaderSettings.Current.Goal, streak = log.Streak, left = goal - log.Today.Verses;
-            Praise.Text = left <= 0 ? Texts.Say("MashaAllah, e arrite qëllimin e sotëm.", "MashaAllah, you reached today's goal.")
+            Praise.Text = completed ? Texts.Say("MashaAllah! Allahu ta pranoftë. Leximi kryesor fillon përsëri nga fillimi.", "MashaAllah! May Allah accept it from you. Your main recitation begins again from the start.")
+                : left <= 0 ? Texts.Say("MashaAllah, e arrite qëllimin e sotëm.", "MashaAllah, you reached today's goal.")
                 : Texts.Say($"MashaAllah, lexove sot. Edhe {ReadingWords.Verses(left)} deri te qëllimi.", $"MashaAllah, you read today. {ReadingWords.Verses(left)} to your goal.");
             NewDay.Text = Day(streak);
             OldDay.Text = Day(streak - 1);
@@ -47,13 +50,13 @@ namespace SalahTimes.Pages
             {
                 Roll(OldDay, 0, -60, 1, 0, 700);
                 Roll(NewDay, 60, 0, 0, 1, 700);
-                Paper.Throw();
             }
             else
             {
                 OldDay.BeginAnimation(OpacityProperty, null);
                 Roll(NewDay, 0, 0, 0, 1, 0);
             }
+            if (newDay || completed) Paper.Throw();
             Continue.Focus();
         }
 

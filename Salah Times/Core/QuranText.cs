@@ -17,6 +17,9 @@ namespace SalahTimes.Core
         public int Ayah { get; internal set; }
         public string Arabic { get; internal set; }
 
+        /// <summary>"2:255", as it is saved.</summary>
+        public string Mark => $"{Surah.Number}:{Ayah}";
+
         /// <summary>What is said before the first verse of a surah. Null where it is not, or where it is a verse itself.</summary>
         public string Basmala { get; internal set; }
 
@@ -60,6 +63,14 @@ namespace SalahTimes.Core
         {
             Surah found = Quran.Surahs[Math.Max(1, Math.Min(Quran.Surahs.Length, surah)) - 1];
             return At(IndexOf(found.Number, Math.Max(1, Math.Min(found.Ayahs, ayah))));
+        }
+
+        /// <summary>The verse of a mark like "2:255", or null.</summary>
+        public static Verse Find(string mark)
+        {
+            string[] parts = mark.Split(':');
+            return parts.Length == 2 && int.TryParse(parts[0], out int surah) && int.TryParse(parts[1], out int ayah)
+                && surah >= 1 && surah <= Quran.Surahs.Length && ayah >= 1 ? Find(surah, ayah) : null;
         }
 
         public static Verse StartOfJuz(int juz) => Find(Borders.Value.Juzs[juz - 1][0], Borders.Value.Juzs[juz - 1][1]);

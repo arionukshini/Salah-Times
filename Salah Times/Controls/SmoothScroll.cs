@@ -33,6 +33,20 @@ namespace SalahTimes.Controls
             if (!gliding) target = offset = VerticalOffset;
             target = Math.Max(0, Math.Min(ScrollableHeight, target - e.Delta * 0.9));
             glide = e.Delta % Mouse.MouseWheelDeltaForOneLine == 0 ? WheelGlide : TouchpadGlide;
+            Glide();
+        }
+
+        /// <summary>Goes there by itself, for example to a part that just opened.</summary>
+        public void GlideTo(double place)
+        {
+            if (!gliding) offset = VerticalOffset;
+            target = Math.Max(0, Math.Min(ScrollableHeight, place));
+            glide = WheelGlide * 1.6;
+            Glide();
+        }
+
+        private void Glide()
+        {
             if (!Motion.Enabled)
             {
                 ScrollToVerticalOffset(target);

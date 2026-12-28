@@ -58,12 +58,9 @@ namespace SalahTimes.Pages
 
         private void Read(Verse verse)
         {
-            ReaderSettings settings = ReaderSettings.Current;
             readBefore = log.WasRead(ReadingLog.Date);
-            Reader.Session.Verses = Reader.Session.Seconds = 0;
-            Reader.Session.Hasanat = 0;
+            Reader.Open(verse);
             Show(Reader);
-            Reader.Open(verse ?? QuranText.Find(settings.Surah, settings.Ayah));
         }
 
         private void EndReading(bool finished)
@@ -72,14 +69,14 @@ namespace SalahTimes.Pages
             if (finished && Reader.Session.Verses > 0)
             {
                 Show(Finish);
-                Finish.Show(Reader.Session, !readBefore);
+                Finish.Show(Reader.Session, !readBefore, Reader.Completed);
             }
             else Show(Home);
         }
 
         private bool GoBack()
         {
-            if (view == Home) return false;
+            if (view == Home) return Home.GoBack();
             if (view == Options) return Options.GoBack();
             Show(Home);
             return true;

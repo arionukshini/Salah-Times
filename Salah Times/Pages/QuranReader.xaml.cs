@@ -25,6 +25,8 @@ namespace SalahTimes.Pages
         private readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         private readonly TranslationText[] translations = { new TranslationText(), new TranslationText() };
         private Verse verse;
+        private bool main; // it is the main recitation, so its place moves along
+        private Verse waited; // where that was, right after it was moved here
         private DateTime touched = DateTime.UtcNow;
         private int turn;
 
@@ -49,8 +51,9 @@ namespace SalahTimes.Pages
             Bookmark.Unchecked += (sender, args) => SetBookmark(false);
             Save.Click += (sender, args) => SwitchSaved();
             Save.LostKeyboardFocus += (sender, args) => ShowSaved();
+            MakeMain.Click += (sender, args) => SwitchMain();
             ClearQuran.Click += (sender, args) => Process.Start($"https://quran.com/{verse.Surah.Number}/{verse.Ayah}?translations=131");
-            Place.Moved += value => Open(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)));
+            Place.Moved += value => JumpTo(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)));
             Place.Label = value => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 
             clock.Tick += (sender, args) => CountSecond();
@@ -74,6 +77,9 @@ namespace SalahTimes.Pages
         /// <summary>What was read since the reading began.</summary>
         internal ReadingDay Session { get; } = new ReadingDay();
 
+        /// <summary>The main recitation came to the end of the Quran, and begins again from the first verse.</summary>
+        internal bool Completed { get; private set; }
+
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -96,8 +102,20 @@ namespace SalahTimes.Pages
             if (e.Key == Key.Space) e.Handled = true;
         }
 
-        /// <summary>To a verse that was chosen. It stays quiet, because it is not the one that comes next.</summary>
+        /// <summary>Begins at this verse, or goes on with the main recitation when it is null.</summary>
         internal void Open(Verse chosen)
+        {
+            Session.Verses = Session.Seconds = 0;
+            Session.Hasanat = 0;
+            Completed = false;
+            main = chosen == null;
+            waited = null;
+            verse = null;
+            JumpTo(chosen ?? settings.Place);
+        }
+
+        /// <summary>To a verse that was chosen. It stays quiet, because it is not the one that comes next.</summary>
+        private void JumpTo(Verse chosen)
         {
             voice.Stop();
             GoTo(chosen, 0, false);
@@ -142,7 +160,13 @@ namespace SalahTimes.Pages
         {
             CountVerse();
             if (verse.Index + 1 < QuranText.Count) GoTo(QuranText.At(verse.Index + 1), 1, play);
-            else Leave(true); // the whole Quran
+            else
+            {
+                Completed = main;
+                if (main) settings.Place = QuranText.At(0);
+                settings.Save();
+                Leave(true);
+            }
         }
 
         private void GoBack() => GoTo(QuranText.At(verse.Index - 1), -1, settings.PlayOnNext);
@@ -151,16 +175,38 @@ namespace SalahTimes.Pages
         {
             if (next == verse) return;
             verse = next;
+            waited = null;
             Again.IsChecked = false; // it was for the other one
-            settings.Surah = verse.Surah.Number;
-            settings.Ayah = verse.Ayah;
-            settings.Save();
+            if (main && settings.Place != verse)
+            {
+                settings.Place = verse;
+                settings.Save();
+            }
             Show();
             Scroll.ScrollToTop();
             Words.Enter(24 * direction, 0, ms: Motion.Normal);
             Meaning.Enter(24 * direction, 0, ms: Motion.Normal);
             if (play) voice.Play(verse);
             else voice.Stop();
+        }
+
+        /// <summary>The main recitation goes on from here, or back to where it was after a second click.</summary>
+        private void SwitchMain()
+        {
+            Verse before = settings.Place;
+            settings.Place = waited ?? verse;
+            settings.Save();
+            main = waited == null;
+            waited = main ? before : null;
+            ShowMain();
+        }
+
+        private void ShowMain()
+        {
+            Free.Visibility = Seen(!main || waited != null);
+            FreeText.Text = main ? Texts.Say("Leximi kryesor tani vazhdon këtej.", "Your main recitation now goes on from here.")
+                : Texts.Say($"Leximi kryesor të pret te {ReadingWords.Name(settings.Place)}.", $"Your main recitation waits at {ReadingWords.Name(settings.Place)}.");
+            MakeMain.Content = main ? Texts.Say("Ktheje", "Undo") : Texts.Say("Vazhdoje këtu", "Move it here");
         }
 
         private void CountVerse()
@@ -205,7 +251,7 @@ namespace SalahTimes.Pages
 
         private void SetBookmark(bool value)
         {
-            string mark = $"{verse.Surah.Number}:{verse.Ayah}";
+            string mark = verse.Mark;
             if (settings.Bookmarks.Contains(mark) == value) return;
             settings.Bookmarks.Remove(mark);
             if (value) settings.Bookmarks.Insert(0, mark);
@@ -238,10 +284,11 @@ namespace SalahTimes.Pages
             if (!Place.Pulling) Place.Value = verse.Ayah;
             Back.IsEnabled = verse.Index > 0;
             Auto.IsChecked = settings.AutoNext;
-            Bookmark.IsChecked = settings.Bookmarks.Contains($"{surah.Number}:{verse.Ayah}");
+            Bookmark.IsChecked = settings.Bookmarks.Contains(verse.Mark);
             Resize(Transliteration, settings.TransliterationSize, settings.TransliterationBold);
             voice.FollowSpeed();
             ShowColors();
+            ShowMain();
             ShowNumbers();
             ShowSaved();
             ShowVoice();

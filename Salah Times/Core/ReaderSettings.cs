@@ -13,6 +13,11 @@ namespace SalahTimes.Core
 
         public const int MostTranslations = 2;
 
+        public const int MostShortcuts = 16;
+
+        /// <summary>What many read every week or every night.</summary>
+        public static readonly string[] UsualShortcuts = { "67:1", "73:1", "56:1", "55:1", "36:1", "2:255", "18:1", "32:1" };
+
         private static readonly string FilePath = Folders.File("reader.json");
         private static ReaderSettings current;
 
@@ -35,9 +40,12 @@ namespace SalahTimes.Core
         [DataMember(Name = "translationSize")] public double TranslationSize;
         [DataMember(Name = "translationBold")] public bool TranslationBold;
 
+        // The main recitation, from the first verse to the last. Reading something else does not move it.
         [DataMember(Name = "surah")] public int Surah;
         [DataMember(Name = "ayah")] public int Ayah;
         [DataMember(Name = "bookmarks")] public List<string> Bookmarks; // "16:27", the newest one first
+
+        [DataMember(Name = "shortcuts")] public List<string> Shortcuts; // written the same way, as the user ordered them
 
         // The first version had a switch and a translator for each of the two languages.
         [DataMember(Name = "english", EmitDefaultValue = false)] private bool? english;
@@ -55,6 +63,17 @@ namespace SalahTimes.Core
         public event Action Changed;
 
         public static ReaderSettings Current => current ?? (current = Json.Load<ReaderSettings>(FilePath) ?? new ReaderSettings());
+
+        /// <summary>Where the main recitation goes on.</summary>
+        public Verse Place
+        {
+            get => QuranText.Find(Surah, Ayah);
+            set
+            {
+                Surah = value.Surah.Number;
+                Ayah = value.Ayah;
+            }
+        }
 
         public void Save() => Json.Save(FilePath, this);
 
@@ -85,11 +104,12 @@ namespace SalahTimes.Core
         private void TakeOver(StreamingContext context)
         {
             Bookmarks = Bookmarks ?? new List<string>();
+            Shortcuts = Shortcuts ?? new List<string>(UsualShortcuts);
             if (Translations == null)
             {
                 Translations = new List<int>();
                 if (english != false) Translations.Add(englishBy ?? 20);
-                if (albanian != false) Translations.Add(albanianBy ?? 89);
+                if (albanian == true) Translations.Add(albanianBy ?? 89);
             }
             english = albanian = null;
             englishBy = albanianBy = null;

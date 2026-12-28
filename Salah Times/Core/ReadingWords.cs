@@ -11,7 +11,10 @@ namespace SalahTimes.Core
         public static string Days(int count) => count == 1 ? Texts.Say("1 ditë", "1 day") : count + Texts.Say(" ditë", " days");
 
         /// <summary>"16. An-Nahl"</summary>
-        public static string Name(Surah surah) => $"{surah.Number}. {(Texts.Current.EnglishQuran ? surah.English : surah.Albanian)}";
+        public static string Name(Surah surah) => $"{surah.Number}. {surah.English}";
+
+        /// <summary>"16. An-Nahl 27"</summary>
+        public static string Name(Verse verse) => $"{Name(verse.Surah)} {verse.Ayah}";
 
         /// <summary>1390, 10.9K, 1.2M. Stars when the user does not want to see it.</summary>
         public static string Hasanat(long number)

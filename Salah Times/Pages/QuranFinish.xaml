@@ -7,7 +7,7 @@
         <c:SmoothScroll x:Name="Scroll">
             <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
                 <StackPanel MaxWidth="520" Margin="20,10,20,30" VerticalAlignment="Center">
-                    <TextBlock Text="{c:Say 'Leximi u krye!', 'Session complete!'}" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" />
+                    <TextBlock x:Name="Heading" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" />
                     <TextBlock x:Name="Praise" Foreground="{StaticResource Muted}" FontSize="16" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
 
                     <Grid x:Name="Badge" Width="176" Height="176" Margin="0,24,0,10" RenderTransformOrigin="0.5,0.5">

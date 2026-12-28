@@ -1,9 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.Serialization;
 
 namespace SalahTimes.Core
 {
+    /// <summary>One of the choices that are the same on all devices, and when it was made: the newest one wins.</summary>
+    [DataContract]
+    internal sealed class Stamp
+    {
+        [DataMember(Name = "value")] public string Value;
+        [DataMember(Name = "at")] public long At; // ms since 1970, or 0 when it was never changed
+    }
+
     /// <summary>How the Quran and the duas are shown, and the place where the reading goes on.</summary>
     [DataContract]
     internal sealed class ReaderSettings
@@ -47,6 +56,8 @@ namespace SalahTimes.Core
 
         [DataMember(Name = "shortcuts")] public List<string> Shortcuts; // written the same way, as the user ordered them
 
+        [DataMember(Name = "stamps")] public Dictionary<string, Stamp> Stamps { get; private set; }
+
         // The first version had a switch and a translator for each of the two languages.
         [DataMember(Name = "english", EmitDefaultValue = false)] private bool? english;
         [DataMember(Name = "englishBy", EmitDefaultValue = false)] private int? englishBy;
@@ -75,7 +86,50 @@ namespace SalahTimes.Core
             }
         }
 
-        public void Save() => Json.Save(FilePath, this);
+        public void Save()
+        {
+            bool changed = false;
+            foreach (KeyValuePair<string, string> item in Shared().Where(item => item.Value != Stamps[item.Key].Value))
+            {
+                Stamps[item.Key] = new Stamp { Value = item.Value, At = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
+                changed = true;
+            }
+            Json.Save(FilePath, this);
+            if (changed) ReadingSync.Current.Soon();
+        }
+
+        /// <summary>Takes what was changed on another device after it was changed here. False when there is nothing.</summary>
+        public bool Take(Dictionary<string, Stamp> newest)
+        {
+            bool changed = false;
+            foreach (KeyValuePair<string, Stamp> item in newest)
+            {
+                if (item.Value?.Value == null || !Stamps.TryGetValue(item.Key, out Stamp own) || own.At >= item.Value.At) continue;
+                string value = item.Value.Value;
+                List<string> marks = value.Split(',').Where(mark => QuranText.Find(mark) != null).ToList();
+                switch (item.Key)
+                {
+                    case "place" when marks.Count == 1: Place = QuranText.Find(value); break;
+                    case "goal" when int.TryParse(value, out int goal) && goal > 0: Goal = goal; break;
+                    case "bookmarks": Bookmarks = marks; break;
+                    case "shortcuts": Shortcuts = marks; break;
+                    default: continue;
+                }
+                Stamps[item.Key] = new Stamp { Value = Shared()[item.Key], At = item.Value.At };
+                changed = true;
+            }
+            if (changed) Apply();
+            return changed;
+        }
+
+        /// <summary>What is kept the same on all devices, as it is sent.</summary>
+        private Dictionary<string, string> Shared() => new Dictionary<string, string>
+        {
+            { "place", $"{Surah}:{Ayah}" },
+            { "goal", Goal.ToString() },
+            { "bookmarks", string.Join(",", Bookmarks) },
+            { "shortcuts", string.Join(",", Shortcuts) }
+        };
 
         /// <summary>Saves it and tells the pages that show it.</summary>
         public void Apply()
@@ -115,6 +169,10 @@ namespace SalahTimes.Core
             englishBy = albanianBy = null;
             if (Speed < 0.5 || Speed > 2) Speed = 1;
             if (Goal < 1) Goal = 10;
+            if (Stamps != null) return;
+            // Before there was a sync nobody wrote down when it was. So it counts more than the usual, and less than anything newer.
+            string[] usual = { "1:1", "10", "", string.Join(",", UsualShortcuts) };
+            Stamps = Shared().Select((item, index) => (item, index)).ToDictionary(pair => pair.item.Key, pair => new Stamp { Value = pair.item.Value, At = pair.item.Value == usual[pair.index] ? 0 : 1 });
         }
     }
 }

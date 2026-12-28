@@ -57,6 +57,7 @@ namespace SalahTimes.Pages
             Add("reciter", "Recituesi", "Reciter", "IconReciter", Color.FromRgb(0xE0, 0x7A, 0x2C), "zëri shpejtësia voice speed audio sudais alafasy dosari", () => new ReciterSection());
             Add("translation", "Përkthimi", "Translation", "IconLanguage", Color.FromRgb(0x1D, 0x82, 0xE8), "transliterimi transliteration anglisht shqip english albanian saheeh ahmeti nahi", () => new TranslationSection());
             Add("text", "Madhësia e tekstit", "Text size", "IconTextSize", Color.FromRgb(0x14, 0x9A, 0x6B), "shkronja font size bold trashë arabisht arabic", () => new TextSection());
+            Add("sync", "Sinkronizimi", "Sync", "IconSync", Color.FromRgb(0x0F, 0x87, 0xF1), "telefoni phone laptop pajisja device kodi code iphone", () => new SyncSection());
         }
 
         internal void Group(string albanian, string english)

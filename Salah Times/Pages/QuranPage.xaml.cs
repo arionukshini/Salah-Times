@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -10,7 +11,9 @@ namespace SalahTimes.Pages
     public partial class QuranPage : UserControl
     {
         private readonly ReadingLog log = ReadingLog.Current;
+        private readonly ReadingSync sync = ReadingSync.Current;
         private FrameworkElement view;
+        private Window window;
         private bool readBefore; // today, when this reading began
 
         public QuranPage()
@@ -28,7 +31,18 @@ namespace SalahTimes.Pages
             Finish.Closed += () => Show(Home);
             Options.AddReading(Texts.Say("Cilësimet e leximit", "Reading settings"));
             Options.Closed += () => Show(Reader);
-            Loaded += (sender, args) => Enter();
+            Loaded += (sender, args) =>
+            {
+                window = Window.GetWindow(this);
+                window.Activated += Return;
+                sync.Arrived += ShowArrived;
+                Enter();
+            };
+            Unloaded += (sender, args) =>
+            {
+                window.Activated -= Return;
+                sync.Arrived -= ShowArrived;
+            };
         }
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -54,6 +68,19 @@ namespace SalahTimes.Pages
                 Home.Enter(ms: Motion.Normal);
             }
             OfflineSurahs.Current.Renew();
+            sync.Go();
+        }
+
+        /// <summary>The user may have read on the phone in the meantime.</summary>
+        private void Return(object sender, EventArgs args)
+        {
+            if (sync.Last is DateTime last && DateTime.UtcNow - last > TimeSpan.FromMinutes(1)) sync.Go();
+        }
+
+        private void ShowArrived()
+        {
+            if (view == Home) Home.Refresh();
+            else if (view == Reader) Reader.Follow();
         }
 
         private void Read(Verse verse)
@@ -65,6 +92,7 @@ namespace SalahTimes.Pages
 
         private void EndReading(bool finished)
         {
+            sync.Go();
             // Without a verse there is nothing to look back at.
             if (finished && Reader.Session.Verses > 0)
             {

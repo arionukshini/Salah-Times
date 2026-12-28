@@ -22,8 +22,11 @@ namespace SalahTimes.Core
 
         private static readonly Hosting Places = Json.Embedded<Hosting>("hosting.json");
 
-        /// <summary>Our small server, which asks Quran.com for us. See the folder "server".</summary>
+        /// <summary>Our small server, which asks Quran.com for us. See server/quran.</summary>
         public static readonly string Quran = Places.Quran;
+
+        /// <summary>The one that keeps the reading the same on all devices. See server/sync.</summary>
+        public static readonly string Sync = Places.Sync;
 
         public static readonly string Folder = Folders.File("Recitations");
 
@@ -226,6 +229,7 @@ namespace SalahTimes.Core
         {
             [DataMember(Name = "address")] public string Address { get; private set; }
             [DataMember(Name = "quran")] public string Quran { get; private set; }
+            [DataMember(Name = "sync")] public string Sync { get; private set; }
         }
     }
 }

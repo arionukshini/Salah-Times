@@ -210,17 +210,21 @@ namespace SalahTimes
             window.Activate();
         }
 
-        private void Quit()
+        private async void Quit()
         {
             quitting = true;
+            window?.Hide();
+            await ReadingSync.Current.Finish();
             Shutdown();
         }
 
-        private void WindowClosed()
+        private async void WindowClosed()
         {
             window = null;
             settings.Save();
-            if (!quitting && !(settings.KeepInTray && Busy)) Leave();
+            await ReadingSync.Current.Finish();
+            // It may have been opened again in the meantime.
+            if (window == null && !quitting && !(settings.KeepInTray && Busy)) Leave();
         }
 
         private void Leave()

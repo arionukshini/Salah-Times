@@ -114,6 +114,13 @@ namespace SalahTimes.Pages
             JumpTo(chosen ?? settings.Place);
         }
 
+        /// <summary>The main recitation went on somewhere else, right before it was opened here.</summary>
+        internal void Follow()
+        {
+            if (main && Session.Verses == 0 && !voice.Playing && settings.Place != verse) JumpTo(settings.Place);
+            else ShowNumbers();
+        }
+
         /// <summary>To a verse that was chosen. It stays quiet, because it is not the one that comes next.</summary>
         private void JumpTo(Verse chosen)
         {
@@ -224,7 +231,7 @@ namespace SalahTimes.Pages
             log.AddSecond();
             Session.Seconds++;
             ShowNumbers();
-            if (Session.Seconds % 30 == 0) log.Save();
+            if (Session.Seconds % 30 == 0) log.Save(); // which also sends it to the other devices
         }
 
         // Listening

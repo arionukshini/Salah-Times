@@ -17,10 +17,19 @@ namespace SalahTimes.Core
 
         public void Add(ReadingDay other)
         {
+            if (other == null) return;
+            Goal |= other.Goal;
             Verses += other.Verses;
             Hasanat += other.Hasanat;
             Seconds += other.Seconds;
             Pages += other.Pages;
+        }
+
+        public ReadingDay Copy()
+        {
+            var copy = new ReadingDay();
+            copy.Add(this);
+            return copy;
         }
     }
 
@@ -31,28 +40,41 @@ namespace SalahTimes.Core
         private static readonly string FilePath = Folders.File("reading.json");
         private static ReadingLog current;
 
-        [DataMember(Name = "days")] private Dictionary<string, ReadingDay> days;
+        [DataMember(Name = "days")] private Dictionary<string, ReadingDay> days; // read on this computer
+        [DataMember(Name = "others")] private Dictionary<string, ReadingDay> others; // and on the devices it is in sync with
 
         private HashSet<int> read; // today. Going back and forth does not count a verse again
         private string readOn;
 
-        private ReadingLog() => days = new Dictionary<string, ReadingDay>();
+        private ReadingLog()
+        {
+            days = new Dictionary<string, ReadingDay>();
+            others = new Dictionary<string, ReadingDay>();
+        }
 
         public static ReadingLog Current => current ?? (current = Load());
 
         /// <summary>The day in Kosovo, like everywhere in the app.</summary>
         public static DateTime Date => PrayerTimes.Local(DateTime.UtcNow).Date;
 
-        public ReadingDay Today => On(Date) ?? new ReadingDay();
+        public ReadingDay Today => On(Date);
 
-        public ReadingDay On(DateTime date) => days.TryGetValue(Key(date), out ReadingDay day) ? day : null;
+        /// <summary>On all devices together.</summary>
+        public ReadingDay On(DateTime date)
+        {
+            string key = Key(date);
+            var sum = new ReadingDay();
+            if (days.TryGetValue(key, out ReadingDay own)) sum.Add(own);
+            if (others.TryGetValue(key, out ReadingDay other)) sum.Add(other);
+            return sum;
+        }
 
         /// <summary>Everything since that day.</summary>
         public ReadingDay Since(DateTime first)
         {
             var sum = new ReadingDay();
             string key = Key(first);
-            foreach (KeyValuePair<string, ReadingDay> day in days.Where(day => string.CompareOrdinal(day.Key, key) >= 0)) sum.Add(day.Value);
+            foreach (KeyValuePair<string, ReadingDay> day in days.Concat(others).Where(day => string.CompareOrdinal(day.Key, key) >= 0)) sum.Add(day.Value);
             return sum;
         }
 
@@ -68,7 +90,7 @@ namespace SalahTimes.Core
             }
         }
 
-        public bool WasRead(DateTime date) => On(date)?.Verses > 0;
+        public bool WasRead(DateTime date) => On(date).Verses > 0;
 
         /// <summary>False when it was counted today already.</summary>
         public bool Add(Verse verse, int goal)
@@ -97,7 +119,24 @@ namespace SalahTimes.Core
             if (Today.Verses >= goal) Open().Goal = true;
         }
 
-        public void Save() => Json.Save(FilePath, this);
+        public void Save()
+        {
+            Write();
+            ReadingSync.Current.Soon();
+        }
+
+        /// <summary>What was read on this computer, from this day on.</summary>
+        public Dictionary<string, ReadingDay> Own(string first) =>
+            days.Where(day => string.CompareOrdinal(day.Key, first) >= 0).ToDictionary(day => day.Key, day => day.Value);
+
+        /// <summary>What the other devices have read by now.</summary>
+        public void SetOthers(Dictionary<string, ReadingDay> newest)
+        {
+            others = newest;
+            Write();
+        }
+
+        private void Write() => Json.Save(FilePath, this);
 
         private ReadingDay Open()
         {
@@ -109,9 +148,11 @@ namespace SalahTimes.Core
         private static ReadingLog Load()
         {
             ReadingLog log = Json.Load<ReadingLog>(FilePath);
-            return log?.days == null ? new ReadingLog() : log;
+            if (log?.days == null) return new ReadingLog();
+            log.others = log.others ?? new Dictionary<string, ReadingDay>();
+            return log;
         }
 
-        private static string Key(DateTime date) => date.ToString("yyyy'-'MM'-'dd");
+        public static string Key(DateTime date) => date.ToString("yyyy'-'MM'-'dd");
     }
 }

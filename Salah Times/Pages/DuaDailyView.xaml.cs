@@ -157,7 +157,7 @@ namespace SalahTimes.Pages
                 else day.Children.Add(new Ring { Share = item.Value.Share, Thickness = 2.5, Foreground = Palette.Sky.Brush() });
                 day.Children.Add(new TextBlock
                 {
-                    Text = (Texts.Current.EnglishText ? EnglishDays : AlbanianDays)[(int)item.Key.DayOfWeek],
+                    Text = (Texts.Current.English ? EnglishDays : AlbanianDays)[(int)item.Key.DayOfWeek],
                     FontSize = 12,
                     FontWeight = today ? FontWeights.Bold : FontWeights.Medium,
                     Foreground = (full || today ? Colors.White : Palette.Faint).Brush(),

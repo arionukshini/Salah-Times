@@ -25,7 +25,7 @@ namespace SalahTimes.Controls
         internal static void Bind(DependencyObject target, DependencyProperty property, string albanian, string english) =>
             BindingOperations.SetBinding(target, property, new Say(albanian, english).Make());
 
-        private Binding Make() => new Binding(nameof(Texts.EnglishText)) { Source = Texts.Current, Mode = BindingMode.OneWay, Converter = this };
+        private Binding Make() => new Binding(nameof(Texts.English)) { Source = Texts.Current, Mode = BindingMode.OneWay, Converter = this };
 
         public object Convert(object value, Type target, object parameter, CultureInfo culture) => (bool)value ? english : albanian;
 

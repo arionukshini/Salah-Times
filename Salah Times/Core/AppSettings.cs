@@ -28,21 +28,7 @@ namespace SalahTimes.Core
         [DataMember(Name = "windowHeight")] public double WindowHeight;
         [DataMember(Name = "windowMaximized")] public bool WindowMaximized;
 
-        [DataMember(Name = "englishQuran")] public bool EnglishQuran { get => Texts.Current.EnglishQuran; set => Texts.Current.EnglishQuran = value; }
-        [DataMember(Name = "englishPrayers")] public bool EnglishPrayers { get => Texts.Current.EnglishPrayers; set => Texts.Current.EnglishPrayers = value; }
-        [DataMember(Name = "englishText")] public bool EnglishText { get => Texts.Current.EnglishText; set => Texts.Current.EnglishText = value; }
-
-        [DataMember(Name = "englishDuas")] private bool? englishDuas; // came later than the others
-
-        public bool EnglishDuas
-        {
-            get => Texts.Current.EnglishDuas;
-            set
-            {
-                englishDuas = value;
-                Texts.Current.EnglishDuas = value;
-            }
-        }
+        [DataMember(Name = "englishText")] public bool English { get => Texts.Current.English; set => Texts.Current.English = value; }
 
         private AppSettings() => SetDefaults(default);
 
@@ -78,7 +64,6 @@ namespace SalahTimes.Core
         {
             AppSettings settings = Json.Load<AppSettings>(FilePath) ?? new AppSettings { cityName = ReadOldCity() };
             if (!LeadTimes.Contains(settings.BeforeMinutes)) settings.BeforeMinutes = 10;
-            settings.EnglishDuas = settings.englishDuas ?? settings.EnglishText;
             // The app is portable, so follow it when its folder was moved.
             if (settings.StartWithWindows) settings.StartWithWindows = true;
             return settings;
@@ -92,7 +77,6 @@ namespace SalahTimes.Core
             NotifyAtTime = true;
             BeforeMinutes = 10;
             KeepInTray = true;
-            EnglishQuran = true;
         }
 
         /// <summary>Version 2 kept the city in its own user.config file.</summary>

@@ -131,17 +131,17 @@ namespace SalahTimes.Core
         private static readonly Regex Parts = new Regex(@"^(?:Surah )?(.+?)(?: \(([^()]+)\))?$");
 
         private RecitationEntry entry;
-        private Words albanian;
-        private Words english;
+        private string name;
+        private string detail;
 
         internal PickedRecitation(RecitationEntry entry) => Take(entry);
 
         /// <summary>The name of the original file.</summary>
         public override string Id => entry.Name;
 
-        public override string Name => Shown.Name;
-        public override string Detail => Shown.Detail;
-        public override string Reciter => IsKnown ? entry.Reciter : Texts.Current.EnglishQuran ? "Unknown Qari" : "Recitues i panjohur";
+        public override string Name => name;
+        public override string Detail => detail;
+        public override string Reciter => IsKnown ? entry.Reciter : Texts.Say("Recitues i panjohur", "Unknown Qari");
         public override TimeSpan Length => TimeSpan.FromSeconds(entry.Seconds);
 
         internal override long Bytes => entry.Bytes;
@@ -151,7 +151,6 @@ namespace SalahTimes.Core
         internal override string SavedPath => Path.Combine(Cloud.Folder, "audio", entry.Hash + ".mp3");
 
         private bool IsKnown => entry.Reciter != "Unknown Qari";
-        private Words Shown => Texts.Current.EnglishQuran ? english : albanian;
 
         /// <summary>What the newest list says about it.</summary>
         internal void Take(RecitationEntry newest)
@@ -161,7 +160,7 @@ namespace SalahTimes.Core
             Surah = entry.Surah is int number ? Quran.Surahs.ElementAtOrDefault(number - 1) : null;
             Levels = entry.Levels.Select(level => level / 100f).ToArray();
             Describe(entry.Title);
-            SearchText = Quran.Plain($"{entry.Title} {albanian.Name} {entry.Reciter}");
+            SearchText = Quran.Plain($"{entry.Title} {InAlbanian(entry.Title)} {entry.Reciter}");
             if (!sameFile) Download = IsSaved() ? DownloadState.Saved : DownloadState.None;
             Rename();
         }
@@ -172,54 +171,30 @@ namespace SalahTimes.Core
             return file.Exists && file.Length == Bytes;
         }
 
-        /// <summary>The titles are in English, "Surah Al-Ahzab (63-73)". In Albanian that is "El-Ahzab (63–73)".</summary>
+        /// <summary>"Surah Al-Ahzab (63-73)" is the name, and the part of it that was recited.</summary>
         private void Describe(string title)
         {
             title = Regex.Replace(title, @"(?<=\d)-(?=\d)", "–");
             FirstAyah = 0;
-            string[] names = title.Split('&').Select(part => part.Trim()).ToArray();
-            if (names.Length > 1)
-            {
-                english = new Words(title, "");
-                albanian = new Words(string.Join(" & ", names.Select(InAlbanian)), "");
-                return;
-            }
-
             Match parts = Parts.Match(title);
-            string detail = parts.Groups[2].Value;
-            string name = detail.Length == 0 ? title : title.Substring(0, title.Length - detail.Length - 3);
+            detail = title.Contains("&") ? "" : parts.Groups[2].Value;
+            name = detail.Length == 0 ? title : title.Substring(0, title.Length - detail.Length - 3);
             if (Surah == null)
             {
-                int count = detail.StartsWith("Surahs ") ? detail.Split(',').Length : 0;
-                english = count > 0 ? new Words(name, count + " surahs") : new Words(title, "");
-                albanian = count > 0 ? new Words("Përmbledhje", count + " sure") : english;
+                if (detail.StartsWith("Surahs ")) detail = detail.Split(',').Length + Texts.Say(" sure", " surahs");
+                else
+                {
+                    name = title;
+                    detail = "";
+                }
                 return;
             }
-
             Match verses = Regex.Match(detail, @"^\d+");
             if (verses.Success) FirstAyah = int.Parse(verses.Value);
-            english = new Words(name, detail);
-            albanian = new Words(Surah.Albanian, detail.Replace("Version", "versioni").Replace("Maqams", "makame"));
         }
 
-        private static string InAlbanian(string name)
-        {
-            Match parts = Parts.Match(name);
-            Surah surah = Quran.FindSurah(parts.Groups[1].Value);
-            string verses = parts.Groups[2].Value;
-            return surah == null ? name : verses.Length == 0 ? surah.Albanian : $"{surah.Albanian} ({verses})";
-        }
-
-        private sealed class Words
-        {
-            public Words(string name, string detail)
-            {
-                Name = name;
-                Detail = detail;
-            }
-
-            public string Name { get; }
-            public string Detail { get; }
-        }
+        /// <summary>The surahs in a title as they are called in Albanian, for the search.</summary>
+        private static string InAlbanian(string title) =>
+            string.Join(" ", title.Split('&').Select(part => Quran.FindSurah(Parts.Match(part.Trim()).Groups[1].Value)?.Albanian));
     }
 }

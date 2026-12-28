@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using SalahTimes.Controls;
@@ -71,25 +72,27 @@ namespace SalahTimes.Pages
         }
     }
 
-    /// <summary>The app is in Albanian, and each part of it can be in English on its own.</summary>
+    /// <summary>One language for the whole app. The translations of the Quran are chosen in their own part.</summary>
     internal sealed class LanguageSection : SettingsSection
     {
         public LanguageSection(AppSettings settings)
         {
-            AddHeading("Çfarë të jetë në anglisht", "What should be in English", "Pjesa tjetër mbetet në shqip.", "The rest stays in Albanian.");
-            StartCard();
-            AddPart("Teksti i aplikacionit", "Text of the app", "Menytë, cilësimet, data dhe njoftimet.", "Menus, settings, the date and notifications.", settings.EnglishText, value => settings.EnglishText = value);
-            AddPart("Emrat e sureve dhe recituesve", "Names of surahs and reciters", "Surah Al-Kahf në vend të El-Kehf.", "Surah Al-Kahf and not El-Kehf.", settings.EnglishQuran, value => settings.EnglishQuran = value);
-            AddPart("Namazet", "Prayers", "Fajr, Dhuhr, Asr, Maghrib dhe Isha.", "Fajr, Dhuhr, Asr, Maghrib and Isha.", settings.EnglishPrayers, value => settings.EnglishPrayers = value);
-            AddPart("Duatë", "Duas", "Emrat, kuptimi dhe kur thuhen.", "Their names, their meaning and when they are said.", settings.EnglishDuas, value => settings.EnglishDuas = value);
+            AddLanguage("Shqip", false);
+            AddLanguage("English", true);
+            Children.Add(MakeNote("Namazet mbeten Sabahu, Dreka, Ikindia, Akshami dhe Jacia, kurse suret dhe recituesit mbajnë emrat anglisht. Përkthimin e Kuranit e zgjedh te Përkthimi.",
+                "The prayers stay Sabahu, Dreka, Ikindia, Akshami and Jacia, and the surahs and reciters keep their English names. The translation of the Quran is chosen in Translation."));
 
-            void AddPart(string albanian, string english, string noteAlbanian, string noteEnglish, bool on, Action<bool> change) =>
-                AddSwitch(albanian, english, noteAlbanian, noteEnglish, on, value =>
+            void AddLanguage(string name, bool english)
+            {
+                ToggleButton row = MakeChoice(name, null, settings.English == english);
+                AutomationProperties.SetName(row, name);
+                AddOneOf(row, () => settings.English == english, () =>
                 {
-                    change(value);
+                    settings.English = english;
                     App.SettingsChanged();
                     App.LanguageChanged();
                 });
+            }
         }
     }
 

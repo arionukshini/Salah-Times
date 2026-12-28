@@ -500,7 +500,7 @@ namespace SalahTimes.Core
             shown.Type = MediaPlaybackType.Music;
             shown.MusicProperties.Title = Current.FullName;
             shown.MusicProperties.Artist = Current.Reciter;
-            shown.MusicProperties.AlbumTitle = Current.Credit.Length > 0 ? Current.Credit : Texts.Current.EnglishQuran ? "Quran" : "Kurani";
+            shown.MusicProperties.AlbumTitle = Current.Credit.Length > 0 ? Current.Credit : Texts.Say("Kurani", "Quran");
             item.ApplyDisplayProperties(shown);
 
             string key = Current.Cover;

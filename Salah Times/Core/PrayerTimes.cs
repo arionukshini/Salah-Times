@@ -66,14 +66,14 @@ namespace SalahTimes.Core
             new City("Vushtrria", -1)
         };
 
-        // Albanian and English, each followed by its form in "koha e sabahut".
+        // Each one is followed by its form in "koha e sabahut".
         private static readonly string[][] Names =
         {
-            new[] { "Sabahu", "sabahut", "Fajr", "Fajrit" },
-            new[] { "Dreka", "drekës", "Dhuhr", "Dhuhrit" },
-            new[] { "Ikindia", "ikindisë", "Asr", "Asrit" },
-            new[] { "Akshami", "akshamit", "Maghrib", "Maghribit" },
-            new[] { "Jacia", "jacisë", "Isha", "Ishasë" }
+            new[] { "Sabahu", "sabahut" },
+            new[] { "Dreka", "drekës" },
+            new[] { "Ikindia", "ikindisë" },
+            new[] { "Akshami", "akshamit" },
+            new[] { "Jacia", "jacisë" }
         };
 
         private static readonly string[] Weekdays = { "E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë" };
@@ -88,10 +88,10 @@ namespace SalahTimes.Core
         private static readonly Dictionary<string, int[]> Table =
             Json.Embedded<Dictionary<string, int[]>>("prayer-times.json");
 
-        public static string NameOf(PrayerId id) => Names[(int)id][Texts.Current.EnglishPrayers ? 2 : 0];
+        public static string NameOf(PrayerId id) => Names[(int)id][0];
 
         /// <summary>The name inside an Albanian sentence: "sabahut", as in "koha e sabahut".</summary>
-        public static string Of(PrayerId id) => Names[(int)id][Texts.Current.EnglishPrayers ? 3 : 1];
+        public static string Of(PrayerId id) => Names[(int)id][1];
 
         public static City FindCity(string name) => Cities.FirstOrDefault(city => city.Name == name) ?? Cities[0];
 
@@ -130,15 +130,13 @@ namespace SalahTimes.Core
             string fajr = NameOf(PrayerId.Sabahu);
             return new[]
             {
-                new Extra { Id = ExtraId.Lindja, Name = Name("Lindja e diellit", "Sunrise"), Note = Texts.Say($"Mbaron koha e {Of(PrayerId.Sabahu)}", $"The time of {fajr} ends"), From = sunrise },
+                new Extra { Id = ExtraId.Lindja, Name = Texts.Say("Lindja e diellit", "Sunrise"), Note = Texts.Say($"Mbaron koha e {Of(PrayerId.Sabahu)}", $"The time of {fajr} ends"), From = sunrise },
                 new Extra { Id = ExtraId.Duha, Name = "Duha", Note = Texts.Say($"15 min pas lindjes, deri 10 min para {Of(PrayerId.Dreka)}", $"15 min after sunrise, until 10 min before {NameOf(PrayerId.Dreka)}"), From = sunrise.AddMinutes(15), To = dreka.AddMinutes(-10) },
-                new Extra { Id = ExtraId.Treta, Name = Name("1/3 e natës", "1/3 of the night"), Note = Texts.Say("Mbaron e treta e parë e natës", "The first third of the night ends"), From = akshami + Part(night, 1, 3) },
-                new Extra { Id = ExtraId.Mesnata, Name = Name("Mesi i natës", "Middle of the night"), Note = Texts.Say($"Gjysma mes {Of(PrayerId.Akshami)} dhe {Of(PrayerId.Sabahu)}", $"Halfway between {NameOf(PrayerId.Akshami)} and {fajr}"), From = akshami + Part(night, 1, 2) },
-                new Extra { Id = ExtraId.Nata, Name = Name("Namazi i natës", "Night prayer"), Note = Texts.Say("Fillon e treta e fundit e natës", "The last third of the night begins"), From = akshami + Part(night, 2, 3) }
+                new Extra { Id = ExtraId.Treta, Name = Texts.Say("1/3 e natës", "1/3 of the night"), Note = Texts.Say("Mbaron e treta e parë e natës", "The first third of the night ends"), From = akshami + Part(night, 1, 3) },
+                new Extra { Id = ExtraId.Mesnata, Name = Texts.Say("Mesi i natës", "Middle of the night"), Note = Texts.Say($"Gjysma mes {Of(PrayerId.Akshami)} dhe {Of(PrayerId.Sabahu)}", $"Halfway between {NameOf(PrayerId.Akshami)} and {fajr}"), From = akshami + Part(night, 1, 2) },
+                new Extra { Id = ExtraId.Nata, Name = Texts.Say("Namazi i natës", "Night prayer"), Note = Texts.Say("Fillon e treta e fundit e natës", "The last third of the night begins"), From = akshami + Part(night, 2, 3) }
             };
         }
-
-        private static string Name(string albanian, string english) => Texts.Current.EnglishPrayers ? english : albanian;
 
         /// <summary>Akshami to sabahu: the night we are in, also after midnight, or else the coming one.</summary>
         public static (DateTime Akshami, DateTime Sabahu) NightFor(DateTime now, City city)

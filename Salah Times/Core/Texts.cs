@@ -3,12 +3,12 @@ using System.ComponentModel;
 namespace SalahTimes.Core
 {
     /// <summary>
-    /// The app is in Albanian, and each part of it can be switched to English on its own.
-    /// The choices are saved with the other settings.
+    /// The app is in Albanian or in English. The prayers keep their Albanian names in both, and the names of the
+    /// surahs and reciters are the English ones, because that is how they are known here.
     /// </summary>
     internal sealed class Texts : INotifyPropertyChanged
     {
-        private bool englishText;
+        private bool english;
 
         private Texts() { }
 
@@ -16,28 +16,16 @@ namespace SalahTimes.Core
 
         public static Texts Current { get; } = new Texts();
 
-        /// <summary>Surahs and reciters: "Surah Al-Kahf" and not "El-Kehf".</summary>
-        public bool EnglishQuran { get; set; } = true;
-
-        /// <summary>"Fajr" and not "Sabahu".</summary>
-        public bool EnglishPrayers { get; set; }
-
-        /// <summary>The names of the duas, what they mean and when they are said.</summary>
-        public bool EnglishDuas { get; set; }
-
-        /// <summary>Everything that is not a name.</summary>
-        public bool EnglishText
+        public bool English
         {
-            get => englishText;
+            get => english;
             set
             {
-                englishText = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EnglishText)));
+                english = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(English)));
             }
         }
 
-        public static string Say(string albanian, string english) => Current.englishText ? english : albanian;
-
-        public static string SayDua(string albanian, string english) => Current.EnglishDuas ? english : albanian;
+        public static string Say(string albanian, string english) => Current.english ? english : albanian;
     }
 }

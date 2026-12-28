@@ -16,7 +16,7 @@ namespace SalahTimes.Core
         [DataMember(Name = "ayahs")] public int Ayahs { get; private set; }
         [DataMember(Name = "place")] public string Place { get; private set; }
 
-        public string Name => Texts.Current.EnglishQuran ? "Surah " + English : Albanian;
+        public string Name => "Surah " + English;
 
         public string Note => Texts.Say($"{Ayahs} ajete, {Place}", $"{Ayahs} ayahs, {(Place == "Mekë" ? "Mecca" : "Medina")}");
     }
@@ -25,8 +25,7 @@ namespace SalahTimes.Core
     public sealed class Reciter
     {
         [DataMember(Name = "id")] public string Id { get; private set; }
-        [DataMember(Name = "name")] private string Albanian { get; set; }
-        [DataMember(Name = "english")] private string English { get; set; }
+        [DataMember(Name = "english")] public string Name { get; private set; }
         [DataMember(Name = "country")] private string LocalCountry { get; set; }
         [DataMember(Name = "countryEnglish")] private string EnglishCountry { get; set; }
         [DataMember(Name = "arabic")] public string Arabic { get; private set; }
@@ -35,8 +34,6 @@ namespace SalahTimes.Core
         [DataMember(Name = "recitation")] internal int Recitation { get; private set; }
         [DataMember(Name = "qari")] internal int Qari { get; private set; }
         [DataMember(Name = "folder")] internal string Folder { get; private set; }
-
-        public string Name => Texts.Current.EnglishQuran ? English : Albanian;
 
         public string Country => Texts.Say(LocalCountry, EnglishCountry);
     }

@@ -264,11 +264,11 @@ namespace SalahTimes
         private void UpdateNext(DateTime now)
         {
             Prayer next = PrayerTimes.Next(now, settings.City);
-            var left = TimeSpan.FromMinutes(Math.Ceiling((next.At - now).TotalMinutes));
-            string text = $"{next.Name} {PrayerTimes.Clock(next.At)}";
+            TimeSpan left = next.At - now; // whole minutes, like the big clock of the first page
             string hours = left.Hours > 0 ? $"{left.Hours} {Texts.Say("orë", "h")} " : "";
-            tray.SetNext(text, Texts.Say($"edhe {hours}{left.Minutes} min", $"{hours}{left.Minutes} min left"));
-            if (window != null) window.Title = $"{text} – Salah Times";
+            string time = left.TotalMinutes < 1 ? Texts.Say("më pak se 1 min", "less than 1 min") : $"{hours}{left.Minutes} min";
+            tray.SetNext($"{next.Name} {PrayerTimes.Clock(next.At)}", Texts.Say($"edhe {time}", $"{time} left"));
+            if (window != null) window.Title = Texts.Say($"{next.Name} edhe {time}", $"{next.Name} in {time}") + " – Salah Times";
         }
 
         private void FreeMemorySoon()

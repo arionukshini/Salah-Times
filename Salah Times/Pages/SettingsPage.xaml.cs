@@ -24,7 +24,7 @@ namespace SalahTimes.Pages
             Board.Add(CityKey, "Qyteti", "City", "IconPin", Color.FromRgb(0x0E, 0x94, 0x9E), "prishtina ferizaj gjilani presheva podujeva sharri vushtrria takvimi", () => new CitySection(settings, Choose));
             Board.AddReadingParts();
             Board.Group("Aplikacioni", "The app");
-            Board.Add("language", "Gjuha", "Language", "IconGlobe", Color.FromRgb(0x8A, 0x4F, 0xD8), "anglisht shqip english albanian emrat names sure surah duatë namazet", () => new LanguageSection(settings));
+            Board.Add("language", "Gjuha", "Language", "IconGlobe", Color.FromRgb(0x8A, 0x4F, 0xD8), "anglisht shqip english albanian", () => new LanguageSection(settings));
             Board.Add("storage", "Shkarkimet", "Downloads", "IconStorage", Color.FromRgb(0x3B, 0x6F, 0xD6), "fshij delete hapësira disk space offline pa internet sure surah recitime", () => new StorageSection());
             Board.Add("windows", "Në sfond", "In the background", "IconWindow", Color.FromRgb(0x4C, 0x63, 0x7D), "windows ora tray startup nis mbyll dritarja close window", () => new WindowsSection(settings));
             Board.Add("about", "Rreth aplikacionit", "About the app", "IconInfo", Color.FromRgb(0x2F, 0x86, 0x5A), "versioni version burimet sources tanzil quran.com github", () => new AboutSection());

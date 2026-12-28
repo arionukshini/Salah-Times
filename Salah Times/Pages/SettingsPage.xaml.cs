@@ -86,7 +86,7 @@ namespace SalahTimes.Pages
             FileInfo[] files = Downloads.Saved();
             string count = files.Length == 1 ? Texts.Say("1 recitim", "1 recitation") : files.Length + Texts.Say(" recitime", " recitations");
             SavedText.Text = files.Length == 0
-                ? Texts.Say("Ende asnjë. Shkarkoji te Kurani, për t'i dëgjuar edhe pa internet.", "None yet. Download them in Quran, to hear them without internet too.")
+                ? Texts.Say("Ende asnjë. Shkarkoji te Recitimet, për t'i dëgjuar edhe pa internet.", "None yet. Download them in Recitations, to hear them without internet too.")
                 : $"{count}, {Downloads.Size(files.Sum(file => file.Length))}. {Texts.Say("Luhen edhe pa internet.", "They play without internet too.")}";
             DeleteSaved.Visibility = files.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             DeleteSaved.Tag = null;
@@ -153,13 +153,24 @@ namespace SalahTimes.Pages
             CityRows.Children.Add(row);
         }
 
+        /// <summary>
+        /// Three columns, or two with the first two groups in one of them, or everything one under the other.
+        /// </summary>
         private void Arrange(double width)
         {
-            bool narrow = width < 900;
-            Second.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            Grid.SetColumn(More, narrow ? 0 : 1);
-            Grid.SetRow(More, narrow ? 1 : 0);
-            More.Margin = narrow ? new Thickness(0, 16, 0, 0) : new Thickness(16, 0, 0, 0);
+            int columns = width < 900 ? 1 : width < 1280 ? 2 : 3;
+            Second.Width = new GridLength(columns > 1 ? 1 : 0, GridUnitType.Star);
+            Third.Width = new GridLength(columns > 2 ? 1 : 0, GridUnitType.Star);
+            Place(Middle, columns > 2 ? 1 : 0, columns > 2 ? 0 : 1);
+            Place(More, columns - 1, columns > 1 ? 0 : 2);
+            Grid.SetRowSpan(More, columns == 2 ? 2 : 1);
+        }
+
+        private static void Place(FrameworkElement group, int column, int row)
+        {
+            Grid.SetColumn(group, column);
+            Grid.SetRow(group, row);
+            group.Margin = new Thickness(column > 0 ? 16 : 0, row > 0 ? 16 : 0, 0, 0);
         }
     }
 }

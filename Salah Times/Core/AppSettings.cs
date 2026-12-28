@@ -12,10 +12,9 @@ namespace SalahTimes.Core
     public sealed class AppSettings
     {
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string RunName = "Salah Times";
+        private const string RunName = Folders.AppName;
 
-        private static readonly string LocalData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        private static readonly string FilePath = Path.Combine(LocalData, "Salah Times", "settings.json");
+        private static readonly string FilePath = Folders.File("settings.json");
 
         public static readonly int[] LeadTimes = { 5, 10, 15, 20, 25, 30 };
 
@@ -88,7 +87,7 @@ namespace SalahTimes.Core
         {
             try
             {
-                return new DirectoryInfo(Path.Combine(LocalData, "Salah_Times"))
+                return new DirectoryInfo(Path.Combine(Folders.LocalData, "Salah_Times"))
                     .EnumerateFiles("user.config", SearchOption.AllDirectories)
                     .OrderByDescending(file => file.LastWriteTimeUtc)
                     .Select(file => Regex.Match(File.ReadAllText(file.FullName), "\"SelectedCity\".*?<value>(.*?)</value>", RegexOptions.Singleline))

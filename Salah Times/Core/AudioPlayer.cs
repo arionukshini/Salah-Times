@@ -36,6 +36,7 @@ namespace SalahTimes.Core
 
         private MediaPlayer media;
         private MediaSource source;
+        private Recitation searching; // its address is on the way
         private Recitation[] list = new Recitation[0]; // as it was chosen
         private Recitation[] queue = new Recitation[0]; // as it is played, shuffled or not
         private int at;
@@ -69,8 +70,8 @@ namespace SalahTimes.Core
         public bool Failed { get; private set; }
 
         /// <summary>It should play, but the sound is still on its way.</summary>
-        public bool Loading => wanted && !Failed && source != null && (waiting != null
-            || media.PlaybackSession.PlaybackState == MediaPlaybackState.Buffering || media.PlaybackSession.PlaybackState == MediaPlaybackState.Opening);
+        public bool Loading => wanted && !Failed && (searching != null || source != null && (waiting != null
+            || media.PlaybackSession.PlaybackState == MediaPlaybackState.Buffering || media.PlaybackSession.PlaybackState == MediaPlaybackState.Opening));
 
         public int Place => at + 1;
         public int Count => queue.Length;
@@ -99,7 +100,8 @@ namespace SalahTimes.Core
             set
             {
                 if (Current == null) return;
-                double seconds = Math.Max(0, Math.Min(Current.Length.TotalSeconds - 0.5, value.TotalSeconds));
+                double seconds = value.TotalSeconds;
+                if (Current.Length > TimeSpan.Zero) seconds = Math.Min(Current.Length.TotalSeconds - 0.5, seconds);
                 var time = TimeSpan.FromSeconds(Math.Max(0, seconds));
                 heard = time;
                 if (source == null || waiting != null) waiting = time;
@@ -136,7 +138,8 @@ namespace SalahTimes.Core
         public void Toggle()
         {
             if (Current == null) return;
-            if (source == null || Failed) Start(Position);
+            if (searching != null && wanted) Pause();
+            else if (source == null || Failed) Start(Position);
             else if (Playing) Pause();
             else Resume();
         }
@@ -164,6 +167,7 @@ namespace SalahTimes.Core
         {
             Remember();
             wanted = false;
+            searching = null;
             Close();
             SetSleep(0);
             if (Current != null) Current.Current = Current.Playing = false;
@@ -261,6 +265,12 @@ namespace SalahTimes.Core
             MediaSource old = source;
             if (Current.Download == DownloadState.Saved && !File.Exists(Current.SavedPath)) Current.Download = DownloadState.None;
             saved = Current.Download == DownloadState.Saved;
+            if (Current.Source == null)
+            {
+                Search();
+                return;
+            }
+            searching = null;
             source = MediaSource.CreateFromUri(Current.Source);
             var item = new MediaPlaybackItem(source);
             Describe(item);
@@ -268,6 +278,20 @@ namespace SalahTimes.Core
             old?.Dispose();
             Show(true);
             Remember();
+        }
+
+        /// <summary>A surah only gets its address once somebody wants to hear it.</summary>
+        private async void Search()
+        {
+            Close(); // the one before does not go on in the meantime
+            Recitation item = searching = Current;
+            Show(true);
+            Remember();
+            bool found = await item.Find();
+            if (searching != item) return;
+            searching = null;
+            if (found && wanted) Open(waiting ?? TimeSpan.Zero);
+            else if (wanted) Fail(waiting ?? TimeSpan.Zero);
         }
 
         private void CreateMedia()
@@ -297,6 +321,7 @@ namespace SalahTimes.Core
         private void Opened()
         {
             if (source == null) return;
+            Current.Learn(media.PlaybackSession.NaturalDuration);
             media.PlaybackSession.PlaybackRate = settings.Speed;
             if (waiting is TimeSpan start)
             {
@@ -351,7 +376,7 @@ namespace SalahTimes.Core
                 wanted = true;
                 Show(true);
             }
-            else if (state == MediaPlaybackState.Paused && Playing && Position < Current.Length - TimeSpan.FromSeconds(1))
+            else if (state == MediaPlaybackState.Paused && Playing && (Current.Length == TimeSpan.Zero || Position < Current.Length - TimeSpan.FromSeconds(1)))
             {
                 wanted = false;
                 Show(false);
@@ -385,7 +410,7 @@ namespace SalahTimes.Core
         /// <summary>The connection was lost: opens it once more at the same place.</summary>
         private void Again()
         {
-            if (source == null) return;
+            if (source == null && !Failed) return;
             TimeSpan place = waiting ?? heard;
             if (!wanted)
             {
@@ -399,13 +424,16 @@ namespace SalahTimes.Core
                 Open(place);
             }
             else if (Failed || ++tries <= Tries) Open(place);
-            else
-            {
-                if (tries == Tries + 1) failedAt = DateTime.UtcNow;
-                waiting = place;
-                Failed = true;
-                Show(false);
-            }
+            else Fail(place);
+        }
+
+        private void Fail(TimeSpan place)
+        {
+            if (tries <= Tries + 1) failedAt = DateTime.UtcNow;
+            tries = Tries + 2; // the time counts from the first failure
+            waiting = place;
+            Failed = true;
+            Show(false);
         }
 
         /// <summary>Its file is about to be deleted, so it goes on from the internet.</summary>
@@ -472,11 +500,11 @@ namespace SalahTimes.Core
             shown.Type = MediaPlaybackType.Music;
             shown.MusicProperties.Title = Current.FullName;
             shown.MusicProperties.Artist = Current.Reciter;
-            shown.MusicProperties.AlbumTitle = Texts.Current.EnglishQuran ? "Quran" : "Kurani";
+            shown.MusicProperties.AlbumTitle = Current.Credit.Length > 0 ? Current.Credit : Texts.Current.EnglishQuran ? "Quran" : "Kurani";
             item.ApplyDisplayProperties(shown);
 
             string key = Current.Cover;
-            byte[] cover = await Task.Run(() => Covers.Read(key));
+            byte[] cover = key == null ? Covers.StarFile() : await Task.Run(() => Covers.Read(key));
             if (cover == null) return;
             var stream = new InMemoryRandomAccessStream();
             using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))

@@ -148,18 +148,23 @@ namespace SalahTimes.Pages
             Heart.DataContext = Save.DataContext = item;
             Title.Text = item.FullName;
             Title.ToolTip = item.FullName;
-            Reciter.Text = item.Reciter;
+            Reciter.Text = item.Credit.Length == 0 ? item.Reciter : $"{item.Reciter}  ·  {item.Credit}";
+            // Without a cover the name of the reciter stands on the star pattern.
+            var surah = item as SurahRecitation;
+            ReciterArabic.Text = surah?.By.Arabic;
+            ReciterBox.Visibility = surah != null ? Visibility.Visible : Visibility.Collapsed;
+            NoCover.Visibility = surah == null ? Visibility.Visible : Visibility.Collapsed;
             Arabic.Text = item.Arabic;
             SurahNote.Text = item.Surah == null
                 ? Texts.Say("Pjesë nga disa sure", "Parts of several surahs")
                 : $"{Texts.Say("Surja", "Surah")} {item.Surah.Number}, {item.Surah.Note}";
-            Seek.Maximum = Math.Max(1, item.Length.TotalSeconds);
             Seek.Levels = null;
             Seek.Levels = item.Levels;
+            Arrange(RenderSize);
 
-            BitmapSource glow = null;
-            Color top = Palette.Night;
-            BitmapSource cover = await Task.Run(() =>
+            BitmapSource glow = item.Cover == null ? Covers.StarLight : null;
+            Color top = item.Cover == null ? Covers.StarTop : Palette.Night;
+            BitmapSource cover = item.Cover == null ? null : await Task.Run(() =>
             {
                 BitmapSource picture = Covers.Picture(item.Cover);
                 if (picture != null) glow = Glow.From(picture, out top);
@@ -184,11 +189,15 @@ namespace SalahTimes.Pages
         {
             if (shown == null) return;
             TimeSpan position = player.Position;
+            // The length of some is only known once they are open.
+            bool known = shown.Length > TimeSpan.Zero;
+            Seek.Maximum = Math.Max(1, known ? shown.Length.TotalSeconds : position.TotalSeconds);
+            Seek.IsEnabled = known;
             if (!Seek.Pulling) Seek.Value = position.TotalSeconds;
             else position = TimeSpan.FromSeconds(Seek.Value);
             Elapsed.Text = Recitation.Clock(position);
             TimeSpan left = shown.Length - position;
-            Remaining.Text = "-" + Recitation.Clock(left > TimeSpan.Zero ? left : TimeSpan.Zero);
+            Remaining.Text = known ? "-" + Recitation.Clock(left > TimeSpan.Zero ? left : TimeSpan.Zero) : "";
 
             int minutes = player.SleepMinutes;
             SleepText.Text = minutes == 0 ? "" : minutes == AudioPlayer.SleepAtEnd ? Texts.Say("në fund", "at the end") : Recitation.Clock(player.SleepLeft > TimeSpan.Zero ? player.SleepLeft : TimeSpan.Zero);
@@ -248,7 +257,7 @@ namespace SalahTimes.Pages
 
             SurahBox.Visibility = wide && height > 520 ? Visibility.Visible : Visibility.Collapsed;
             Following.SetValue(HeightProperty, wide && height > 600 ? double.NaN : 0.0);
-            Seek.Height = wide ? 118 : 92;
+            Seek.Height = shown != null && shown.Levels == null ? 64 : wide ? 118 : 92; // only a line needs less room
             bool tight = size.Width - margin * 2 - (wide ? cover + between : 0) < 440;
             foreach (Button button in new[] { Shuffle, Back10, Previous, Next, Forward10, Repeat }) button.Width = tight ? 42 : 48;
             Play.Width = Play.Height = tight ? 68 : 80;

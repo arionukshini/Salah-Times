@@ -9,7 +9,7 @@ using System.Threading;
 namespace SalahTimes.Core
 {
     /// <summary>
-    /// The place on the internet where the recitations are, and the folder for their copies on this computer.
+    /// The places on the internet where the recitations are, and the folder for the copies of the hand-picked ones.
     /// A connection can be cut at any moment, so everything here tries again and checks what it got.
     /// Nothing in it may be called from the window's own thread, because it waits.
     /// </summary>
@@ -18,14 +18,19 @@ namespace SalahTimes.Core
         private const int Tries = 5;
         private const int Patience = 15000; // ms without a single byte
 
-        private static readonly string Address = Json.Embedded<Hosting>("hosting.json").Address;
+        private const int Overlap = 4096; // bytes
 
-        public static readonly string Folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Salah Times", "Recitations");
+        private static readonly Hosting Places = Json.Embedded<Hosting>("hosting.json");
+
+        /// <summary>Where the answers of Quran.com come from, with a slash at the end.</summary>
+        public static readonly string Quran = Places.Quran;
+
+        public static readonly string Folder = Folders.File("Recitations");
 
         static Cloud() => ServicePointManager.DefaultConnectionLimit = 8;
 
-        public static Uri Link(string key) => new Uri(Address + key);
+        /// <summary>The address of one of our own files. A whole address stays as it is.</summary>
+        public static Uri Link(string key) => new Uri(new Uri(Places.Address), key);
 
         /// <summary>A small file, or null when there is no internet.</summary>
         public static byte[] Read(string key)
@@ -34,12 +39,15 @@ namespace SalahTimes.Core
             {
                 try
                 {
-                    using (WebResponse response = Ask(key, 0).GetResponse())
+                    HttpWebRequest request = Ask(key, 0);
+                    request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                    using (WebResponse response = request.GetResponse())
                     using (Stream input = response.GetResponseStream())
                     using (var data = new MemoryStream())
                     {
                         input.CopyTo(data);
-                        if (data.Length == response.ContentLength) return data.ToArray();
+                        // Not every server says how long its answer is.
+                        if (response.ContentLength < 0 || data.Length == response.ContentLength) return data.ToArray();
                     }
                 }
                 catch (Exception error) when (error is WebException || error is IOException)
@@ -51,13 +59,45 @@ namespace SalahTimes.Core
             }
         }
 
+        /// <summary>What a service answers, or null when there is no internet or it says something else than expected.</summary>
+        public static T Read<T>(string address) where T : class
+        {
+            byte[] data = Read(address);
+            if (data == null) return null;
+            try
+            {
+                using (var stream = new MemoryStream(data)) return Json.Read<T>(stream);
+            }
+            catch (SerializationException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>How big a file is, or 0 when nobody says it.</summary>
+        public static long Size(string key)
+        {
+            HttpWebRequest request = Ask(key, 0);
+            request.Method = "HEAD";
+            try
+            {
+                using (WebResponse response = request.GetResponse()) return Math.Max(0, response.ContentLength);
+            }
+            catch (WebException)
+            {
+                return 0;
+            }
+        }
+
         /// <summary>
         /// A big file. It goes on from where it was cut, also the one from another day, and only gets its name once
-        /// it is whole. Throws a WebException without internet, an InvalidDataException when the file online is
-        /// another one by now, and an IOException when it cannot be saved.
+        /// it is whole. Without a hash its size is not known before the server says it. The progress is told from 0 to 1.
+        /// Throws a WebException without internet, an InvalidDataException when the file online is another one by now,
+        /// and an IOException when it cannot be saved.
         /// </summary>
-        public static void Download(string key, string path, long bytes, string hash, CancellationToken cancel, Action<long> progress)
+        public static void Download(string key, string path, long bytes, string hash, CancellationToken cancel, Action<double> progress)
         {
+            long whole = hash == null ? long.MaxValue : bytes;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string draft = Draft(path);
             using (var output = new FileStream(draft, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read))
@@ -65,18 +105,18 @@ namespace SalahTimes.Core
                 int failures = 0;
                 for (bool again = false; ; )
                 {
-                    if (output.Length == bytes)
+                    if (output.Length == whole)
                     {
-                        if (IsWhole(output, hash)) break;
+                        if (hash == null || IsWhole(output, hash)) break;
                         if (again) throw new InvalidDataException();
                         again = true;
                     }
-                    if (output.Length >= bytes) output.SetLength(0);
+                    if (output.Length >= whole) output.SetLength(0);
 
-                    long before = output.Position = output.Length;
-                    Receive(key, output, cancel, progress);
+                    long before = output.Length;
+                    Receive(key, output, hash == null, ref whole, cancel, progress);
                     cancel.ThrowIfCancellationRequested();
-                    if (output.Length >= bytes) continue;
+                    if (output.Length >= whole) continue;
                     failures = output.Length > before ? 0 : failures + 1;
                     if (failures == Tries) throw new WebException();
                     cancel.WaitHandle.WaitOne(300 + 1000 * failures);
@@ -89,17 +129,38 @@ namespace SalahTimes.Core
 
         public static string Draft(string path) => path + ".part";
 
-        /// <summary>Adds what comes until the end or until the connection is cut.</summary>
-        private static void Receive(string key, FileStream output, CancellationToken cancel, Action<long> progress)
+        /// <summary>
+        /// Adds what comes until the end or until the connection is cut. A file without a hash is asked for from a
+        /// little before the end of what is here: when that part is not the same, it is another file and starts over.
+        /// </summary>
+        private static void Receive(string key, FileStream output, bool compare, ref long whole, CancellationToken cancel, Action<double> progress)
         {
-            HttpWebRequest request = Ask(key, output.Position);
+            var last = new byte[compare ? Math.Min(Overlap, output.Length) : 0];
+            output.Position = output.Length - last.Length;
+            for (int count = 0; count < last.Length;) count += output.Read(last, count, last.Length - count);
+            HttpWebRequest request = Ask(key, output.Length - last.Length);
             try
             {
                 using (cancel.Register(request.Abort))
                 using (var response = (HttpWebResponse)request.GetResponse())
                 using (Stream input = response.GetResponseStream())
                 {
-                    if (response.StatusCode != HttpStatusCode.PartialContent) output.SetLength(0);
+                    bool goesOn = response.StatusCode == HttpStatusCode.PartialContent;
+                    if (compare && response.ContentLength >= 0) whole = (goesOn ? output.Length - last.Length : 0) + response.ContentLength;
+                    try
+                    {
+                        if (goesOn && !IsSame(input, last))
+                        {
+                            output.SetLength(0);
+                            return;
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        return;
+                    }
+                    if (!goesOn) output.SetLength(0);
+                    output.Position = output.Length;
                     var buffer = new byte[65536];
                     while (true)
                     {
@@ -114,7 +175,7 @@ namespace SalahTimes.Core
                         }
                         if (count == 0) return;
                         output.Write(buffer, 0, count);
-                        progress(output.Length);
+                        progress((double)output.Length / whole);
                     }
                 }
             }
@@ -142,6 +203,15 @@ namespace SalahTimes.Core
             (error as WebException)?.Response is HttpWebResponse response
             && (response.StatusCode == HttpStatusCode.NotFound || response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable);
 
+        private static bool IsSame(Stream input, byte[] expected)
+        {
+            for (int i = 0; i < expected.Length; i++)
+            {
+                if (input.ReadByte() != expected[i]) return false;
+            }
+            return true;
+        }
+
         private static bool IsWhole(Stream file, string hash)
         {
             file.Position = 0;
@@ -155,6 +225,7 @@ namespace SalahTimes.Core
         private sealed class Hosting
         {
             [DataMember(Name = "address")] public string Address { get; private set; }
+            [DataMember(Name = "quran")] public string Quran { get; private set; }
         }
     }
 }

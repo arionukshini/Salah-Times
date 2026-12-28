@@ -24,42 +24,57 @@ namespace SalahTimes.Controls
 
         protected override Size MeasureOverride(Size available)
         {
-            int columns = ColumnsIn(available.Width);
-            double width = TileWidth(available.Width, columns);
-            UIElement[] tiles = Tiles();
-            foreach (UIElement tile in tiles) tile.Measure(new Size(width, double.PositiveInfinity));
-            double[] heights = RowHeights(tiles, columns);
-            return new Size(available.Width, heights.Sum() + Gap * Math.Max(0, heights.Length - 1));
+            // As wide as it wants, which happens while the page around it is not arranged yet.
+            double full = double.IsInfinity(available.Width) ? Math.Max(1, Columns) * (MinTile + Gap) - Gap : available.Width;
+            var tile = new Size(TileWidth(full, ColumnsIn(full)), double.PositiveInfinity);
+            foreach (UIElement child in InternalChildren)
+            {
+                if (child.Visibility != Visibility.Collapsed) child.Measure(tile);
+            }
+            return new Size(full, Place(full, false));
         }
 
         protected override Size ArrangeOverride(Size final)
         {
-            int columns = ColumnsIn(final.Width);
-            double width = TileWidth(final.Width, columns);
-            UIElement[] tiles = Tiles();
-            double[] heights = RowHeights(tiles, columns);
-            double y = 0;
-            for (int i = 0; i < tiles.Length; i++)
-            {
-                int column = i % columns;
-                tiles[i].Arrange(new Rect(column * (width + Gap), y, width, heights[i / columns]));
-                if (column == columns - 1) y += heights[i / columns] + Gap;
-            }
+            Place(final.Width, true);
             return final;
+        }
+
+        /// <summary>
+        /// Goes through the rows, each as high as its highest tile, and says how high they are together.
+        /// Hidden children leave no hole, so a list can be filtered by hiding.
+        /// </summary>
+        private double Place(double full, bool arrange)
+        {
+            int columns = ColumnsIn(full);
+            double width = TileWidth(full, columns);
+            double y = 0;
+            for (int next = 0; ;)
+            {
+                double height = 0;
+                int count = 0, first = next;
+                for (; next < InternalChildren.Count && count < columns; next++)
+                {
+                    UIElement child = InternalChildren[next];
+                    if (child.Visibility == Visibility.Collapsed) continue;
+                    height = Math.Max(height, child.DesiredSize.Height);
+                    count++;
+                }
+                if (count == 0) return Math.Max(0, y - Gap);
+                if (arrange)
+                {
+                    for (int i = first, column = 0; i < next; i++)
+                    {
+                        if (InternalChildren[i].Visibility != Visibility.Collapsed) InternalChildren[i].Arrange(new Rect(column++ * (width + Gap), y, width, height));
+                    }
+                }
+                y += height + Gap;
+            }
         }
 
         private int ColumnsIn(double width) => Columns > 0 ? Columns : Math.Max(1, (int)((width + Gap) / (MinTile + Gap)));
 
         private double TileWidth(double width, int columns) => Math.Max(0, (width - Gap * (columns - 1)) / columns);
-
-        /// <summary>Hidden children leave no hole, so a list can be filtered by hiding.</summary>
-        private UIElement[] Tiles() => InternalChildren.Cast<UIElement>().Where(child => child.Visibility != Visibility.Collapsed).ToArray();
-
-        private static double[] RowHeights(UIElement[] tiles, int columns) => tiles
-            .Select((child, index) => new { child.DesiredSize.Height, Row = index / columns })
-            .GroupBy(item => item.Row)
-            .Select(row => row.Max(item => item.Height))
-            .ToArray();
     }
 
     /// <summary>Shares its space between the children by their Grow value, which can be animated.</summary>

@@ -1,0 +1,105 @@
+<UserControl x:Class="SalahTimes.Pages.DuaDailyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls">
+    <DockPanel>
+        <StackPanel x:Name="Head" DockPanel.Dock="Top" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,10">
+            <DockPanel>
+                <Button x:Name="BackButton" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,10" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <Button x:Name="Edit" DockPanel.Dock="Right" Style="{StaticResource FillButton}" Padding="16,0" Margin="14,0,0,10" AutomationProperties.Name="{c:Say 'Ndrysho planin', 'Edit the plan'}">
+                    <StackPanel Orientation="Horizontal">
+                        <c:Icon Data="{StaticResource IconEdit}" Size="17" VerticalAlignment="Center" />
+                        <TextBlock x:Name="EditText" Text="{c:Say 'Ndrysho', 'Edit'}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <ContentControl x:Name="Streak" DockPanel.Dock="Right" Focusable="False" ContentTemplate="{StaticResource DuaStreak}" VerticalAlignment="Center" Margin="0,0,0,10"
+                                ToolTip="{c:Say 'Ditë radhazi kur i the të gjitha', 'Days in a row with all of them said'}" />
+                <StackPanel x:Name="Week" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,10" />
+                <TextBlock Text="{c:Say 'Duatë e ditës', 'Daily duas'}" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,14,10" />
+            </DockPanel>
+            <DockPanel Margin="2,0">
+                <TextBlock x:Name="Count" DockPanel.Dock="Right" FontSize="14" FontWeight="Medium" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <c:FillBar x:Name="Bar" Height="14" VerticalAlignment="Center" />
+            </DockPanel>
+        </StackPanel>
+
+        <Grid MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" />
+                <ColumnDefinition x:Name="Second" Width="7*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- The moments of the day -->
+            <Grid x:Name="ListBox">
+                <c:SmoothScroll x:Name="Scroll" Margin="0,0,-14,0">
+                    <StackPanel x:Name="List" Margin="0,10,14,24" />
+                </c:SmoothScroll>
+                <Rectangle Style="{StaticResource ListEdge}" />
+            </Grid>
+
+            <!-- The dua that is open -->
+            <Border x:Name="Panel" Grid.Column="1" Margin="16,10,0,20" CornerRadius="32" Background="{StaticResource HeroFill}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                <Grid>
+                    <DockPanel x:Name="Reading">
+                        <DockPanel DockPanel.Dock="Top" Margin="26,16,16,0">
+                            <Button x:Name="CloseReading" Style="{StaticResource PlayerButton}" Width="40" Height="40" Margin="-10,0,6,0" Visibility="Collapsed" AutomationProperties.Name="{c:Say 'Kthehu te lista', 'Back to the list'}">
+                                <c:Icon Data="{StaticResource IconArrowLeft}" />
+                            </Button>
+                            <Button x:Name="Next" DockPanel.Dock="Right" Style="{StaticResource PlayerButton}" Width="40" Height="40" AutomationProperties.Name="{c:Say 'Duaja tjetër', 'Next dua'}">
+                                <c:Icon Data="{StaticResource IconChevronRight}" Size="21" />
+                            </Button>
+                            <Button x:Name="Previous" DockPanel.Dock="Right" Style="{StaticResource PlayerButton}" Width="40" Height="40" AutomationProperties.Name="{c:Say 'Duaja e mëparshme', 'Previous dua'}">
+                                <c:Icon Data="{StaticResource IconChevronLeft}" Size="21" />
+                            </Button>
+                            <TextBlock x:Name="Place" FontSize="14" FontWeight="Medium" Foreground="{StaticResource Sky}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <DockPanel DockPanel.Dock="Bottom" Margin="26,12,26,24">
+                            <Button x:Name="Undo" Style="{StaticResource FillButton}" Width="60" Height="60" Margin="0,0,12,0" AutomationProperties.Name="{c:Say 'Zhbëje', 'Undo'}" ToolTip="{c:Say 'Zhbëje', 'Undo'}">
+                                <c:Icon Data="{StaticResource IconUndo}" />
+                            </Button>
+                            <Button x:Name="AllAtOnce" DockPanel.Dock="Right" Style="{StaticResource FillButton}" Width="60" Height="60" Margin="12,0,0,0" AutomationProperties.Name="{c:Say 'I thashë të gjitha', 'I said all of them'}" ToolTip="{c:Say 'I thashë të gjitha', 'I said all of them'}">
+                                <c:Icon Data="{StaticResource IconCheck}" />
+                            </Button>
+                            <Button x:Name="Say" Style="{StaticResource DuaSay}">
+                                <c:RoundClip Radius="30">
+                                    <Border Background="{StaticResource Accent}" Opacity="0.35" />
+                                    <Border x:Name="SayFill" Background="{StaticResource Accent}">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="SayShare" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <c:Icon x:Name="SayIcon" Data="{StaticResource IconCheck}" Size="21" Thickness="2.4" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <TextBlock x:Name="SayText" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </c:RoundClip>
+                            </Button>
+                        </DockPanel>
+
+                        <c:SmoothScroll x:Name="WordsScroll">
+                            <Grid MinHeight="{Binding ViewportHeight, ElementName=WordsScroll}">
+                                <StackPanel x:Name="Words" MaxWidth="760" Margin="30,8,30,12" VerticalAlignment="Center">
+                                    <TextBlock x:Name="DuaName" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="When" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </c:SmoothScroll>
+                    </DockPanel>
+
+                    <!-- Nothing to say now -->
+                    <StackPanel x:Name="Rest" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" Margin="24" Visibility="Collapsed">
+                        <Border Width="76" Height="76" CornerRadius="26" Background="{StaticResource AccentSoft}">
+                            <c:Icon x:Name="RestIcon" Size="34" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="RestTitle" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,4" />
+                        <TextBlock x:Name="RestText" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <Button x:Name="RestGo" Style="{StaticResource FillButton}" Foreground="{StaticResource Sky}" Padding="24,0" HorizontalAlignment="Center" Margin="0,22,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

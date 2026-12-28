@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:SalahTimes.Controls">
     <c:SmoothScroll x:Name="Scroll">
         <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
-            <StackPanel MaxWidth="1180" Margin="20,4,20,24" VerticalAlignment="Center">
+            <StackPanel MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,24" VerticalAlignment="Center">
                 <TextBlock Text="{c:Say 'Kohët shtesë', 'Extra times'}" Style="{StaticResource PageTitle}" />
                 <TextBlock Text="{c:Say 'Kohët e ditës dhe të natës, përveç pesë namazeve.', 'Times of the day and night, besides the five prayers.'}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,18" />
 

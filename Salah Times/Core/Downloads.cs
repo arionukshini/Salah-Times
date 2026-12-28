@@ -26,13 +26,14 @@ namespace SalahTimes.Core
         private readonly Dictionary<Recitation, CancellationTokenSource> running = new Dictionary<Recitation, CancellationTokenSource>();
         private readonly DispatcherTimer retry = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
         private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+        private bool resumed; // what was left of the hand-picked ones the last time is in the line again
 
         /// <param name="letGo">Called before a file is deleted, because it may be playing.</param>
         public Downloads(Recitations recitations, Action<Recitation> letGo)
         {
             this.recitations = recitations;
             this.letGo = letGo;
-            recitations.Changed += Resume;
+            recitations.Changed += ResumePicked;
             retry.Tick += (sender, args) => TryAgain();
             NetworkChange.NetworkAddressChanged += (sender, args) => dispatcher.BeginInvoke(new Action(TryAgain));
         }
@@ -94,11 +95,11 @@ namespace SalahTimes.Core
             Changed?.Invoke();
         }
 
-        /// <summary>Empties the folder, also when the list was not loaded yet.</summary>
+        /// <summary>Empties the folders, also when the list was not loaded yet.</summary>
         public void RemoveAll()
         {
             CancelAll();
-            Remove(recitations.Items);
+            Remove(recitations.Items.Concat(recitations.Surahs.Known));
             foreach (FileInfo file in Saved()) Delete(file.FullName);
             Changed?.Invoke();
         }
@@ -106,15 +107,26 @@ namespace SalahTimes.Core
         /// <summary>The files on the disk, which are there before the list is.</summary>
         public static FileInfo[] Saved()
         {
-            var folder = new DirectoryInfo(Path.Combine(Cloud.Folder, "audio"));
-            return folder.Exists ? folder.GetFiles("*.mp3") : new FileInfo[0];
+            return new[] { Path.Combine(Cloud.Folder, "audio"), SurahLibrary.Folder }.Select(path => new DirectoryInfo(path))
+                .Where(folder => folder.Exists).SelectMany(folder => folder.GetFiles("*.mp3", SearchOption.AllDirectories)).ToArray();
         }
 
-        /// <summary>Goes on with what was not finished when the app was closed.</summary>
-        private void Resume()
+        /// <summary>
+        /// Goes on with what was not finished when the app was closed. The hand-picked ones have to wait
+        /// until their list is here.
+        /// </summary>
+        public void Resume()
+        {
+            if (resumed || recitations.Settings.Downloads.Count == 0) return;
+            Add(recitations.Settings.Downloads.Select(recitations.Surahs.Find).Where(item => item != null).ToArray());
+            recitations.Open();
+        }
+
+        private void ResumePicked()
         {
             if (recitations.Items.Length == 0) return;
-            recitations.Changed -= Resume;
+            recitations.Changed -= ResumePicked;
+            resumed = true;
             Add(recitations.Items.Where(item => recitations.Settings.Downloads.Contains(item.Id)));
         }
 
@@ -133,8 +145,7 @@ namespace SalahTimes.Core
                 waiting.RemoveAt(0);
                 Run(item);
             }
-            // Only once the line is known, or the rest from the last time would be forgotten.
-            if (recitations.Items.Length > 0) Remember();
+            Remember();
             Changed?.Invoke();
         }
 
@@ -152,11 +163,12 @@ namespace SalahTimes.Core
             var shown = Stopwatch.StartNew();
             try
             {
+                if (!await item.Find()) throw new WebException();
                 await Task.Run(() => Cloud.Download(item.Audio, item.SavedPath, item.Bytes, item.Hash, cancel.Token, done =>
                 {
                     if (shown.ElapsedMilliseconds < 100) return;
                     shown.Restart();
-                    item.Progress = (double)done / item.Bytes;
+                    item.Progress = done;
                     if (Offline) dispatcher.BeginInvoke(new Action(Online));
                 }));
                 item.Progress = 1;
@@ -177,7 +189,8 @@ namespace SalahTimes.Core
             {
                 // Online there is another file than the one in this list, so the list is old.
                 Drop(item);
-                recitations.Open(now: true);
+                if (item is SurahRecitation surah) recitations.Surahs.Forget(surah.By);
+                else recitations.Open(now: true);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
             {
@@ -200,7 +213,10 @@ namespace SalahTimes.Core
 
         private void Remember()
         {
-            string[] ids = running.Keys.Concat(waiting).Select(item => item.Id).ToArray();
+            IEnumerable<string> ids = running.Keys.Concat(waiting).Select(item => item.Id);
+            // The hand-picked ones from the last time may still wait for their list, and must not be forgotten.
+            if (!resumed) ids = ids.Concat(recitations.Settings.Downloads.Where(id => recitations.Surahs.Find(id) == null)).Distinct();
+            ids = ids.ToArray();
             if (ids.SequenceEqual(recitations.Settings.Downloads)) return;
             recitations.Settings.Downloads.Clear();
             recitations.Settings.Downloads.AddRange(ids);

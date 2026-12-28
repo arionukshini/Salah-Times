@@ -1,56 +1,21 @@
 <UserControl x:Class="SalahTimes.Pages.SettingsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:SalahTimes.Controls">
-    <UserControl.Resources>
-        <Style x:Key="Group" TargetType="Border">
-            <Setter Property="CornerRadius" Value="28" />
-            <Setter Property="Padding" Value="24,20,24,10" />
-            <Setter Property="Background" Value="{StaticResource Panel}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-        <Style x:Key="Tile" TargetType="Border">
-            <Setter Property="Width" Value="36" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        </Style>
-        <Style x:Key="GroupTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="12,0,0,0" />
-        </Style>
-        <Style x:Key="RowTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-        <Style x:Key="Row" TargetType="DockPanel">
-            <Setter Property="Margin" Value="0,13" />
-            <Setter Property="LastChildFill" Value="True" />
-        </Style>
-        <Style TargetType="c:Switch">
-            <Setter Property="DockPanel.Dock" Value="Right" />
-            <Setter Property="Margin" Value="20,0,0,0" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-        </Style>
-    </UserControl.Resources>
-
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             xmlns:p="clr-namespace:SalahTimes.Pages">
     <c:SmoothScroll>
-        <StackPanel MaxWidth="1180" Margin="20,4,20,24">
+        <StackPanel MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,24">
             <TextBlock Text="{c:Say 'Cilësimet', 'Settings'}" Style="{StaticResource PageTitle}" />
             <TextBlock Text="{c:Say 'Ndryshimet ruhen menjëherë.', 'Changes are saved right away.'}" Foreground="{StaticResource Muted}" Margin="0,2,0,18" />
 
             <Grid x:Name="Groups">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.25*" />
-                    <ColumnDefinition x:Name="Second" Width="*" />
+                    <ColumnDefinition />
+                    <ColumnDefinition x:Name="Second" />
+                    <ColumnDefinition x:Name="Third" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -123,6 +88,20 @@
                                     <TextBlock Text="{c:Say 'Nis i fshehur sapo të ndizet kompjuteri.', 'Starts hidden as soon as the computer turns on.'}" Style="{StaticResource Note}" />
                                 </StackPanel>
                             </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="Middle">
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Border Style="{StaticResource Tile}">
+                                    <c:Icon Data="{StaticResource IconQuran}" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{c:Say 'Kurani', 'Quran'}" Style="{StaticResource GroupTitle}" />
+                            </StackPanel>
+                            <p:ReaderOptions />
                         </StackPanel>
                     </Border>
 

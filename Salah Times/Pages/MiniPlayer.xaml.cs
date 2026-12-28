@@ -49,7 +49,7 @@ namespace SalahTimes.Pages
         {
             if (player.Current == null) return;
             TimeSpan position = player.Position;
-            Time.Text = player.Failed ? Texts.Say("Nuk ka internet", "No internet") : $"{Recitation.Clock(position)} / {player.Current.LengthText}";
+            Time.Text = player.Failed ? Texts.Say("Nuk ka internet", "No internet") : player.Current.Length == TimeSpan.Zero ? Recitation.Clock(position) : $"{Recitation.Clock(position)} / {player.Current.LengthText}";
             double share = position.TotalSeconds / Math.Max(1, player.Current.Length.TotalSeconds);
             Done.Width = Math.Max(0, ((FrameworkElement)Done.Parent).ActualWidth * Math.Min(1, share));
         }

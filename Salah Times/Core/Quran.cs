@@ -31,6 +31,11 @@ namespace SalahTimes.Core
         [DataMember(Name = "countryEnglish")] private string EnglishCountry { get; set; }
         [DataMember(Name = "arabic")] public string Arabic { get; private set; }
 
+        /// <summary>His number on Quran.com, or 0 when he is only on its sound server, with this number and folder.</summary>
+        [DataMember(Name = "recitation")] internal int Recitation { get; private set; }
+        [DataMember(Name = "qari")] internal int Qari { get; private set; }
+        [DataMember(Name = "folder")] internal string Folder { get; private set; }
+
         public string Name => Texts.Current.EnglishQuran ? English : Albanian;
 
         public string Country => Texts.Say(LocalCountry, EnglishCountry);

@@ -2,10 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="clr-namespace:SalahTimes.Controls">
 
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Theme.xaml" />
-    </ResourceDictionary.MergedDictionaries>
-
     <Geometry x:Key="StarShape">M22 2.5 27.7 8.3H35.7V16.3L41.5 22 35.7 27.7V35.7H27.7L22 41.5 16.3 35.7H8.3V27.7L2.5 22 8.3 16.3V8.3H16.3Z</Geometry>
 
     <!-- Lets a list fade out under its title instead of being cut off -->
@@ -120,14 +116,14 @@
     </Style>
 
     <!-- One surah in the list. The number sits in an eight-point star, like the verse marks in a mushaf. -->
-    <Style x:Key="SurahRow" TargetType="RadioButton">
+    <Style x:Key="SurahRow" TargetType="ButtonBase">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Ink}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
+                <ControlTemplate TargetType="ButtonBase">
                     <c:LightBorder x:Name="Card" CornerRadius="18" Background="{StaticResource Panel}" Padding="11,10,16,10">
                         <DockPanel>
                             <Grid Width="44" Height="44">
@@ -149,7 +145,7 @@
                         </DockPanel>
                     </c:LightBorder>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
+                        <Trigger Property="ToggleButton.IsChecked" Value="True">
                             <Setter TargetName="Card" Property="Background" Value="#400F87F1" />
                             <Setter TargetName="StarFill" Property="Opacity" Value="1" />
                             <Setter TargetName="Number" Property="Foreground" Value="White" />
@@ -180,15 +176,15 @@
         </Setter>
     </Style>
 
-    <!-- One reciter: a blue picture for now, with his name written in it. -->
-    <Style x:Key="ReciterCard" TargetType="RadioButton">
+    <!-- One reciter: a blue picture with his name written in it. With a surah chosen it also shows how long that is. -->
+    <Style x:Key="ReciterCard" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Ink}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Reciter.Name}" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
+                <ControlTemplate TargetType="Button">
                     <StackPanel Background="Transparent">
                         <c:RoundClip x:Name="Picture" Radius="26" Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}">
                             <c:RoundClip.RenderTransform>
@@ -206,7 +202,7 @@
                                 </c:StarArt.RenderTransform>
                             </c:StarArt>
                             <Border x:Name="Edge" CornerRadius="26" BorderThickness="1" BorderBrush="#2668BCFF" />
-                            <TextBlock Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="26" FontWeight="Bold" FlowDirection="RightToLeft" Foreground="White"
+                            <TextBlock Text="{Binding Reciter.Arabic}" FontFamily="{StaticResource Arabic}" FontSize="26" FontWeight="Bold" FlowDirection="RightToLeft" Foreground="White"
                                        TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="18,0" />
                             <Grid x:Name="Play" Width="44" Height="44" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0" RenderTransformOrigin="0.5,0.5">
                                 <Grid.RenderTransform>
@@ -215,13 +211,17 @@
                                 <Ellipse Fill="White" />
                                 <c:Icon Data="{StaticResource IconPlay}" Size="18" Filled="True" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid x:Name="Chosen" Width="44" Height="44" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0">
-                                <Ellipse Fill="White" />
-                                <c:Icon Data="{StaticResource IconCheck}" Size="21" Thickness="2.75" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Grid x:Name="Chosen" Width="44" Height="44" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
+                                <Ellipse Fill="{StaticResource Accent}" />
+                                <c:PlayingBars Playing="{Binding Recitation.Playing}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Grid>
                         </c:RoundClip>
-                        <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="16" FontWeight="Medium" TextWrapping="Wrap" Margin="4,11,4,0" />
-                        <TextBlock Text="{Binding Country}" FontSize="14" Foreground="{StaticResource Faint}" Margin="4,0" />
+                        <TextBlock x:Name="Name" Text="{Binding Reciter.Name}" FontSize="16" FontWeight="Medium" TextWrapping="Wrap" Margin="4,11,4,0" />
+                        <DockPanel Margin="4,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Recitation.LengthText}" FontSize="14" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular" />
+                            <c:Icon x:Name="Saved" DockPanel.Dock="Right" Data="{StaticResource IconSaved}" Size="14" Foreground="{StaticResource Sky}" Thickness="2.2" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <TextBlock Text="{Binding Reciter.Country}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -256,26 +256,15 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <!-- Has its own layers, so the hover can come and go over it. -->
-                        <Trigger Property="IsChecked" Value="True">
+                        <DataTrigger Binding="{Binding Recitation.Download}" Value="Saved">
+                            <Setter TargetName="Saved" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <!-- It is in the player. Has its own layers, so the hover can come and go over it. -->
+                        <DataTrigger Binding="{Binding Recitation.Current}" Value="True">
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{StaticResource Sky}" />
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ChosenFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
-                                        <DoubleAnimation Storyboard.TargetName="Chosen" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ChosenFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
-                                        <DoubleAnimation Storyboard.TargetName="Chosen" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
+                            <Setter TargetName="ChosenFill" Property="Opacity" Value="1" />
+                            <Setter TargetName="Chosen" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

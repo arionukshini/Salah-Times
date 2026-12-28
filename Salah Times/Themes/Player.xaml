@@ -2,10 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="clr-namespace:SalahTimes.Controls">
 
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Theme.xaml" />
-    </ResourceDictionary.MergedDictionaries>
-
     <BooleanToVisibilityConverter x:Key="Shown" />
 
     <Style TargetType="ToolTip">
@@ -205,6 +201,14 @@
         </Style.Triggers>
     </Style>
 
+    <!-- The number of a surah, on the star pattern that all surahs have for a cover -->
+    <Style x:Key="PictureMark" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- One recitation in the list: cover, name, reciter, length -->
     <Style x:Key="RecitationRow" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
@@ -221,12 +225,13 @@
                                 <Border Background="{StaticResource ArtFill}" />
                                 <c:Icon Data="{StaticResource IconQuran}" Size="22" Foreground="{StaticResource Sky}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock x:Name="Mark" Text="{Binding Mark}" Style="{StaticResource PictureMark}" FontSize="19" />
                                 <Border x:Name="Shade" Background="#99030A12" Opacity="0" />
                                 <c:Icon x:Name="Play" Data="{StaticResource IconPlay}" Filled="True" Size="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
                                 <c:PlayingBars x:Name="Bars" Playing="{Binding Playing}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                             </c:RoundClip>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding LengthText}" FontSize="14" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular"
-                                       TextAlignment="Right" MinWidth="52" VerticalAlignment="Center" />
+                                       TextAlignment="Right" MinWidth="62" VerticalAlignment="Center" />
                             <!-- The Arabic name gives its place to the buttons under the mouse -->
                             <Grid DockPanel.Dock="Right" MinWidth="80" VerticalAlignment="Center">
                                 <TextBlock x:Name="Arabic" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft"
@@ -244,7 +249,7 @@
                                     <c:Icon x:Name="Saved" Data="{StaticResource IconSaved}" Size="14" Foreground="{StaticResource Sky}" Thickness="2.2" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
                                     <c:Ring x:Name="Busy" Share="{Binding Progress}" Width="14" Height="14" Foreground="{StaticResource Sky}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
                                     <c:Icon x:Name="Liked" Data="{StaticResource IconHeart}" Filled="True" Size="13" Foreground="{StaticResource Sky}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
-                                    <TextBlock Text="{Binding Reciter}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Note}" FontSize="14" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                             </StackPanel>
                         </DockPanel>
@@ -266,6 +271,7 @@
                             <Setter TargetName="Buttons" Property="Opacity" Value="1" />
                             <Setter TargetName="Arabic" Property="Opacity" Value="0" />
                             <Setter TargetName="Shade" Property="Opacity" Value="1" />
+                            <Setter TargetName="Mark" Property="Opacity" Value="0" />
                             <Setter TargetName="Play" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -276,6 +282,7 @@
                             <Setter TargetName="Card" Property="Background" Value="#400F87F1" />
                             <Setter TargetName="Arabic" Property="Foreground" Value="White" />
                             <Setter TargetName="Shade" Property="Opacity" Value="1" />
+                            <Setter TargetName="Mark" Property="Opacity" Value="0" />
                             <Setter TargetName="Play" Property="Opacity" Value="0" />
                             <Setter TargetName="Bars" Property="Visibility" Value="Visible" />
                         </DataTrigger>

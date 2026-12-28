@@ -8,6 +8,7 @@ namespace SalahTimes.Controls
     /// <summary>Every animation goes through here: one curve, and none when Windows has animations off.</summary>
     internal static class Motion
     {
+        public const int Leaving = 110;
         public const int Quick = 180;
         public const int Normal = 320;
         public const int Slow = 520;
@@ -16,9 +17,11 @@ namespace SalahTimes.Controls
 
         public static bool Enabled => SystemParameters.ClientAreaAnimation;
 
-        public static void Animate(this IAnimatable target, DependencyProperty property, double to, int ms = Normal, double? from = null, int delay = 0, Action done = null)
+        /// <param name="rate">Frames a second, for small things that move all the time. Without it, as many as the screen shows.</param>
+        public static void Animate(this IAnimatable target, DependencyProperty property, double to, int ms = Normal, double? from = null, int delay = 0, Action done = null, int? rate = null)
         {
             var animation = new DoubleAnimation(to, Length(ms)) { From = from, EasingFunction = Ease, BeginTime = Delay(delay) };
+            if (rate != null) Timeline.SetDesiredFrameRate(animation, rate);
             if (done != null) animation.Completed += (sender, args) => done();
             target.BeginAnimation(property, animation);
         }
@@ -43,8 +46,8 @@ namespace SalahTimes.Controls
         {
             var move = new TranslateTransform();
             element.RenderTransform = move;
-            element.Animate(UIElement.OpacityProperty, 0, Quick, done: done);
-            move.Animate(TranslateTransform.XProperty, x, Quick);
+            element.Animate(UIElement.OpacityProperty, 0, Leaving, done: done);
+            move.Animate(TranslateTransform.XProperty, x, Leaving);
         }
 
         private static Duration Length(int ms) => TimeSpan.FromMilliseconds(Enabled ? ms : 0);

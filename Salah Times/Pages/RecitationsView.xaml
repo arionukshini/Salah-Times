@@ -3,51 +3,44 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:SalahTimes.Controls">
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../Themes/Quran.xaml" />
-                <ResourceDictionary Source="../Themes/Player.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-
-            <!-- Shows only some of the list. The content is the icon. -->
-            <Style x:Key="FilterToggle" TargetType="ToggleButton">
-                <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="Width" Value="44" />
-                <Setter Property="Height" Value="44" />
-                <Setter Property="Margin" Value="0,0,10,8" />
-                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-                <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Grid>
-                                <Border x:Name="Fill" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
-                                <c:Icon x:Name="Icon" Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Size="19" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Grid>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Icon" Property="Foreground" Value="White" />
-                                    <Setter TargetName="Fill" Property="BorderBrush" Value="#800F87F1" />
-                                </Trigger>
-                                <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Icon" Property="Foreground" Value="White" />
-                                    <Setter TargetName="Fill" Property="Background" Value="{StaticResource Accent}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-        </ResourceDictionary>
+        <!-- Shows only some of the list. The content is the icon. -->
+        <Style x:Key="FilterToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Margin" Value="0,0,10,8" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Fill" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                            <c:Icon x:Name="Icon" Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Size="19" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                                <Setter TargetName="Fill" Property="BorderBrush" Value="#800F87F1" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Icon" Property="Foreground" Value="White" />
+                                <Setter TargetName="Fill" Property="Background" Value="{StaticResource Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <DockPanel>
-        <StackPanel x:Name="Head" DockPanel.Dock="Top" MaxWidth="1180" Margin="20,4,20,6">
+        <StackPanel x:Name="Head" DockPanel.Dock="Top" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,6">
             <WrapPanel>
                 <Button x:Name="Back" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
                     <c:Icon Data="{StaticResource IconArrowLeft}" />
                 </Button>
-                <TextBlock Text="{c:Say 'Recitimet', 'Recitations'}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,24,8" />
+                <TextBlock x:Name="Title" Text="{c:Say 'Recitimet', 'Recitations'}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,24,8" />
                 <Grid x:Name="SearchBox" Width="300" Height="44" Margin="0,0,0,8">
                     <Border x:Name="SearchEdge" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
                     <c:Icon Data="{StaticResource IconSearch}" Size="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0" />
@@ -94,7 +87,7 @@
 
         <Grid>
             <c:SmoothScroll x:Name="Scroll">
-                <StackPanel x:Name="Groups" MaxWidth="1180" Margin="20,10,20,24" />
+                <StackPanel x:Name="Groups" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,10,20,24" />
             </c:SmoothScroll>
             <Rectangle Style="{StaticResource ListEdge}" />
             <TextBlock x:Name="Nothing" Foreground="{StaticResource Muted}" TextAlignment="Center" HorizontalAlignment="Center" Margin="20,60" TextWrapping="Wrap" Visibility="Collapsed" />

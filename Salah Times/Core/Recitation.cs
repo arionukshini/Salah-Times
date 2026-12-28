@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows.Media;
 
 namespace SalahTimes.Core
@@ -26,14 +27,9 @@ namespace SalahTimes.Core
         [DataMember(Name = "levels")] public int[] Levels { get; private set; }
     }
 
-    /// <summary>One recording: which surah and verses, by whom, and where the sound is.</summary>
-    public sealed class Recitation : INotifyPropertyChanged
+    /// <summary>One recording: what is recited in it, by whom, and where the sound is.</summary>
+    public abstract class Recitation : INotifyPropertyChanged
     {
-        private static readonly Regex Parts = new Regex(@"^(?:Surah )?(.+?)(?: \(([^()]+)\))?$");
-
-        private RecitationEntry entry;
-        private Words albanian;
-        private Words english;
         private ImageSource thumb;
         private DownloadState download;
         private double progress;
@@ -41,43 +37,60 @@ namespace SalahTimes.Core
         private bool playing;
         private bool favorite;
 
-        internal Recitation(RecitationEntry entry) => Take(entry);
-
         public event PropertyChangedEventHandler PropertyChanged;
 
-        /// <summary>The name of the original file. Favorites and the last one heard are remembered by it.</summary>
-        public string Id => entry.Name;
+        /// <summary>Favorites, downloads and the last one heard are remembered by it.</summary>
+        public abstract string Id { get; }
 
-        public string Name => Shown.Name;
-        public string Detail => Shown.Detail;
-        public string Reciter => IsKnown ? entry.Reciter : Texts.Current.EnglishQuran ? "Unknown Qari" : "Recitues i panjohur";
+        public abstract string Name { get; }
+        public virtual string Detail => "";
+        public abstract string Reciter { get; }
         public string Arabic => Surah?.Arabic ?? "القرآن الكريم";
 
-        /// <summary>The first surah in it, or null when it goes through many.</summary>
-        public Surah Surah { get; private set; }
+        /// <summary>The second line in a list.</summary>
+        public virtual string Note => Reciter;
 
-        public int FirstAyah { get; private set; }
-        public TimeSpan Length => TimeSpan.FromSeconds(entry.Seconds);
-        public string LengthText => Clock(Length);
+        /// <summary>Written on the picture, for those that all have the same one.</summary>
+        public virtual string Mark => "";
+
+        /// <summary>Who has to be named next to the reciter.</summary>
+        public virtual string Credit => "";
+
+        /// <summary>The first surah in it, or null when it goes through many.</summary>
+        public Surah Surah { get; protected set; }
+
+        public int FirstAyah { get; protected set; }
+
+        /// <summary>Zero while nobody knows it.</summary>
+        public abstract TimeSpan Length { get; }
+
+        public string LengthText => Length > TimeSpan.Zero ? Clock(Length) : "";
         public string FullName => Detail.Length == 0 ? Name : $"{Name} ({Detail})";
 
-        /// <summary>How loud each part of it is, from 0 to 1.</summary>
-        public float[] Levels { get; private set; }
+        /// <summary>How loud each part of it is, from 0 to 1. Null when that is not known.</summary>
+        public float[] Levels { get; protected set; }
 
         /// <summary>Everything the search looks through.</summary>
-        internal string SearchText { get; private set; }
+        internal string SearchText { get; set; }
 
-        internal long Bytes => entry.Bytes;
-        internal string Hash => entry.Hash;
-        internal string Audio => entry.Audio;
-        internal string Cover => entry.Cover;
+        /// <summary>How big the file is, or about how big when it has no hash.</summary>
+        internal abstract long Bytes { get; }
+
+        /// <summary>To check a download. Null for files from others, which come without one.</summary>
+        internal virtual string Hash => null;
+
+        /// <summary>Where the sound is on the internet. Null until it was asked for, see <see cref="Find"/>.</summary>
+        internal abstract string Audio { get; }
+
+        /// <summary>Null when it has no cover of its own.</summary>
+        internal virtual string Cover => null;
 
         /// <summary>Where it is once it is downloaded.</summary>
-        internal string SavedPath => Path.Combine(Cloud.Folder, "audio", entry.Hash + ".mp3");
+        internal abstract string SavedPath { get; }
 
-        internal Uri Source => Download == DownloadState.Saved ? new Uri(SavedPath) : Cloud.Link(entry.Audio);
+        internal Uri Source => Download == DownloadState.Saved ? new Uri(SavedPath) : Audio == null ? null : Cloud.Link(Audio);
 
-        public ImageSource Thumb { get => thumb; private set => Set(ref thumb, value, nameof(Thumb)); }
+        public ImageSource Thumb { get => thumb; protected set => Set(ref thumb, value, nameof(Thumb)); }
         public DownloadState Download { get => download; internal set => Set(ref download, value, nameof(Download)); }
 
         /// <summary>How much of it is downloaded, from 0 to 1.</summary>
@@ -87,11 +100,58 @@ namespace SalahTimes.Core
         public bool Playing { get => playing; internal set => Set(ref playing, value, nameof(Playing)); }
         public bool Favorite { get => favorite; internal set => Set(ref favorite, value, nameof(Favorite)); }
 
-        private bool IsKnown => entry.Reciter != "Unknown Qari";
-        private Words Shown => Texts.Current.EnglishQuran ? english : albanian;
-
         internal static string Clock(TimeSpan time) =>
             time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time:mm\\:ss}" : $"{time.Minutes}:{time:ss}";
+
+        /// <summary>The names are in another language now.</summary>
+        internal void Rename() => Tell(null);
+
+        /// <summary>Makes sure that <see cref="Audio"/> is known. False without internet.</summary>
+        internal virtual Task<bool> Find() => Task.FromResult(true);
+
+        /// <summary>The player has opened it and knows how long it really is.</summary>
+        internal virtual void Learn(TimeSpan length) { }
+
+        /// <summary>Reads the small picture for the list. Runs in the background.</summary>
+        internal virtual void LoadThumb() => Thumb = Covers.Thumb(Cover);
+
+        protected void Tell(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+
+        private void Set<T>(ref T field, T value, string name)
+        {
+            if (Equals(field, value)) return;
+            field = value;
+            Tell(name);
+        }
+    }
+
+    /// <summary>One of the hand-picked recordings: which surah and verses, or parts of many.</summary>
+    public sealed class PickedRecitation : Recitation
+    {
+        private static readonly Regex Parts = new Regex(@"^(?:Surah )?(.+?)(?: \(([^()]+)\))?$");
+
+        private RecitationEntry entry;
+        private Words albanian;
+        private Words english;
+
+        internal PickedRecitation(RecitationEntry entry) => Take(entry);
+
+        /// <summary>The name of the original file.</summary>
+        public override string Id => entry.Name;
+
+        public override string Name => Shown.Name;
+        public override string Detail => Shown.Detail;
+        public override string Reciter => IsKnown ? entry.Reciter : Texts.Current.EnglishQuran ? "Unknown Qari" : "Recitues i panjohur";
+        public override TimeSpan Length => TimeSpan.FromSeconds(entry.Seconds);
+
+        internal override long Bytes => entry.Bytes;
+        internal override string Hash => entry.Hash;
+        internal override string Audio => entry.Audio;
+        internal override string Cover => entry.Cover;
+        internal override string SavedPath => Path.Combine(Cloud.Folder, "audio", entry.Hash + ".mp3");
+
+        private bool IsKnown => entry.Reciter != "Unknown Qari";
+        private Words Shown => Texts.Current.EnglishQuran ? english : albanian;
 
         /// <summary>What the newest list says about it.</summary>
         internal void Take(RecitationEntry newest)
@@ -105,12 +165,6 @@ namespace SalahTimes.Core
             if (!sameFile) Download = IsSaved() ? DownloadState.Saved : DownloadState.None;
             Rename();
         }
-
-        /// <summary>The names are in another language now.</summary>
-        internal void Rename() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
-
-        /// <summary>Reads the small picture for the list. Runs in the background.</summary>
-        internal void LoadThumb() => Thumb = Covers.Thumb(Cover);
 
         private bool IsSaved()
         {
@@ -154,13 +208,6 @@ namespace SalahTimes.Core
             Surah surah = Quran.FindSurah(parts.Groups[1].Value);
             string verses = parts.Groups[2].Value;
             return surah == null ? name : verses.Length == 0 ? surah.Albanian : $"{surah.Albanian} ({verses})";
-        }
-
-        private void Set<T>(ref T field, T value, string name)
-        {
-            if (Equals(field, value)) return;
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
         private sealed class Words

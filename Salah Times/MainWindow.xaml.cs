@@ -20,11 +20,15 @@ namespace SalahTimes
 
     public partial class MainWindow : Window
     {
+        private const int Settings = 5; // its place in the menu
+
         private readonly AppSettings settings;
-        private readonly FrameworkElement[] pages = new FrameworkElement[4];
+        private readonly FrameworkElement[] pages = new FrameworkElement[6];
         private readonly DispatcherTimer clock = new DispatcherTimer(DispatcherPriority.Normal);
         private readonly AudioPlayer player = ((App)Application.Current).Player;
+        private readonly ScaleTransform zoom = new ScaleTransform();
         private int current = -1;
+        private bool leaving; // the last page is on its way out
         private MiniPlayer miniPlayer;
         private PlayerPage playerPage;
         private IInputElement focusBefore; // the player was opened
@@ -36,7 +40,7 @@ namespace SalahTimes
             InitializeComponent();
             RestoreSize();
 
-            foreach (string icon in new[] { "IconHome", "IconExtra", "IconQuran", "IconSettings" }) Tabs.Add("", (Geometry)FindResource(icon));
+            foreach (string icon in new[] { "IconHome", "IconExtra", "IconHeadphones", "IconQuran", "IconDua", "IconSettings" }) Tabs.Add("", (Geometry)FindResource(icon));
             NameTabs();
             Tabs.Selected += Open;
 
@@ -44,11 +48,16 @@ namespace SalahTimes
             Cities.SelectedItem = settings.City;
             Cities.SelectionChanged += (sender, args) => SetCity((City)Cities.SelectedItem);
 
-            SizeChanged += (sender, args) => ArrangeBar();
+            Root.LayoutTransform = zoom;
+            Frame.SizeChanged += (sender, args) => Fit(args.NewSize);
             SourceInitialized += (sender, args) => Native.StyleTitleBar(new WindowInteropHelper(this).Handle);
             Loaded += (sender, args) => Tabs.Select(0);
             clock.Tick += (sender, args) => Tick();
-            StateChanged += (sender, args) => Tick();
+            StateChanged += (sender, args) =>
+            {
+                Tick();
+                Settle();
+            };
             player.Changed += ShowMiniPlayer;
             ShowMiniPlayer();
         }
@@ -73,7 +82,7 @@ namespace SalahTimes
             if (city == settings.City) return;
             settings.City = city;
             Cities.SelectedItem = city;
-            (pages[3] as SettingsPage)?.ShowCity();
+            (pages[Settings] as SettingsPage)?.ShowCity();
             ((App)Application.Current).SettingsChanged();
             UpdatePage();
         }
@@ -92,7 +101,7 @@ namespace SalahTimes
         }
 
         private void NameTabs() => Tabs.Rename(
-            Texts.Say("Ballina", "Home"), "Extra", Texts.Say("Kurani", "Quran"), Texts.Say("Cilësimet", "Settings"));
+            Texts.Say("Ballina", "Home"), "Extra", Texts.Say("Recitimet", "Recitations"), Texts.Say("Kurani", "Quran"), "Dua", Texts.Say("Cilësimet", "Settings"));
 
         /// <summary>The big player, over everything else in the window.</summary>
         internal void OpenPlayer()
@@ -157,24 +166,36 @@ namespace SalahTimes
             miniPlayer.Refresh();
         }
 
+        /// <summary>One page goes, and then the next one comes. The two are never seen through each other.</summary>
         private void Open(int index)
         {
             if (index == current) return;
-            FrameworkElement old = current < 0 ? null : pages[current];
             int direction = index > current ? 1 : -1;
-            bool first = current < 0;
+            FrameworkElement old = current < 0 ? null : pages[current];
             current = index;
-
-            FrameworkElement page = pages[index] ?? (pages[index] = CreatePage(index));
-            old?.Leave(-36 * direction, () =>
+            if (old == null)
             {
-                // Unless it was opened again before it was gone.
-                if (pages[current] != old) Pages.Children.Remove(old);
+                ShowPage(0);
+                return;
+            }
+            // Another one was chosen before the last one was gone. It takes the place of that choice.
+            if (leaving) return;
+            leaving = true;
+            old.IsHitTestVisible = false;
+            old.Leave(-24 * direction, () =>
+            {
+                leaving = false;
+                Pages.Children.Remove(old);
+                ShowPage(direction);
             });
-            if (old != null) old.IsHitTestVisible = false;
-            if (!Pages.Children.Contains(page)) Pages.Children.Add(page);
+        }
+
+        private void ShowPage(int direction)
+        {
+            FrameworkElement page = pages[current] ?? (pages[current] = CreatePage(current));
+            Pages.Children.Add(page);
             page.IsHitTestVisible = true;
-            page.Enter(first ? 0 : 36 * direction, 0, ms: Motion.Slow);
+            page.Enter(24 * direction, 0, ms: Motion.Normal);
             Tick();
         }
 
@@ -184,7 +205,9 @@ namespace SalahTimes
             {
                 case 0: return new HomePage();
                 case 1: return new ExtraPage();
-                case 2: return new QuranPage();
+                case 2: return new RecitationsPage();
+                case 3: return new QuranPage();
+                case 4: return new DuaPage();
                 default: return new SettingsPage(settings, SetCity);
             }
         }
@@ -204,13 +227,27 @@ namespace SalahTimes
             if (current >= 0) (pages[current] as IClockPage)?.Update(DateTime.UtcNow, settings.City);
         }
 
-        private void ArrangeBar()
+        private void Fit(Size window)
         {
-            bool small = ActualWidth < 660;
-            Tabs.Compact = ActualWidth < 800;
+            zoom.ScaleX = zoom.ScaleY = Sizes.Zoom(window);
+            ArrangeBar(window.Width / zoom.ScaleX);
+        }
+
+        /// <summary>The window jumps to its new size at once, so what is in it comes in softly.</summary>
+        private void Settle()
+        {
+            if (WindowState == WindowState.Minimized || !IsLoaded) return;
+            Root.Animate(OpacityProperty, 1, Motion.Slow, 0);
+        }
+
+        private void ArrangeBar(double width)
+        {
+            bool small = width < 700;
+            Tabs.Compact = width < 1010;
+            Tabs.PillPadding = width < 540 ? 11 : 16;
             Cities.Compact = small;
             Brand.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
-            BrandName.Visibility = ActualWidth < 980 ? Visibility.Collapsed : Visibility.Visible;
+            BrandName.Visibility = width < 1050 ? Visibility.Collapsed : Visibility.Visible;
             Tabs.HorizontalAlignment = small ? HorizontalAlignment.Left : HorizontalAlignment.Center;
             Bar.Margin = small ? new Thickness(14, 10, 14, 10) : new Thickness(20, 14, 20, 14);
         }

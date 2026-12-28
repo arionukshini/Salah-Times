@@ -1,0 +1,47 @@
+<UserControl x:Class="SalahTimes.Pages.DuaPlanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls">
+    <Grid>
+        <!-- The moments, their times and their duas -->
+        <DockPanel x:Name="Plan">
+            <DockPanel DockPanel.Dock="Top" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,6">
+                <Button x:Name="BackButton" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource FillButton}" Padding="18,0" Margin="14,0,0,8" />
+                <TextBlock Text="{c:Say 'Ndrysho planin', 'Edit the plan'}" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,0,8" />
+            </DockPanel>
+            <Grid>
+                <c:SmoothScroll x:Name="Scroll">
+                    <StackPanel MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,10,20,24">
+                        <c:DuaColumns x:Name="Cards" />
+                        <Button x:Name="AddMoment" Style="{StaticResource FillButton}" Foreground="{StaticResource Sky}" Padding="22,0" Margin="0,18,0,0" HorizontalAlignment="Center" AutomationProperties.Name="{c:Say 'Shto një moment', 'Add a moment'}">
+                            <StackPanel Orientation="Horizontal">
+                                <c:Icon Data="{StaticResource IconPlus}" Size="18" VerticalAlignment="Center" />
+                                <TextBlock Text="{c:Say 'Shto një moment', 'Add a moment'}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </c:SmoothScroll>
+                <Rectangle Style="{StaticResource ListEdge}" />
+            </Grid>
+        </DockPanel>
+
+        <!-- Which duas one moment has -->
+        <DockPanel x:Name="Picker" Visibility="Collapsed">
+            <DockPanel DockPanel.Dock="Top" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,6">
+                <Button x:Name="PickerBack" Style="{StaticResource FillButton}" Width="44" Margin="0,0,14,8" AutomationProperties.Name="{c:Say 'Kthehu', 'Back'}">
+                    <c:Icon Data="{StaticResource IconArrowLeft}" />
+                </Button>
+                <TextBlock x:Name="PickerTitle" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,0,8" />
+            </DockPanel>
+            <Grid>
+                <c:SmoothScroll x:Name="PickerScroll">
+                    <StackPanel x:Name="Choices" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,10,20,24" />
+                </c:SmoothScroll>
+                <Rectangle Style="{StaticResource ListEdge}" />
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>

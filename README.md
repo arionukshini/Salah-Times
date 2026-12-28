@@ -25,7 +25,9 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
 - The app is in Albanian. The surah names are in English, and the prayer names and all other text can be too
-- Built-in recitations by surah or by reciter are coming later
+- On Windows, every surah by 12 reciters too: choose the surah or the reciter first, listen right away or download it
+- On Windows, a Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, and a count of verses, hasanat, pages and time
+- On Windows, 50 duas in six groups with their hadith, and a daily rundown that you arrange yourself, with its own times and a progress bar
 
 ## Download
 
@@ -57,6 +59,8 @@ npx expo run:ios
 
 The prayer times are in `shared/data/prayer-times.json`. They are made from `takvimi.sqlite` with `python tools/build_data.py`.
 
+The text of the Quran is in `shared/data/quran.txt.gz`. It is made from the files of the Tanzil Project with `python tools/build_quran.py`, see the notes in there.
+
 The recitations are hosted on Cloudflare R2, at the address in `shared/data/hosting.json`. To add some, put tagged MP3 files in a folder and run:
 
 ```
@@ -66,4 +70,4 @@ python tools/upload_recitations.py
 
 ## Credits
 
-Prayer times: Takvimi 2026. Fonts: [Geist](https://github.com/vercel/geist-font) and [Amiri](https://github.com/aliftype/amiri), both under the SIL Open Font License. Icons: [Lucide](https://lucide.dev).
+Prayer times: Takvimi 2026. Quran text: [Tanzil Project](https://tanzil.net), CC BY 3.0. Translations, transliteration and the recitations by surah and reciter: [Quran.com](https://quran.com), Quran Foundation. Duas: Sahih al-Bukhari and Sahih Muslim, and one from Sunan Abi Dawud. Fonts: [Geist](https://github.com/vercel/geist-font) and [Amiri and Amiri Quran](https://github.com/aliftype/amiri), all under the SIL Open Font License. Icons: [Lucide](https://lucide.dev).

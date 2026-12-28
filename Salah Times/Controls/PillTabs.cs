@@ -22,6 +22,7 @@ namespace SalahTimes.Controls
         private readonly string group = "pills" + groups++;
         private int selected = -1;
         private bool compact;
+        private double padding = 16;
 
         public PillTabs()
         {
@@ -44,7 +45,17 @@ namespace SalahTimes.Controls
         public event Action<int> Selected;
 
         public double PillHeight { get; set; } = 40;
-        public double PillPadding { get; set; } = 16;
+
+        public double PillPadding
+        {
+            get => padding;
+            set
+            {
+                if (padding == value) return;
+                padding = value;
+                foreach (Item item in items) item.Button.Padding = new Thickness(value, 0, value, 0);
+            }
+        }
 
         /// <summary>Only the chosen pill keeps its label, for small windows.</summary>
         public bool Compact

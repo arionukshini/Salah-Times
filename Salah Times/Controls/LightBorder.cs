@@ -19,6 +19,7 @@ namespace SalahTimes.Controls
 
         private readonly SolidColorBrush line = new SolidColorBrush(Palette.Line);
         private readonly TranslateTransform rise = new TranslateTransform();
+        private bool lit; // since the mouse came for the first time. A long list has no use for a light on every row
 
         public LightBorder()
         {
@@ -34,6 +35,11 @@ namespace SalahTimes.Controls
         {
             base.OnMouseEnter(e);
             Follow(e);
+            if (!lit)
+            {
+                lit = true;
+                InvalidateVisual();
+            }
             light.Animate(Brush.OpacityProperty, 1);
             line.Animate(Palette.Accent.Alpha(0.6));
             if (Lift > 0) rise.Animate(TranslateTransform.YProperty, -Lift);
@@ -56,6 +62,7 @@ namespace SalahTimes.Controls
         protected override void OnRender(DrawingContext context)
         {
             base.OnRender(context);
+            if (!lit) return;
             double radius = Math.Max(0, CornerRadius.TopLeft - 1);
             context.DrawRoundedRectangle(light, null, new Rect(1, 1, Math.Max(0, ActualWidth - 2), Math.Max(0, ActualHeight - 2)), radius, radius);
         }

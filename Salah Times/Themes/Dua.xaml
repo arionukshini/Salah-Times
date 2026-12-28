@@ -1,0 +1,285 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SalahTimes.Controls">
+
+    <!-- One category, like a widget. The same as SectionCard in Quran.xaml, but made for a quarter of the height. -->
+    <Style x:Key="DuaCard" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Note}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <c:RoundClip Radius="28">
+                        <Border Background="{StaticResource ArtFill}" />
+                        <Border x:Name="Blue" Background="{StaticResource ArtHover}" Opacity="0" />
+                        <c:StarArt x:Name="Art" Seed="{Binding Seed}" Margin="-60" Opacity="0.1" RenderTransformOrigin="0.5,0.5">
+                            <c:StarArt.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform />
+                                    <RotateTransform />
+                                </TransformGroup>
+                            </c:StarArt.RenderTransform>
+                        </c:StarArt>
+                        <Border x:Name="Edge" CornerRadius="28" BorderThickness="1" BorderBrush="#3368BCFF" />
+                        <Grid Margin="20,18">
+                            <Border Width="42" Height="42" CornerRadius="14" Background="#1AFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <c:Icon Data="{Binding Icon}" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="Arabic" Text="{Binding Arabic}" FontFamily="{StaticResource Arabic}" FontSize="42" FontWeight="Bold" FlowDirection="RightToLeft"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-30,4,-30" Opacity="0.25">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="Note" Text="{Binding Note}" FontSize="14" Foreground="{StaticResource Sky}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Grid>
+                    </c:RoundClip>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Narrow">
+                            <Setter TargetName="Arabic" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Note" Property="Foreground" Value="White" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="#8068BCFF" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(c:GrowPanel.Grow)" To="1.12" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="0.2" Duration="0:0:0.5" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1.12" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1.12" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="6" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="RenderTransform.X" To="6" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(c:GrowPanel.Grow)" To="1" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="0.1" Duration="0:0:0.5" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="0" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="Opacity" To="0.25" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Arabic" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.5" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- How many days in a row -->
+    <DataTemplate x:Key="DuaStreak">
+        <Border CornerRadius="17" Height="34" Padding="12,0,14,0" Background="#26FFFFFF">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <c:Icon Data="{StaticResource IconStreak}" Size="17" Filled="True" Foreground="{StaticResource Sky}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding}" FontSize="14" FontWeight="Medium" Foreground="White" VerticalAlignment="Center" Margin="7,0,0,0" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- The wide card along the bottom: today's duas -->
+    <Style x:Key="DuaDailyCard" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Note}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <c:RoundClip Radius="28">
+                        <Border Background="{StaticResource ArtFill}" />
+                        <Border x:Name="Blue" Background="{StaticResource ArtHover}" Opacity="0.45" />
+                        <c:StarArt x:Name="Art" Seed="4" Margin="-60" Opacity="0.1" RenderTransformOrigin="0.5,0.5">
+                            <c:StarArt.RenderTransform>
+                                <ScaleTransform />
+                            </c:StarArt.RenderTransform>
+                        </c:StarArt>
+                        <Border x:Name="Edge" CornerRadius="28" BorderThickness="1" BorderBrush="#5968BCFF" />
+                        <!-- Both rows have their own height, because the panel around the cards measures them without one. -->
+                        <Grid Margin="20,18">
+                            <DockPanel Height="48" VerticalAlignment="Top">
+                                <Border Width="42" Height="42" CornerRadius="14" Background="#26FFFFFF">
+                                    <c:Icon Data="{StaticResource IconDaily}" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Grid x:Name="Go" DockPanel.Dock="Right" Width="42" Height="42" Margin="12,0,0,0">
+                                    <Grid.RenderTransform>
+                                        <TranslateTransform />
+                                    </Grid.RenderTransform>
+                                    <Ellipse Stroke="#40FFFFFF" />
+                                    <c:Icon Data="{StaticResource IconArrowRight}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                                <ContentControl x:Name="Streak" DockPanel.Dock="Right" Focusable="False" Content="{Binding Streak}" ContentTemplate="{StaticResource DuaStreak}" VerticalAlignment="Center" />
+                                <StackPanel Margin="14,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Note}" FontSize="14" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Height="20" VerticalAlignment="Bottom">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" FontSize="14" FontWeight="Medium" Typography.NumeralAlignment="Tabular" Margin="16,0,2,0" VerticalAlignment="Center" />
+                                <c:FillBar Height="12" Share="{Binding Share}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Grid>
+                    </c:RoundClip>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Narrow">
+                            <Setter TargetName="Streak" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="#A668BCFF" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.08" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.08" Duration="0:0:1.2" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Go" Storyboard.TargetProperty="RenderTransform.X" To="4" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Blue" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.4" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.8" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="Go" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.4" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Any row that can be clicked: a dua of the day, the head of a moment, a dua to choose -->
+    <Style x:Key="DuaRow" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Back" CornerRadius="16" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{StaticResource AccentSoft}" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Chosen">
+                            <Setter TargetName="Back" Property="Background" Value="#400F87F1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Small round button without a frame, for the rows of the plan -->
+    <Style x:Key="DuaTool" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+
+    <!-- A text field that looks like text until it is used -->
+    <Style x:Key="DuaBox" TargetType="TextBox">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Line" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="Transparent" Background="Transparent">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Line" Property="BorderBrush" Value="#5968BCFF" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Line" Property="BorderBrush" Value="{StaticResource Accent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The big one that says that a dua was said. Its content is drawn by the page, because it fills up. -->
+    <Style x:Key="DuaSay" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Height" Value="60" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="All" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform />
+                        </Grid.RenderTransform>
+                        <ContentPresenter />
+                        <Border x:Name="Light" CornerRadius="30" Background="White" Opacity="0" IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0.1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.98" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.96" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                        <DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

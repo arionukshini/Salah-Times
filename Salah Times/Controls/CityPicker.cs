@@ -25,7 +25,8 @@ namespace SalahTimes.Controls
             menu = (FrameworkElement)GetTemplateChild("PART_Menu");
             ((Popup)GetTemplateChild("PART_Popup")).CustomPopupPlacementCallback = (popup, target, offset) =>
             {
-                double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+                double zoom = PointToScreen(new Point(ActualWidth, 0)).X - PointToScreen(new Point()).X;
+                double scale = zoom / ActualWidth; // the screen and the zoom of a big window
                 var point = new Point(target.Width - popup.Width + ShadowRoom * scale, target.Height + (8 - ShadowRoom) * scale);
                 return new[] { new CustomPopupPlacement(point, PopupPrimaryAxis.None) };
             };

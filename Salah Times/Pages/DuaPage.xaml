@@ -1,0 +1,23 @@
+<UserControl x:Class="SalahTimes.Pages.DuaPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SalahTimes.Controls"
+             xmlns:p="clr-namespace:SalahTimes.Pages">
+    <Grid>
+        <!-- Two columns and four rows, like widgets. The last row is today. -->
+        <c:SmoothScroll x:Name="Home">
+            <Grid MinHeight="{Binding ViewportHeight, ElementName=Home}">
+                <c:GrowPanel x:Name="Rows" Vertical="True" MaxWidth="{x:Static c:Sizes.PageWidth}" MinHeight="520" Margin="20,4,20,24">
+                    <c:GrowPanel />
+                    <c:GrowPanel />
+                    <c:GrowPanel />
+                    <Button x:Name="Daily" Style="{StaticResource DuaDailyCard}" />
+                </c:GrowPanel>
+            </Grid>
+        </c:SmoothScroll>
+
+        <p:DuaCategoryView x:Name="CategoryView" Visibility="Collapsed" />
+        <p:DuaDailyView x:Name="DailyView" Visibility="Collapsed" />
+        <p:DuaPlanView x:Name="PlanView" Visibility="Collapsed" />
+    </Grid>
+</UserControl>

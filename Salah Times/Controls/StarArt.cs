@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -8,6 +9,8 @@ namespace SalahTimes.Controls
     {
         public static readonly DependencyProperty SeedProperty = DependencyProperty.Register(
             nameof(Seed), typeof(int), typeof(StarArt), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        private const double Step = 256;
 
         private static readonly Geometry Tile = MakeTile();
 
@@ -20,6 +23,9 @@ namespace SalahTimes.Controls
 
         /// <summary>Each number gives the pattern another size and angle.</summary>
         public int Seed { get => (int)GetValue(SeedProperty); set => SetValue(SeedProperty, value); }
+
+        /// <summary>Grows in big steps, so a card that slowly gets wider does not draw it anew in every frame.</summary>
+        protected override Size ArrangeOverride(Size final) => new Size(Math.Ceiling(final.Width / Step) * Step, Math.Ceiling(final.Height / Step) * Step);
 
         protected override void OnRender(DrawingContext context)
         {

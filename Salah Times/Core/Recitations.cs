@@ -15,8 +15,7 @@ namespace SalahTimes.Core
     [DataContract]
     internal sealed class RecitationSettings
     {
-        private static readonly string FilePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Salah Times", "recitations.json");
+        private static readonly string FilePath = Folders.File("recitations.json");
 
         [DataMember(Name = "sort")] public RecitationSort Sort;
         [DataMember(Name = "reversed")] public bool Reversed;
@@ -53,16 +52,26 @@ namespace SalahTimes.Core
     {
         private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(30);
 
-        private readonly Dictionary<string, Recitation> known = new Dictionary<string, Recitation>();
+        private readonly Dictionary<string, PickedRecitation> known = new Dictionary<string, PickedRecitation>();
         private DateTime asked;
 
-        public Recitations(RecitationSettings settings) => Settings = settings;
+        public Recitations(RecitationSettings settings)
+        {
+            Settings = settings;
+            Surahs = new SurahLibrary(settings);
+        }
 
         /// <summary>The list came, changed or could not be loaded.</summary>
         public event Action Changed;
 
         public RecitationSettings Settings { get; }
+
+        /// <summary>The hand-picked ones.</summary>
         public Recitation[] Items { get; private set; } = new Recitation[0];
+
+        /// <summary>Whole surahs by the reciters, which come from somewhere else.</summary>
+        public SurahLibrary Surahs { get; }
+
         public bool Loading { get; private set; }
 
         private static string ListPath => Path.Combine(Cloud.Folder, "list.json");
@@ -90,7 +99,7 @@ namespace SalahTimes.Core
         /// <summary>Shows the names in the language that was just chosen.</summary>
         public void Rename()
         {
-            foreach (Recitation item in Items) item.Rename();
+            foreach (Recitation item in Items.Concat(Surahs.Known)) item.Rename();
         }
 
         public void SetFavorite(Recitation item, bool value)
@@ -121,10 +130,10 @@ namespace SalahTimes.Core
         private bool Take(RecitationList list)
         {
             if (list?.Recitations == null || list.Recitations.Length == 0 || list.Version != RecitationList.Known) return false;
-            Items = list.Recitations.Select(entry =>
+            Items = list.Recitations.Select<RecitationEntry, Recitation>(entry =>
             {
-                if (known.TryGetValue(entry.Name, out Recitation item)) item.Take(entry);
-                else known.Add(entry.Name, item = new Recitation(entry));
+                if (known.TryGetValue(entry.Name, out PickedRecitation item)) item.Take(entry);
+                else known.Add(entry.Name, item = new PickedRecitation(entry));
                 item.Favorite = Settings.Favorites.Contains(item.Id);
                 return item;
             }).ToArray();

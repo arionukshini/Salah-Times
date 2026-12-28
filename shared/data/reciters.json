@@ -1,12 +1,14 @@
 [
-  {"id": "alafasy", "name": "Mishary Alafasy", "english": "Mishary Rashid Alafasy", "arabic": "مشاري العفاسي", "country": "Kuvajt", "countryEnglish": "Kuwait"},
-  {"id": "sudais", "name": "Abdurrahman es-Sudejs", "english": "Abdul Rahman Al-Sudais", "arabic": "عبد الرحمن السديس", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
-  {"id": "abdulbasit", "name": "Abdul Basit Abdus-Samed", "english": "Abdul Basit Abdul Samad", "arabic": "عبد الباسط عبد الصمد", "country": "Egjipt", "countryEnglish": "Egypt"},
-  {"id": "husary", "name": "Mahmud Halil el-Husari", "english": "Mahmoud Khalil Al-Husary", "arabic": "محمود خليل الحصري", "country": "Egjipt", "countryEnglish": "Egypt"},
-  {"id": "minshawi", "name": "Muhamed Siddik el-Minshavi", "english": "Mohamed Siddiq Al-Minshawi", "arabic": "محمد صديق المنشاوي", "country": "Egjipt", "countryEnglish": "Egypt"},
-  {"id": "muaiqly", "name": "Maher el-Muajkli", "english": "Maher Al-Muaiqly", "arabic": "ماهر المعيقلي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
-  {"id": "ghamdi", "name": "Saad el-Gamidi", "english": "Saad Al-Ghamdi", "arabic": "سعد الغامدي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
-  {"id": "shuraim", "name": "Saud esh-Shurejm", "english": "Saud Al-Shuraim", "arabic": "سعود الشريم", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
-  {"id": "dosari", "name": "Jasir ed-Dosari", "english": "Yasser Al-Dosari", "arabic": "ياسر الدوسري", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"},
-  {"id": "qatami", "name": "Nasir el-Katami", "english": "Nasser Al-Qatami", "arabic": "ناصر القطامي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia"}
+  {"id": "alafasy", "name": "Mishary Alafasy", "english": "Mishary Rashid Alafasy", "arabic": "مشاري العفاسي", "country": "Kuvajt", "countryEnglish": "Kuwait", "recitation": 7},
+  {"id": "sudais", "name": "Abdurrahman es-Sudejs", "english": "Abdul Rahman Al-Sudais", "arabic": "عبد الرحمن السديس", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "recitation": 3},
+  {"id": "abdulbasit", "name": "Abdul Basit Abdus-Samed", "english": "Abdul Basit Abdul Samad", "arabic": "عبد الباسط عبد الصمد", "country": "Egjipt", "countryEnglish": "Egypt", "recitation": 2},
+  {"id": "husary", "name": "Mahmud Halil el-Husari", "english": "Mahmoud Khalil Al-Husary", "arabic": "محمود خليل الحصري", "country": "Egjipt", "countryEnglish": "Egypt", "recitation": 6},
+  {"id": "minshawi", "name": "Muhamed Siddik el-Minshavi", "english": "Mohamed Siddiq Al-Minshawi", "arabic": "محمد صديق المنشاوي", "country": "Egjipt", "countryEnglish": "Egypt", "recitation": 9},
+  {"id": "muaiqly", "name": "Maher el-Muajkli", "english": "Maher Al-Muaiqly", "arabic": "ماهر المعيقلي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "qari": 159, "folder": "maher_almu3aiqly/year1440/"},
+  {"id": "ghamdi", "name": "Saad el-Gamidi", "english": "Saad Al-Ghamdi", "arabic": "سعد الغامدي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "qari": 13, "folder": "sa3d_al-ghaamidi/complete/"},
+  {"id": "shuraim", "name": "Saud esh-Shurejm", "english": "Saud Al-Shuraim", "arabic": "سعود الشريم", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "recitation": 10},
+  {"id": "dosari", "name": "Jasir ed-Dosari", "english": "Yasser Al-Dosari", "arabic": "ياسر الدوسري", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "recitation": 174},
+  {"id": "qatami", "name": "Nasir el-Katami", "english": "Nasser Al-Qatami", "arabic": "ناصر القطامي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "qari": 104, "folder": "nasser_bin_ali_alqatami/"},
+  {"id": "shatri", "name": "Ebu Bekr esh-Shatri", "english": "Abu Bakr Al-Shatri", "arabic": "أبو بكر الشاطري", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "recitation": 4},
+  {"id": "rifai", "name": "Hani er-Rifai", "english": "Hani Ar-Rifai", "arabic": "هاني الرفاعي", "country": "Arabi Saudite", "countryEnglish": "Saudi Arabia", "recitation": 5}
 ]

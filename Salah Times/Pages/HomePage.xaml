@@ -4,10 +4,10 @@
              xmlns:c="clr-namespace:SalahTimes.Controls">
     <c:SmoothScroll x:Name="Scroll">
         <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
-            <Grid x:Name="Body" MaxWidth="1180" Margin="20,4,20,24">
+            <Grid x:Name="Body" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="0.001*" />
-                    <RowDefinition Height="*" MinHeight="330" MaxHeight="540" />
+                    <RowDefinition Height="*" MinHeight="330" MaxHeight="600" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="0.001*" />
                 </Grid.RowDefinitions>

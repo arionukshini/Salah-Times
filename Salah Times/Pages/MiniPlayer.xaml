@@ -2,10 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:SalahTimes.Controls">
-    <UserControl.Resources>
-        <ResourceDictionary Source="../Themes/Player.xaml" />
-    </UserControl.Resources>
-
     <Border MaxWidth="760" Margin="20,8,20,16" CornerRadius="34" Background="#0B2138" BorderBrush="#660F87F1" BorderThickness="1">
         <Grid>
             <DockPanel Margin="9">
@@ -32,6 +28,7 @@
                         <c:RoundClip Radius="24" Width="48" Height="48">
                             <Border Background="{StaticResource ArtFill}" />
                             <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock Text="{Binding Mark}" Style="{StaticResource PictureMark}" FontSize="16" />
                         </c:RoundClip>
                         <StackPanel Margin="13,0,8,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding FullName}" FontSize="15" FontWeight="Medium" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" />

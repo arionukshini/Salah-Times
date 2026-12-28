@@ -31,7 +31,7 @@
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Themes\logo.png" />
     <Resource Include="..\assets\icon\windows.ico" Link="icon.ico" />
-    <EmbeddedResource Include="..\shared\data\*.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\shared\data\*.json;..\shared\data\*.gz" LogicalName="%(Filename)%(Extension)" />
     <Content Include="..\assets\icon\windows.png" Link="icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

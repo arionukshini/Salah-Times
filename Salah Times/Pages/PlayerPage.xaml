@@ -3,10 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:SalahTimes.Controls"
              Foreground="White" KeyboardNavigation.TabNavigation="Cycle">
-    <UserControl.Resources>
-        <ResourceDictionary Source="../Themes/Player.xaml" />
-    </UserControl.Resources>
-
     <Grid Background="#060D16">
         <!-- The light of the cover. The old one stays below while the new one fades in. -->
         <Image x:Name="OldGlow" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -52,7 +48,10 @@
                                 <c:RoundClip Radius="28">
                                     <Border Background="{StaticResource ArtFill}" />
                                     <c:StarArt Seed="4" Margin="-60" Opacity="0.12" />
-                                    <c:Icon Data="{StaticResource IconQuran}" Size="72" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <c:Icon x:Name="NoCover" Data="{StaticResource IconQuran}" Size="72" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Viewbox x:Name="ReciterBox" StretchDirection="DownOnly" Margin="24,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ReciterArabic" FontFamily="{StaticResource Arabic}" FontSize="54" FontWeight="Bold" FlowDirection="RightToLeft" />
+                                    </Viewbox>
                                     <Image x:Name="OldCover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                                     <Image x:Name="NewCover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                                 </c:RoundClip>
@@ -148,6 +147,7 @@
                                         <c:RoundClip Radius="12" Width="48" Height="48">
                                             <Border Background="{StaticResource ArtFill}" />
                                             <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <TextBlock Text="{Binding Mark}" Style="{StaticResource PictureMark}" FontSize="16" />
                                         </c:RoundClip>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding LengthText}" FontSize="14" Foreground="#B3FFFFFF" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
                                         <StackPanel Margin="14,0" VerticalAlignment="Center">

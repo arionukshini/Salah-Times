@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
+using System.Runtime;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -13,7 +15,14 @@ namespace SalahTimes
         internal const string TrayArgument = "--tray";
         private const string ClosedArgument = "--closed";
         private const string QuitArgument = "--quit";
+#if DEBUG
+        private const string InstanceName = "SalahTimes.3.Debug";
+#else
         private const string InstanceName = "SalahTimes.3";
+#endif
+
+        // Each one uses what is in the ones before it.
+        private static readonly string[] Themes = { "Icons", "Theme", "Player", "Quran", "Reader", "Dua" };
 
         private readonly EventWaitHandle showRequest;
         private readonly EventWaitHandle quitRequest;
@@ -71,6 +80,7 @@ namespace SalahTimes
         [STAThread]
         public static void Main(string[] args)
         {
+            StartFaster();
             using (var mutex = new Mutex(true, InstanceName, out bool first))
             using (var showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show"))
             using (var quitRequest = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Quit"))
@@ -91,6 +101,21 @@ namespace SalahTimes
                 }
                 new App(showRequest, quitRequest).Run();
                 GC.KeepAlive(mutex);
+            }
+        }
+
+        /// <summary>Remembers what the last start needed, and prepares it on the other cores of the processor.</summary>
+        private static void StartFaster()
+        {
+            try
+            {
+                Directory.CreateDirectory(Folders.Data);
+                ProfileOptimization.SetProfileRoot(Folders.Data);
+                ProfileOptimization.StartProfile("startup.profile");
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                // It starts without that too.
             }
         }
 
@@ -170,14 +195,16 @@ namespace SalahTimes
             {
                 if (Resources.MergedDictionaries.Count == 0)
                 {
-                    Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Themes/Theme.xaml") });
+                    foreach (string theme in Themes)
+                    {
+                        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Themes/{theme}.xaml") });
+                    }
                 }
                 window = new MainWindow(settings);
                 window.Closed += (sender, args) => WindowClosed();
                 window.Show();
                 UpdateNext(DateTime.UtcNow);
-                // Downloads that were not finished the last time.
-                if (Downloads.Left == 0 && Recitations.Settings.Downloads.Count > 0) Recitations.Open();
+                Downloads.Resume();
             }
             if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
             window.Activate();

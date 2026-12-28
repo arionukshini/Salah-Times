@@ -50,7 +50,9 @@ namespace SalahTimes.Controls
         {
             int total = Math.Max(0, (int)Math.Ceiling(left.TotalSeconds));
             string text = $"{total / 3600:00}{total / 60 % 60:00}{total % 60:00}";
-            for (int i = 0; i < digits.Length; i++) digits[i].Set(text[i]);
+            // Behind another window nobody sees them roll, and it would cost the battery all day.
+            bool roll = Window.GetWindow(this)?.IsActive == true;
+            for (int i = 0; i < digits.Length; i++) digits[i].Set(text[i], roll);
         }
 
         public void SetSize(double size)
@@ -75,7 +77,7 @@ namespace SalahTimes.Controls
                 Children.Add(shown);
             }
 
-            public void Set(char digit)
+            public void Set(char digit, bool roll)
             {
                 string text = digit.ToString();
                 if (shown.Text == text) return;
@@ -83,8 +85,9 @@ namespace SalahTimes.Controls
                 (shown, spare) = (spare, shown);
                 shown.Text = text;
                 double step = shown.FontSize * 0.24;
-                Roll(shown, first ? 0 : -step, 0, first ? 1 : 0, 1, first ? 0 : 360);
-                Roll(spare, 0, step, 1, 0, first ? 0 : 200);
+                roll &= !first;
+                Roll(shown, roll ? -step : 0, 0, roll ? 0 : 1, 1, roll ? 360 : 0);
+                Roll(spare, 0, step, 1, 0, roll ? 200 : 0);
             }
 
             public void SetSize(double size)
@@ -100,8 +103,8 @@ namespace SalahTimes.Controls
 
             private static void Roll(TextBlock text, double fromY, double toY, double from, double to, int ms)
             {
-                text.Animate(OpacityProperty, to, ms, from);
-                text.RenderTransform.Animate(TranslateTransform.YProperty, toY, ms, fromY);
+                text.Animate(OpacityProperty, to, ms, from, rate: 60);
+                text.RenderTransform.Animate(TranslateTransform.YProperty, toY, ms, fromY, rate: 60);
             }
 
             private static TextBlock Make()

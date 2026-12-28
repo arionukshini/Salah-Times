@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using System.Text;
 
 namespace SalahTimes.Core
 {
@@ -15,6 +16,28 @@ namespace SalahTimes.Core
 
         public static void Write<T>(Stream stream, T value) =>
             new DataContractJsonSerializer(typeof(T), Options).WriteObject(stream, value);
+
+        public static string Text<T>(T value)
+        {
+            using (var stream = new MemoryStream())
+            {
+                Write(stream, value);
+                return Encoding.UTF8.GetString(stream.ToArray());
+            }
+        }
+
+        /// <summary>Null when it is something else.</summary>
+        public static T Parse<T>(string text) where T : class
+        {
+            try
+            {
+                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(text))) return Read<T>(stream);
+            }
+            catch (SerializationException)
+            {
+                return null;
+            }
+        }
 
         /// <summary>Null when the file is missing or damaged.</summary>
         public static T Load<T>(string path) where T : class

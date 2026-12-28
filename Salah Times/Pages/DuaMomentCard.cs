@@ -23,6 +23,7 @@ namespace SalahTimes.Pages
         private readonly TextBlock count = new TextBlock { FontSize = 14, FontWeight = FontWeights.Medium, Foreground = Palette.Muted.Brush(), VerticalAlignment = VerticalAlignment.Center };
         private readonly Icon finished = new Icon { Size = 20, Thickness = 2.4, Foreground = Palette.Sky.Brush(), VerticalAlignment = VerticalAlignment.Center };
         private readonly Border nowMark = new Border { CornerRadius = new CornerRadius(10), Background = Palette.Accent.Brush(), Padding = new Thickness(8, 1, 8, 2), Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        private readonly Icon bell = new Icon { Data = Find("IconBell"), Size = 13, Foreground = Palette.Faint.Brush(), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         private bool isOpen;
 
         public DuaMomentCard(DuaMoment moment, DailyDuas daily)
@@ -63,6 +64,7 @@ namespace SalahTimes.Pages
         public void Show(DuaClock clock, bool isNow, DuaSpot open)
         {
             time.Text = clock.TextOf(Moment);
+            bell.Visibility = Moment.Remind ? Visibility.Visible : Visibility.Collapsed;
             nowMark.Visibility = isNow ? Visibility.Visible : Visibility.Collapsed;
             line.Animate(isNow ? Palette.Accent.Alpha(0.6) : Palette.Line, Motion.Normal);
             int all = 0;
@@ -85,7 +87,7 @@ namespace SalahTimes.Pages
             var name = new TextBlock { Text = Moment.Name, FontSize = 16, FontWeight = FontWeights.Medium, TextTrimming = TextTrimming.CharacterEllipsis };
             DockPanel.SetDock(nowMark, Dock.Right);
             var top = new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { nowMark, name } };
-            var texts = new StackPanel { Margin = new Thickness(13, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Children = { top, time } };
+            var texts = new StackPanel { Margin = new Thickness(13, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Children = { top, new StackPanel { Orientation = Orientation.Horizontal, Children = { time, bell } } } };
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { count, finished, arrow } };
             Typography.SetNumeralAlignment(count, FontNumeralAlignment.Tabular);

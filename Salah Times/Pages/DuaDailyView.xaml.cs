@@ -29,6 +29,7 @@ namespace SalahTimes.Pages
         private DuaSpot open;
         private bool narrow;
         private bool stale = true; // the plan was changed since the list was made
+        private IReadOnlyList<DuaMoment> filled; // the plan the list was made from. Another device can bring a new one
 
         public DuaDailyView()
         {
@@ -68,7 +69,11 @@ namespace SalahTimes.Pages
         /// <summary>Called each time it is opened. It begins with what is due now.</summary>
         internal void Open()
         {
-            if (stale) Fill();
+            if (stale || filled != daily.Moments)
+            {
+                open = null;
+                Fill();
+            }
             DuaMoment now = daily.Now(clock);
             foreach (DuaMomentCard card in cards) card.Open(card.Moment == now, false);
             Choose(daily.Due(clock).FirstOrDefault(), read: false);
@@ -108,11 +113,13 @@ namespace SalahTimes.Pages
         {
             stale = true;
             open = null;
+            if (IsVisible) Open(); // it was changed on another device
         }
 
         private void Fill()
         {
             stale = false;
+            filled = daily.Moments;
             counted.Clear();
             List.Children.Clear();
             cards.Clear();
@@ -184,7 +191,7 @@ namespace SalahTimes.Pages
                 When.Text = dua.When;
                 When.Visibility = dua.When.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
                 Words.Children.RemoveRange(3, Words.Children.Count - 3);
-                Button source = DuaCategoryView.MakeSource(dua);
+                Button source = DuaCard.MakeSource(dua);
                 source.HorizontalAlignment = HorizontalAlignment.Center;
                 source.Margin = new Thickness(8, 12, 0, 0);
                 Words.Children.Add(source);
@@ -227,7 +234,7 @@ namespace SalahTimes.Pages
             SayIcon.Visibility = !done && count > 1 ? Visibility.Collapsed : Visibility.Visible;
             SayText.Text = goOn.IsEnabled ? Texts.Say("U krye", "Done")
                 : done ? Texts.Say("U krye. Vazhdo", "Done. Go on")
-                : count > 1 ? $"{taps} / {count}"
+                : count > 1 ? open.Entry.Dua.Progress(taps)
                 : Texts.Say("E thashë", "I said it");
             AutomationProperties.SetName(Say, SayText.Text);
             double share = done || count == 1 || goOn.IsEnabled ? 1 : (double)taps / count;

@@ -13,25 +13,30 @@ namespace SalahTimes.Core
     internal enum SyncState { Done, Working, Offline, Refused }
 
     /// <summary>
-    /// Keeps the reading of the Quran the same on all devices that share a code, and nothing else of the app. It is
-    /// off until the user turns it on. Everything is saved here first, so it also works without internet and is sent
+    /// Keeps the reading of the Quran and the daily duas the same on all devices that share a code, and nothing else of
+    /// the app. It is off until the user turns it on. Everything is saved here first, so it also works without internet and is sent
     /// later. See server/sync for what the server does with it.
     /// </summary>
-    internal sealed class ReadingSync
+    internal sealed class DeviceSync
     {
         // Without the letters that look like a number: I, L, O and U.
         private const string Signs = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
         private const int CodeLength = 20;
 
-        private static readonly string FilePath = Folders.File("sync.json");
-        private static ReadingSync current;
+        private const string PlanKey = "plan";
 
-        private readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        private static readonly string FilePath = Folders.File("sync.json");
+        private static DeviceSync current;
+
+        private static readonly TimeSpan Moment = TimeSpan.FromSeconds(15);
+        private static readonly TimeSpan AfterTrouble = TimeSpan.FromMinutes(2);
+
+        private readonly DispatcherTimer timer = new DispatcherTimer();
         private readonly Saved saved;
         private bool again; // something changed while it was on its way
         private Task sending = Task.CompletedTask;
 
-        private ReadingSync()
+        private DeviceSync()
         {
             saved = Json.Load<Saved>(FilePath) ?? new Saved();
             timer.Tick += (sender, args) => Go();
@@ -43,7 +48,7 @@ namespace SalahTimes.Core
         /// <summary>Another device has read or changed something.</summary>
         public event Action Arrived;
 
-        public static ReadingSync Current => current ?? (current = new ReadingSync());
+        public static DeviceSync Current => current ?? (current = new DeviceSync());
 
         public bool IsOn => saved.Code != null;
         public SyncState State { get; private set; }
@@ -93,10 +98,16 @@ namespace SalahTimes.Core
             return true;
         }
 
+        /// <summary>The address in the QR code. The code is after the #, so it does not go to the server when it is opened.</summary>
+        public string Address => Cloud.Sync + "join#" + saved.Code;
+
         /// <summary>In a moment, together with what else changes until then.</summary>
-        public void Soon()
+        public void Soon() => Wait(Moment);
+
+        /// <summary>A page is opened that shows what the other devices may have changed in the meantime.</summary>
+        public void Refresh()
         {
-            if (IsOn && !timer.IsEnabled) timer.Start();
+            if (Last is DateTime last && DateTime.UtcNow - last > TimeSpan.FromSeconds(20)) Go();
         }
 
         /// <summary>Now.</summary>
@@ -112,6 +123,13 @@ namespace SalahTimes.Core
         {
             if (timer.IsEnabled) Go();
             return Task.WhenAny(sending, Task.Delay(4000));
+        }
+
+        private void Wait(TimeSpan time)
+        {
+            if (!IsOn || (timer.IsEnabled && timer.Interval <= time)) return;
+            timer.Interval = time;
+            timer.Start();
         }
 
         private void End(bool deleted)
@@ -148,13 +166,16 @@ namespace SalahTimes.Core
                 again = false;
                 string code = saved.Code, today = ReadingLog.Key(ReadingLog.Date);
                 ReaderSettings settings = ReaderSettings.Current;
+                DailyDuas daily = DailyDuas.Current;
+                daily.Turn(DateTime.UtcNow);
                 var question = new Question
                 {
                     Device = saved.Device,
                     Version = saved.Version,
                     Start = saved.Start,
                     Days = ReadingLog.Current.Own(saved.Sent).ToDictionary(day => day.Key, day => day.Value.Copy()),
-                    Values = settings.Stamps.ToDictionary(item => item.Key, item => item.Value)
+                    Duas = daily.Share,
+                    Values = settings.Stamps.Concat(new[] { new KeyValuePair<string, Stamp>(PlanKey, daily.Plan) }).ToDictionary(item => item.Key, item => item.Value)
                 };
                 (HttpStatusCode? status, Answer answer) = await Task.Run(() => Ask("POST", code, question));
                 if (saved.Code != code) // it was turned off in the meantime
@@ -170,6 +191,7 @@ namespace SalahTimes.Core
                 if (status != HttpStatusCode.OK || answer == null)
                 {
                     Show(status == null ? SyncState.Offline : SyncState.Refused);
+                    Wait(AfterTrouble);
                     return;
                 }
                 saved.Version = answer.Version;
@@ -179,7 +201,14 @@ namespace SalahTimes.Core
                 Save();
                 if (answer.Others == null) continue;
                 ReadingLog.Current.SetOthers(answer.Others);
-                settings.Take(answer.Values ?? new Dictionary<string, Stamp>());
+                Dictionary<string, Stamp> values = answer.Values ?? new Dictionary<string, Stamp>();
+                settings.Take(values);
+                values.TryGetValue(PlanKey, out Stamp plan);
+                if (!daily.Take(plan, answer.Duas))
+                {
+                    saved.Version = 0; // so everything is answered again the next time
+                    Save();
+                }
                 Arrived?.Invoke();
             }
             while (again);
@@ -244,6 +273,7 @@ namespace SalahTimes.Core
             [DataMember(Name = "version")] public long Version;
             [DataMember(Name = "start")] public bool Start;
             [DataMember(Name = "days")] public Dictionary<string, ReadingDay> Days;
+            [DataMember(Name = "duas")] public DuaShare Duas;
             [DataMember(Name = "values")] public Dictionary<string, Stamp> Values;
         }
 
@@ -252,6 +282,7 @@ namespace SalahTimes.Core
         {
             [DataMember(Name = "version")] public long Version { get; private set; }
             [DataMember(Name = "others")] public Dictionary<string, ReadingDay> Others { get; private set; }
+            [DataMember(Name = "duas")] public List<DuaShare> Duas { get; private set; }
             [DataMember(Name = "values")] public Dictionary<string, Stamp> Values { get; private set; }
         }
     }

@@ -214,7 +214,7 @@ namespace SalahTimes
         {
             quitting = true;
             window?.Hide();
-            await ReadingSync.Current.Finish();
+            await DeviceSync.Current.Finish();
             Shutdown();
         }
 
@@ -222,7 +222,7 @@ namespace SalahTimes
         {
             window = null;
             settings.Save();
-            await ReadingSync.Current.Finish();
+            await DeviceSync.Current.Finish();
             // It may have been opened again in the meantime.
             if (window == null && !quitting && !(settings.KeepInTray && Busy)) Leave();
         }

@@ -20,7 +20,10 @@ namespace SalahTimes
 
     public partial class MainWindow : Window
     {
-        private const int Settings = 5; // its place in the menu
+        // Their places in the menu.
+        private const int Quran = 3;
+        private const int Dua = 4;
+        private const int Settings = 5;
 
         private readonly AppSettings settings;
         private readonly FrameworkElement[] pages = new FrameworkElement[6];
@@ -53,6 +56,7 @@ namespace SalahTimes
             SourceInitialized += (sender, args) => Native.StyleTitleBar(new WindowInteropHelper(this).Handle);
             Loaded += (sender, args) => Tabs.Select(0);
             clock.Tick += (sender, args) => Tick();
+            Activated += (sender, args) => AskOthers();
             StateChanged += (sender, args) =>
             {
                 Tick();
@@ -166,6 +170,12 @@ namespace SalahTimes
             miniPlayer.Refresh();
         }
 
+        /// <summary>The Quran and the duas may have been read on the phone in the meantime.</summary>
+        private void AskOthers()
+        {
+            if (current == Quran || current == Dua) DeviceSync.Current.Refresh();
+        }
+
         /// <summary>One page goes, and then the next one comes. The two are never seen through each other.</summary>
         private void Open(int index)
         {
@@ -173,6 +183,7 @@ namespace SalahTimes
             int direction = index > current ? 1 : -1;
             FrameworkElement old = current < 0 ? null : pages[current];
             current = index;
+            AskOthers();
             if (old == null)
             {
                 ShowPage(0);
@@ -206,8 +217,8 @@ namespace SalahTimes
                 case 0: return new HomePage();
                 case 1: return new ExtraPage();
                 case 2: return new RecitationsPage();
-                case 3: return new QuranPage();
-                case 4: return new DuaPage();
+                case Quran: return new QuranPage();
+                case Dua: return new DuaPage();
                 default: return new SettingsPage(settings, SetCity);
             }
         }

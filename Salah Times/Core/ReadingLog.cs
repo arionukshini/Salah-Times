@@ -122,7 +122,7 @@ namespace SalahTimes.Core
         public void Save()
         {
             Write();
-            ReadingSync.Current.Soon();
+            DeviceSync.Current.Soon();
         }
 
         /// <summary>What was read on this computer, from this day on.</summary>

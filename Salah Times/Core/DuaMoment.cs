@@ -39,6 +39,7 @@ namespace SalahTimes.Core
         [DataMember(Name = "time")] public DuaTime Time;
         [DataMember(Name = "prayer")] public PrayerId Prayer;
         [DataMember(Name = "minutes")] private int minutes;
+        [DataMember(Name = "remind")] public bool Remind; // a notification when it comes
         [DataMember(Name = "duas")] public List<DuaEntry> Entries { get; private set; }
 
         public DuaMoment(string id, DuaTime time, int minutes, PrayerId prayer = PrayerId.Sabahu)
@@ -178,7 +179,8 @@ namespace SalahTimes.Core
 
         public static string Text(int minutes) => $"{minutes / 60:00}:{minutes % 60:00}";
 
-        private int[] TimesOf(DuaMoment moment)
+        /// <summary>Every time it comes today, in minutes since midnight.</summary>
+        public int[] TimesOf(DuaMoment moment)
         {
             switch (moment.Time)
             {

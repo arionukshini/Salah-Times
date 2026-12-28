@@ -95,7 +95,7 @@ namespace SalahTimes.Core
                 changed = true;
             }
             Json.Save(FilePath, this);
-            if (changed) ReadingSync.Current.Soon();
+            if (changed) DeviceSync.Current.Soon();
         }
 
         /// <summary>Takes what was changed on another device after it was changed here. False when there is nothing.</summary>
@@ -104,7 +104,10 @@ namespace SalahTimes.Core
             bool changed = false;
             foreach (KeyValuePair<string, Stamp> item in newest)
             {
-                if (item.Value?.Value == null || !Stamps.TryGetValue(item.Key, out Stamp own) || own.At >= item.Value.At) continue;
+                if (item.Value?.Value == null || !Stamps.TryGetValue(item.Key, out Stamp own)) continue;
+                // It is the one from here. The server knows the real time better than a clock that is ahead.
+                if (own.Value == item.Value.Value) own.At = item.Value.At;
+                if (own.At >= item.Value.At) continue;
                 string value = item.Value.Value;
                 List<string> marks = value.Split(',').Where(mark => QuranText.Find(mark) != null).ToList();
                 switch (item.Key)

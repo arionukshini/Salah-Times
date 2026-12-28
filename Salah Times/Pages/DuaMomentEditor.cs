@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -129,8 +130,21 @@ namespace SalahTimes.Pages
                 name.Text = Moment.Name; // an empty one gets its first name back
                 daily.Keep();
             });
+            var bell = new ToggleButton { Style = (Style)Application.Current.FindResource("VerseTool"), Content = Find("IconBell"), IsChecked = Moment.Remind, VerticalAlignment = VerticalAlignment.Center };
+            string help = Texts.Say("Njoftim në Windows kur vjen koha", "A Windows notification when it is time");
+            bell.ToolTip = help;
+            AutomationProperties.SetName(bell, $"{help}: {Moment.Name}");
+            bell.Checked += (sender, args) => SetBell(true);
+            bell.Unchecked += (sender, args) => SetBell(false);
             DockPanel.SetDock(remove, Dock.Right);
-            return new DockPanel { Children = { tile, remove, name } };
+            DockPanel.SetDock(bell, Dock.Right);
+            return new DockPanel { Children = { tile, remove, bell, name } };
+
+            void SetBell(bool on)
+            {
+                Moment.Remind = on;
+                daily.Keep();
+            }
         }
 
         private UIElement MakeTime()

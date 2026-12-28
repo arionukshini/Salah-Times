@@ -14,7 +14,7 @@ namespace SalahTimes.Pages
     /// <summary>The same Quran reading on all devices of the user, with a code instead of an account.</summary>
     internal sealed class SyncSection : SettingsSection
     {
-        private readonly ReadingSync sync = ReadingSync.Current;
+        private readonly DeviceSync sync = DeviceSync.Current;
         private TextBlock status;
         private bool on;
         private bool joining;
@@ -51,9 +51,9 @@ namespace SalahTimes.Pages
             StartCard();
             Button start = MakeButton("Ndize", "Turn on");
             start.Click += (sender, args) => sync.TurnOn();
-            AddRow("I njëjti lexim në çdo pajisje", "The same reading on every device",
-                "Vendi i leximit kryesor, ajetet, hasanatet, koha, qëllimi, të shënuarat dhe shkurtoret. Asgjë tjetër nga aplikacioni.",
-                "The place of your main recitation, verses, hasanat, time, goal, bookmarks and shortcuts. Nothing else of the app.", start);
+            AddRow("Kurani dhe duatë, njësoj në çdo pajisje", "Quran and duas, the same on every device",
+                "Leximi kryesor, ajetet, hasanatet, koha, qëllimi, të shënuarat, shkurtoret dhe duatë e ditës. Asgjë tjetër nga aplikacioni.",
+                "The main recitation, verses, hasanat, time, goal, bookmarks, shortcuts and the daily duas. Nothing else of the app.", start);
 
             StartCard();
             AddRow("E ke ndezur në një pajisje tjetër?", "Is it on on another device?", "Shkruaje këtu kodin e saj.", "Type its code here.");
@@ -81,7 +81,7 @@ namespace SalahTimes.Pages
             Add(line);
             Add(problem);
             if (sync.WasDeleted) Tell(Texts.Say("Kodi i mëparshëm u fshi nga një pajisje tjetër.", "The last code was deleted from another device."));
-            Children.Add(MakeNote("Pa llogari dhe pa emër. Në server ruhet vetëm leximi, dhe mund ta fshish kur të duash.", "No account and no name. Only the reading is on the server, and you can delete it at any time."));
+            Children.Add(MakeNote("Pa llogari dhe pa emër. Në server ruhen vetëm këto, dhe mund ta fshish kur të duash.", "No account and no name. Only these are on the server, and you can delete it at any time."));
 
             async Task Join()
             {
@@ -104,9 +104,11 @@ namespace SalahTimes.Pages
 
         private void BuildOn()
         {
-            AddHeading("Kodi yt", "Your code", "Shkruaje te Sinkronizimi në pajisjen tjetër. Kush e ka, e sheh leximin tënd, prandaj mos ia trego askujt.", "Type it in Sync on your other device. Whoever has it sees your reading, so keep it to yourself.");
+            AddHeading("Lidhe një pajisje tjetër", "Connect another device", "Kush e ka këtë kod, e sheh leximin dhe duatë e tua, prandaj mos ia trego askujt.", "Whoever has this code sees your reading and your duas, so keep it to yourself.");
             StartCard();
-            var code = new TextBlock { Text = sync.Code, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 22, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            var qr = new QrView(sync.Address) { Width = 188, Height = 188, Margin = new Thickness(0, 14, 26, 14), VerticalAlignment = VerticalAlignment.Top };
+            Say.Bind(qr, AutomationProperties.NameProperty, "Kodi QR për telefonin", "QR code for your phone");
+            var code = new TextBlock { Text = sync.Code, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 19, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 12) };
             Button copy = MakeButton("Kopjo", "Copy");
             copy.Click += (sender, args) =>
             {
@@ -120,11 +122,15 @@ namespace SalahTimes.Pages
                 };
                 back.Start();
             };
-            var line = new DockPanel { Margin = new Thickness(0, 14, 0, 14) };
-            DockPanel.SetDock(copy, Dock.Right);
-            line.Children.Add(copy);
-            line.Children.Add(code);
-            Add(line);
+            copy.HorizontalAlignment = HorizontalAlignment.Left;
+            var scan = new TextBlock { Style = Find("RowTitle") };
+            Say.Bind(scan, TextBlock.TextProperty, "Skanoje me telefon", "Scan it with your phone");
+            var how = new TextBlock { Style = Find("Note"), Margin = new Thickness(0, 0, 0, 16) };
+            Say.Bind(how, TextBlock.TextProperty, "Hape kamerën e iPhone dhe drejtoje te kodi.", "Open the camera of your iPhone and point it at the code.");
+            var type = new TextBlock { Style = Find("Note") };
+            Say.Bind(type, TextBlock.TextProperty, "Ose shkruaje te Sinkronizimi në pajisjen tjetër:", "Or type it in Sync on the other device:");
+            // Next to each other, or one under the other in a narrow window.
+            Add(new WrapPanel { Children = { qr, new StackPanel { MaxWidth = 330, Margin = new Thickness(0, 14, 0, 14), VerticalAlignment = VerticalAlignment.Center, Children = { scan, how, type, code, copy } } } });
 
             StartCard();
             Button now = MakeButton("Tani", "Now");

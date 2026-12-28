@@ -9,11 +9,13 @@ using SalahTimes.Core;
 
 namespace SalahTimes.Pages
 {
-    /// <summary>The duas: six categories, and the daily rundown along the bottom.</summary>
+    /// <summary>The duas: a search, the categories, and the daily rundown along the bottom.</summary>
     public partial class DuaPage : UserControl, IClockPage
     {
         private readonly DailyDuas daily = DailyDuas.Current;
+        private readonly DuaCardList found = new DuaCardList { Visibility = Visibility.Collapsed };
         private readonly Button[] cards;
+        private int columns;
         private FrameworkElement view;
         private DuaClock clock;
         private string shown; // the minute and the city the clock was made for
@@ -24,8 +26,12 @@ namespace SalahTimes.Pages
             view = Home;
 
             cards = Duas.Categories.Select(MakeCard).ToArray();
-            for (int i = 0; i < cards.Length; i++) ((Panel)Rows.Children[i / 2]).Children.Add(cards[i]);
+            PutInRows(2);
 
+            Body.Children.Add(found);
+            Search.TextChanged += (sender, args) => ShowFound();
+            Search.GotKeyboardFocus += (sender, args) => SearchEdge.BorderBrush = Palette.Accent.Brush();
+            Search.LostKeyboardFocus += (sender, args) => SearchEdge.BorderBrush = Palette.Line.Brush();
             Daily.Click += (sender, args) => Open(DailyView);
             CategoryView.Closed += Back;
             DailyView.Closed += Back;
@@ -59,7 +65,7 @@ namespace SalahTimes.Pages
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
-            if (e.Key != Key.Escape || view == Home) return;
+            if (e.Key != Key.Escape || (view == Home && Search.Text.Length == 0)) return;
             Back();
             e.Handled = true;
         }
@@ -73,10 +79,29 @@ namespace SalahTimes.Pages
         /// <summary>One step: first inside the page that is open, then to the one before it.</summary>
         private void Back()
         {
+            if (view == Home)
+            {
+                Search.Clear();
+                return;
+            }
             if (view == PlanView && PlanView.Back()) return;
             if (view == DailyView && DailyView.Back()) return;
             Open(view == PlanView ? (FrameworkElement)DailyView : Home);
         }
+
+        /// <summary>What was typed is shown in the place of the categories.</summary>
+        private void ShowFound()
+        {
+            Dua[] duas = Duas.Search(Search.Text).ToArray();
+            bool typed = Search.Text.Trim().Length > 0;
+            SearchHint.Visibility = Seen(Search.Text.Length == 0);
+            Categories.Visibility = Seen(!typed);
+            found.Visibility = Seen(duas.Length > 0);
+            Nothing.Visibility = Seen(typed && duas.Length == 0);
+            found.Show(duas);
+        }
+
+        private static Visibility Seen(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
         private void Open(FrameworkElement next)
         {
@@ -129,15 +154,34 @@ namespace SalahTimes.Pages
             Daily.DataContext = new Today(daily, clock);
         }
 
+        /// <summary>The cards stay high enough for an icon with a name under it, or else the page scrolls.</summary>
+        private void PutInRows(int next)
+        {
+            if (next == columns) return;
+            columns = next;
+            foreach (GrowPanel row in Rows.Children.OfType<GrowPanel>().ToArray())
+            {
+                row.Children.Clear();
+                Rows.Children.Remove(row);
+            }
+            for (int i = 0; i < cards.Length; i++)
+            {
+                if (i % columns == 0) Rows.Children.Insert(i / columns, new GrowPanel());
+                ((Panel)Rows.Children[i / columns]).Children.Add(cards[i]);
+            }
+            Rows.MinHeight = Rows.Children.Count * 142;
+        }
+
         private void Arrange(double width)
         {
             bool narrow = width < 700;
+            PutInRows(width < 1040 ? 2 : 4);
             Rows.Gap = narrow ? 10 : 14;
             foreach (GrowPanel row in Rows.Children.OfType<GrowPanel>()) row.Gap = Rows.Gap;
             foreach (Button card in cards.Append(Daily))
             {
                 card.Tag = narrow ? "Narrow" : null;
-                card.FontSize = narrow ? 17 : width < 1200 ? 21 : 24;
+                card.FontSize = narrow ? 17 : width < 1400 ? 20 : 24;
             }
         }
 

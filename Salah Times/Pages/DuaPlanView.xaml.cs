@@ -19,6 +19,7 @@ namespace SalahTimes.Pages
     {
         private readonly DailyDuas daily = DailyDuas.Current;
         private DuaClock clock;
+        private IReadOnlyList<DuaMoment> filled; // the plan the cards were made from
         private int fills;
 
         public DuaPlanView()
@@ -35,6 +36,12 @@ namespace SalahTimes.Pages
                 ShowMoves();
                 card.Enter();
                 card.FocusName();
+            };
+            IsVisibleChanged += (sender, args) =>
+            {
+                daily.Editing = IsVisible;
+                // Another device brought a new plan while another tab was open.
+                if (IsVisible && filled != null && filled != daily.Moments) Open();
             };
             SizeChanged += (sender, args) =>
             {
@@ -80,6 +87,7 @@ namespace SalahTimes.Pages
 
         private void Fill()
         {
+            filled = daily.Moments;
             Cards.Children.Clear();
             foreach (DuaMoment moment in clock.InOrder(daily.Moments)) Cards.Children.Add(MakeCard(moment));
             ShowMoves();

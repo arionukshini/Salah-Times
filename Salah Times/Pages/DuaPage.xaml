@@ -4,17 +4,32 @@
              xmlns:c="clr-namespace:SalahTimes.Controls"
              xmlns:p="clr-namespace:SalahTimes.Pages">
     <Grid>
-        <!-- Two columns and four rows, like widgets. The last row is today. -->
-        <c:SmoothScroll x:Name="Home">
-            <Grid MinHeight="{Binding ViewportHeight, ElementName=Home}">
-                <c:GrowPanel x:Name="Rows" Vertical="True" MaxWidth="{x:Static c:Sizes.PageWidth}" MinHeight="520" Margin="20,4,20,24">
-                    <c:GrowPanel />
-                    <c:GrowPanel />
-                    <c:GrowPanel />
-                    <Button x:Name="Daily" Style="{StaticResource DuaDailyCard}" />
-                </c:GrowPanel>
+        <DockPanel x:Name="Home">
+            <Grid x:Name="SearchBox" DockPanel.Dock="Top" Height="44" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,4,20,12">
+                <Border x:Name="SearchEdge" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                <c:Icon Data="{StaticResource IconSearch}" Size="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0" />
+                <TextBlock x:Name="SearchHint" Text="{c:Say 'Kërko një dua: ushqimi, gjumi, provimi, stresi…', 'Search for a dua: food, sleep, exam, stress…'}" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="46,0,16,0" IsHitTestVisible="False" />
+                <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Sky}" SelectionBrush="{StaticResource Accent}"
+                         VerticalContentAlignment="Center" Margin="44,0,16,0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{c:Say 'Kërko një dua', 'Search for a dua'}">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
             </Grid>
-        </c:SmoothScroll>
+            <Grid x:Name="Body">
+                <!-- Rows of four or two, like widgets. The last row is today. -->
+                <c:SmoothScroll x:Name="Categories">
+                    <Grid MinHeight="{Binding ViewportHeight, ElementName=Categories}">
+                        <c:GrowPanel x:Name="Rows" Vertical="True" MaxWidth="{x:Static c:Sizes.PageWidth}" Margin="20,0,20,24">
+                            <Button x:Name="Daily" Style="{StaticResource DuaDailyCard}" />
+                        </c:GrowPanel>
+                    </Grid>
+                </c:SmoothScroll>
+                <TextBlock x:Name="Nothing" Text="{c:Say 'Nuk u gjet asnjë dua.', 'No dua was found.'}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="20,60" Visibility="Collapsed" />
+            </Grid>
+        </DockPanel>
 
         <p:DuaCategoryView x:Name="CategoryView" Visibility="Collapsed" />
         <p:DuaDailyView x:Name="DailyView" Visibility="Collapsed" />

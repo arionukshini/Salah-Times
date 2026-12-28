@@ -1,4 +1,3 @@
-using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -11,9 +10,8 @@ namespace SalahTimes.Pages
     public partial class QuranPage : UserControl
     {
         private readonly ReadingLog log = ReadingLog.Current;
-        private readonly ReadingSync sync = ReadingSync.Current;
+        private readonly DeviceSync sync = DeviceSync.Current;
         private FrameworkElement view;
-        private Window window;
         private bool readBefore; // today, when this reading began
 
         public QuranPage()
@@ -33,16 +31,10 @@ namespace SalahTimes.Pages
             Options.Closed += () => Show(Reader);
             Loaded += (sender, args) =>
             {
-                window = Window.GetWindow(this);
-                window.Activated += Return;
                 sync.Arrived += ShowArrived;
                 Enter();
             };
-            Unloaded += (sender, args) =>
-            {
-                window.Activated -= Return;
-                sync.Arrived -= ShowArrived;
-            };
+            Unloaded += (sender, args) => sync.Arrived -= ShowArrived;
         }
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -68,13 +60,6 @@ namespace SalahTimes.Pages
                 Home.Enter(ms: Motion.Normal);
             }
             OfflineSurahs.Current.Renew();
-            sync.Go();
-        }
-
-        /// <summary>The user may have read on the phone in the meantime.</summary>
-        private void Return(object sender, EventArgs args)
-        {
-            if (sync.Last is DateTime last && DateTime.UtcNow - last > TimeSpan.FromMinutes(1)) sync.Go();
         }
 
         private void ShowArrived()

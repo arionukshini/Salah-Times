@@ -18,6 +18,17 @@ namespace SalahTimes.Core
         public double Share => Total <= 0 ? 0 : Math.Max(0, Math.Min(1, (double)Done / Total));
     }
 
+    /// <summary>What one device knows about the days: what was said on it today, and the days before.</summary>
+    [DataContract]
+    internal sealed class DuaShare
+    {
+        [DataMember(Name = "day")] public string Day;
+        [DataMember(Name = "done")] public Dictionary<string, int> Said;
+        [DataMember(Name = "run")] public int Run;
+        [DataMember(Name = "runDay")] public string RunDay;
+        [DataMember(Name = "days")] public List<DuaDay> Days;
+    }
+
     /// <summary>One dua at its place in the day.</summary>
     internal sealed class DuaSpot
     {
@@ -35,7 +46,7 @@ namespace SalahTimes.Core
 
     /// <summary>
     /// The daily rundown: the moments the user chose, what was said today, and for how many days in a row
-    /// everything was said. Each day in Kosovo starts empty.
+    /// everything was said. Each day in Kosovo starts empty. With other devices in sync, what was said there counts too.
     /// </summary>
     [DataContract]
     internal sealed class DailyDuas
@@ -47,11 +58,16 @@ namespace SalahTimes.Core
         private static DailyDuas current;
 
         [DataMember(Name = "moments")] private List<DuaMoment> moments;
+        [DataMember(Name = "planned")] private long planned; // when that was, in ms since 1970, or 0 when it is the usual plan
         [DataMember(Name = "day")] private string day;
-        [DataMember(Name = "done")] private Dictionary<string, int> said; // "moment/dua" and how many times today
+        [DataMember(Name = "done")] private Dictionary<string, int> said; // "moment/dua" and how many times today, on this device
         [DataMember(Name = "run")] private int run; // days in a row, up to runDay
         [DataMember(Name = "runDay")] private string runDay; // the last day before today that was complete
         [DataMember(Name = "days")] private List<DuaDay> days; // before today, the oldest first
+        [DataMember(Name = "others")] private List<DuaShare> others; // the other devices
+
+        private bool editing;
+        private bool waiting; // a newer plan came in the meantime
 
         private DailyDuas()
         {
@@ -76,7 +92,29 @@ namespace SalahTimes.Core
         public bool Complete => Today.Complete;
 
         /// <summary>Today counts as soon as it is complete. Until then the days before it still stand.</summary>
-        public int Streak => (runDay == Before(day) ? run : 0) + (Complete ? 1 : 0);
+        public int Streak => (Run.Day == Before(day) ? Run.Days : 0) + (Complete ? 1 : 0);
+
+        /// <summary>The plan is open to be changed, so another one may not come in between. It is asked for again afterwards.</summary>
+        public bool Editing
+        {
+            get => editing;
+            set
+            {
+                if (editing && !value && waiting) DeviceSync.Current.Go();
+                editing = value;
+                waiting = false;
+            }
+        }
+
+        /// <summary>The plan as it is sent to the other devices.</summary>
+        public Stamp Plan => new Stamp { Value = Json.Text(moments), At = planned };
+
+        /// <summary>What this device knows, for the others.</summary>
+        public DuaShare Share => new DuaShare { Day = day, Said = new Dictionary<string, int>(said), Run = run, RunDay = runDay, Days = days.ToList() };
+
+        /// <summary>Days in a row up to a day, from the device that has seen the most of them.</summary>
+        private (int Days, string Day) Run => others.Select(other => (Days: other.Run, Day: other.RunDay)).Concat(new[] { (Days: run, Day: runDay) })
+            .OrderBy(item => item.Day, StringComparer.Ordinal).ThenBy(item => item.Days).Last();
 
         private DuaDay Today => new DuaDay { Day = day, Done = Done, Total = Total };
 
@@ -88,12 +126,16 @@ namespace SalahTimes.Core
             Close(Today);
             day = today;
             said.Clear();
-            Save();
+            Write();
             Changed?.Invoke();
         }
 
-        public int DoneOf(DuaMoment moment, DuaEntry entry) =>
-            said.TryGetValue(Key(moment, entry), out int times) ? Math.Max(0, Math.Min(entry.Times, times)) : 0;
+        public int DoneOf(DuaMoment moment, DuaEntry entry)
+        {
+            string key = Key(moment, entry);
+            said.TryGetValue(key, out int times);
+            return Math.Max(0, Math.Min(entry.Times, times + SaidElsewhere(key)));
+        }
 
         public int DoneIn(DuaMoment moment) => moment.Entries.Sum(entry => DoneOf(moment, entry));
 
@@ -127,9 +169,7 @@ namespace SalahTimes.Core
         /// <summary>One more time, or with -1 one time less.</summary>
         public void Say(DuaMoment moment, DuaEntry entry, int more = 1)
         {
-            int times = Math.Max(0, Math.Min(entry.Times, DoneOf(moment, entry) + more));
-            if (times == 0) said.Remove(Key(moment, entry));
-            else said[Key(moment, entry)] = times;
+            Set(Key(moment, entry), Math.Max(0, Math.Min(entry.Times, DoneOf(moment, entry) + more)));
             Save();
             Changed?.Invoke();
         }
@@ -142,7 +182,8 @@ namespace SalahTimes.Core
             {
                 DateTime date = today.AddDays(-back);
                 string name = date.ToString(DayFormat, CultureInfo.InvariantCulture);
-                yield return new KeyValuePair<DateTime, DuaDay>(date, back == 0 ? Today : days.LastOrDefault(item => item.Day == name) ?? new DuaDay());
+                yield return new KeyValuePair<DateTime, DuaDay>(date, back == 0 ? Today
+                    : others.SelectMany(other => other.Days).Concat(days).Where(item => item.Day == name).OrderBy(item => item.Share).LastOrDefault() ?? new DuaDay());
             }
         }
 
@@ -194,7 +235,7 @@ namespace SalahTimes.Core
             // It may be there already.
             to.Entries.RemoveAll(other => other.Dua == entry.Dua);
             to.Entries.Insert(Math.Max(0, Math.Min(to.Entries.Count, place)), entry);
-            if (times > 0) said[Key(to, entry)] = times;
+            Set(Key(to, entry), times);
             Keep();
         }
 
@@ -208,11 +249,45 @@ namespace SalahTimes.Core
         /// <summary>The plan was changed: saves it and tells the pages.</summary>
         public void Keep()
         {
+            planned = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             Save();
             PlanChanged?.Invoke();
         }
 
-        private void Save() => Json.Save(FilePath, this);
+        /// <summary>What the other devices have said, and their plan when it is newer. False when the plan has to wait.</summary>
+        public bool Take(Stamp plan, List<DuaShare> newest)
+        {
+            others = Repair(newest);
+            List<DuaMoment> next = plan?.At > planned ? Json.Parse<List<DuaMoment>>(plan.Value) : null;
+            if (next != null && !Editing)
+            {
+                moments = Repair(next);
+                planned = plan.At;
+            }
+            Write();
+            if (next != null && !Editing) PlanChanged?.Invoke();
+            Changed?.Invoke();
+            waiting = next != null && Editing;
+            return !waiting;
+        }
+
+        private void Save()
+        {
+            Write();
+            DeviceSync.Current.Soon();
+        }
+
+        private void Write() => Json.Save(FilePath, this);
+
+        private int SaidElsewhere(string key) => others.Where(other => other.Day == day).Sum(other => other.Said.TryGetValue(key, out int times) ? times : 0);
+
+        /// <summary>So many times on all devices together. Below zero here when something is taken back that was said elsewhere.</summary>
+        private void Set(string key, int times)
+        {
+            int own = times - SaidElsewhere(key);
+            if (own == 0) said.Remove(key);
+            else said[key] = own;
+        }
 
         /// <summary>Puts a day into the history, and counts it when it was complete.</summary>
         private void Close(DuaDay last)
@@ -220,7 +295,7 @@ namespace SalahTimes.Core
             if (Read(last.Day) == null) return;
             if (last.Complete)
             {
-                run = (runDay == Before(last.Day) ? run : 0) + 1;
+                run = (Run.Day == Before(last.Day) ? Run.Days : 0) + 1;
                 runDay = last.Day;
             }
             days.RemoveAll(item => item.Day == last.Day);
@@ -240,18 +315,34 @@ namespace SalahTimes.Core
         {
             DailyDuas daily = Json.Load<DailyDuas>(FilePath);
             if (daily?.moments == null) return new DailyDuas();
-            daily.moments = daily.moments.Where(moment => moment?.Repair() == true).GroupBy(moment => moment.Id).Select(same => same.First()).ToList();
+            daily.moments = Repair(daily.moments);
             daily.said = daily.said ?? new Dictionary<string, int>();
-            daily.days = (daily.days ?? new List<DuaDay>()).Where(item => Read(item?.Day) != null).ToList();
+            daily.days = Repair(daily.days);
             daily.run = Math.Max(0, daily.run);
+            daily.others = Repair(daily.others);
+            // Before there was a sync nobody wrote down when the plan was made. It counts more than the usual one.
+            if (daily.planned == 0 && Json.Text(daily.moments) != Json.Text(MakeDefault())) daily.planned = 1;
             return daily;
         }
+
+        private static List<DuaMoment> Repair(List<DuaMoment> moments) =>
+            moments.Where(moment => moment?.Repair() == true).GroupBy(moment => moment.Id).Select(same => same.First()).ToList();
+
+        private static List<DuaDay> Repair(List<DuaDay> days) => (days ?? new List<DuaDay>()).Where(item => Read(item?.Day) != null).ToList();
+
+        private static List<DuaShare> Repair(List<DuaShare> shares) => (shares ?? new List<DuaShare>()).Where(share => share != null).Select(share =>
+        {
+            share.Said = share.Said ?? new Dictionary<string, int>();
+            share.Days = Repair(share.Days);
+            return share;
+        }).ToList();
 
         [OnDeserializing]
         private void SetEmpty(StreamingContext context)
         {
             said = new Dictionary<string, int>();
             days = new List<DuaDay>();
+            others = new List<DuaShare>();
         }
 
         private static string UsualMoment(Dua dua)
@@ -262,7 +353,9 @@ namespace SalahTimes.Core
                 case "night": return "evening";
                 case "prayer": return "prayer";
                 case "sleep": return "sleep";
-                case "dhikr": return "dhikr";
+                case "dhikr":
+                case "hardship":
+                case "quran": return "dhikr";
                 default: return "leaving";
             }
         }

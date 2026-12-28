@@ -5,7 +5,7 @@ using System.Windows.Threading;
 
 namespace SalahTimes.Core
 {
-    /// <summary>Waits for the next prayer and says when a notification is due.</summary>
+    /// <summary>Waits for the next prayer or dua and says when a notification is due.</summary>
     internal sealed class Reminders
     {
         // After the laptop wakes up, something older than this is no longer worth showing.
@@ -30,7 +30,8 @@ namespace SalahTimes.Core
         public void Check()
         {
             DateTime now = DateTime.UtcNow;
-            List<Reminder> all = Plan(now, settings);
+            DailyDuas.Current.Turn(now);
+            List<Reminder> all = Plan(now, settings).Concat(PlanDuas(now, settings.City, DailyDuas.Current)).ToList();
             foreach (Reminder reminder in all.Where(item => item.Due > checkedUntil && item.Due <= now && now - item.Due < TooLate))
             {
                 notify(reminder.Title, reminder.Text);
@@ -65,6 +66,24 @@ namespace SalahTimes.Core
                 }
             }
             return reminders;
+        }
+
+        /// <summary>The moments with a bell, when something in them was not said yet.</summary>
+        internal static IEnumerable<Reminder> PlanDuas(DateTime now, City city, DailyDuas daily)
+        {
+            DateTime local = PrayerTimes.Local(now), midnight = now - local.TimeOfDay;
+            var clock = new DuaClock(now, city);
+            foreach (DuaMoment moment in daily.Moments.Where(moment => moment.Remind))
+            {
+                int[] times = clock.TimesOf(moment);
+                for (int i = 0; i < times.Length; i++)
+                {
+                    double part = (double)(i + 1) / times.Length;
+                    string[] left = moment.Entries.Where(entry => daily.DoneOf(moment, entry) < (int)Math.Ceiling(entry.Times * part)).Select(entry => entry.Dua.Name).ToArray();
+                    if (left.Length == 0) continue;
+                    yield return new Reminder { Due = midnight.AddMinutes(times[i]), Title = moment.Name, Text = string.Join(", ", left.Take(3)) + (left.Length > 3 ? "…" : "") };
+                }
+            }
         }
 
         internal sealed class Reminder

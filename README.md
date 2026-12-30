@@ -24,11 +24,11 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - On Windows it keeps running next to the clock after the window is closed
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
-- The app is in Albanian or English, on Windows also in English with Fajr, Dhuhr and Asr. The surah names are in English
+- The app is in Albanian, in English, or in English with Fajr, Dhuhr and Asr. The surah names are in English
 - On Windows, every surah by 12 reciters too: choose the surah or the reciter first, listen right away or download it
-- On Windows, a Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, bookmarks, and a count of verses, hasanat, pages and time. The main recitation keeps its own place, so any other surah can be read in between. Any surah can be downloaded to read and hear it without internet
-- The Quran reading and the daily duas can be kept in sync between devices with a QR code or a typed one, without an account. It is off until you turn it on, and so far only the Windows app has it
-- On Windows, 81 duas in eight groups from sahih hadiths and the Quran, with a search and a counter, and a daily plan that you arrange yourself, with its own times, reminders and a progress bar
+- A Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, bookmarks, and a count of verses, hasanat, pages and time. The main recitation keeps its own place, so any other surah can be read in between. On Windows any surah can be downloaded to read and hear it without internet
+- The Quran reading and the daily duas can be kept in sync between devices with a QR code or a typed one, without an account. It is off until you turn it on
+- 81 duas in eight groups from sahih hadiths and the Quran, with a search and a counter, and a daily plan that you arrange yourself, with its own times, reminders and a progress bar
 
 ## Download
 

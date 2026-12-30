@@ -132,6 +132,8 @@ export function whenTaken(listener: () => void) {
 export function giveWay() {
   if (!opened) return;
   keepPlace();
+  // The verse takes its place in the player. To stop it first would turn the sound of the phone off and on again.
+  opened = false;
   rest(position());
 }
 

@@ -57,6 +57,7 @@ export function QuranHome() {
         placeholder={say('Surja ose ajeti, p.sh. 2:255', 'Surah or verse, like 2:255')}
         cancelButtonText={say('Anulo', 'Cancel')}
         autoCapitalize="none"
+        hideWhenScrolling={false}
         onChangeText={(event) => setSearch(event.nativeEvent.text)}
         onSearchButtonPress={() => places[0] && searching && open(places[0])}
       />

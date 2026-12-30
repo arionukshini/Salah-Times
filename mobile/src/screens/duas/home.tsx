@@ -34,6 +34,7 @@ export function Duas() {
         placeholder={say('Kërko: ushqimi, gjumi, stresi…', 'Search: food, sleep, stress…')}
         cancelButtonText={say('Anulo', 'Cancel')}
         autoCapitalize="none"
+        hideWhenScrolling={false}
         onChangeText={(event) => setSearch(event.nativeEvent.text)}
       />
       <FlatList

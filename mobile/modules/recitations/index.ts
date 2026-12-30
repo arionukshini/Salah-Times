@@ -1,6 +1,6 @@
 import { NativeModule, requireNativeModule } from 'expo';
 
-export type Track = { id: string; url: string; title: string; artist: string; album: string; cover: string; seconds: number };
+export type Track = { id: string; url: string; title: string; artist: string; album: string; cover: string; /** Zero when it is not known. */ seconds: number };
 export type PlayerState = { id: string; playing: boolean; loading: boolean; failed: boolean; position: number; rate: number };
 export type PlayerOptions = { rate: number; repeatOne: boolean; sleepAt: number; sleepAtEnd: boolean };
 
@@ -11,6 +11,8 @@ export type RecitationsEvents = {
   onMoved: (event: { id: string }) => void;
   /** Pressed on the lock screen or on headphones. */
   onButton: (event: { name: 'next' | 'previous' }) => void;
+  /** It was heard to its end, and nothing comes after it. */
+  onEnded: (event: { id: string }) => void;
   onSlept: () => void;
   onNetwork: (event: { online: boolean }) => void;
   onProgress: (event: { hash: string; bytes: number }) => void;

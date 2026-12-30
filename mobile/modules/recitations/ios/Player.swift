@@ -108,8 +108,8 @@ final class Player {
   }
 
   func seek(to seconds: Double) {
-    guard let track else { return }
-    let place = max(0, min(seconds, track.seconds - 0.5))
+    guard track != nil else { return }
+    let place = max(0, min(seconds, length - 0.5))
     heard = place
     target = place
     if item?.status == .readyToPlay { goToTarget() }
@@ -148,6 +148,13 @@ final class Player {
     guard let item, item.status == .readyToPlay, !broken else { return heard }
     let seconds = item.currentTime().seconds
     return seconds.isFinite ? seconds : heard
+  }
+
+  /// In seconds. A single verse does not say how long it is before it is loaded.
+  private var length: Double {
+    guard let track, track.seconds <= 0 else { return track?.seconds ?? 0 }
+    let seconds = item?.duration.seconds ?? 0
+    return seconds.isFinite ? seconds : 0
   }
 
   private func makeItem(_ track: Track) -> AVPlayerItem? {
@@ -281,6 +288,7 @@ final class Player {
     } else {
       stopPlaying()
       seek(to: 0)
+      if let track { send?("onEnded", ["id": track.id]) }
     }
   }
 
@@ -458,7 +466,7 @@ final class Player {
       MPMediaItemPropertyTitle: track.title,
       MPMediaItemPropertyArtist: track.artist,
       MPMediaItemPropertyAlbumTitle: track.album,
-      MPMediaItemPropertyPlaybackDuration: track.seconds,
+      MPMediaItemPropertyPlaybackDuration: length,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: place,
       MPNowPlayingInfoPropertyPlaybackRate: isMoving ? Double(player.rate) : 0.0,
       MPNowPlayingInfoPropertyDefaultPlaybackRate: options.rate,

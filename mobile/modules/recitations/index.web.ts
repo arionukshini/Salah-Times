@@ -49,6 +49,7 @@ if (audio) {
       wanted = false;
       audio.currentTime = 0;
       tell();
+      if (track) send('onEnded', { id: track.id });
     }
   });
   setInterval(() => wanted && tell(), 1000);

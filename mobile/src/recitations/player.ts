@@ -36,6 +36,7 @@ let opened = false; // the sound is loaded, and not only shown as the last one
 let heard = { seconds: 0, at: 0, rate: 0 };
 let kept = 0;
 let started = false;
+let onTaken = () => {};
 
 /** Where it is right now, in seconds. */
 export function position() {
@@ -71,7 +72,11 @@ export function startPlayer() {
     sendNext();
     keepPlace();
   });
-  Native.addListener('onButton', ({ name }) => (name === 'next' ? next() : previous()));
+  Native.addListener('onButton', ({ name }) => {
+    if (!opened) return; // it was for a verse of the Quran
+    if (name === 'next') next();
+    else previous();
+  });
   Native.addListener('onSlept', () => player.set({ sleep: 0 }));
   Native.addListener('onSaved', ({ hash }) => {
     if (player.get().following?.hash === hash) sendNext();
@@ -116,6 +121,18 @@ export function restore() {
   if (player.get().current || !item) return;
   line(items, item);
   rest(lastSeconds);
+}
+
+/** Called when a recitation takes the player, which a verse of the Quran may be using. */
+export function whenTaken(listener: () => void) {
+  onTaken = listener;
+}
+
+/** The player is needed for a verse of the Quran. It stays here, to go on later. */
+export function giveWay() {
+  if (!opened) return;
+  keepPlace();
+  rest(position());
 }
 
 /** Plays one, and then the others of the list it was chosen from. */
@@ -164,11 +181,11 @@ export function seek(seconds: number) {
 
 export function stop() {
   keepPlace();
+  const mine = opened;
   opened = false;
   list = queue = [];
   player.set(NOTHING);
-  sendOptions();
-  void Native.stop();
+  if (mine) void Native.stop();
 }
 
 export function toggleShuffle() {
@@ -236,6 +253,7 @@ function go(index: number) {
 function open(seconds: number, playing: boolean) {
   const { current } = player.get();
   if (!current) return;
+  if (!opened) onTaken();
   opened = true;
   heard = { seconds, at: Date.now(), rate: 0 };
   player.set({ playing, loading: playing, failed: false });
@@ -259,6 +277,7 @@ function sendNext() {
 }
 
 function sendOptions() {
+  if (!opened) return; // they are sent when it opens
   let { sleep } = player.get();
   if (sleep > 0 && sleep <= Date.now()) player.set({ sleep: (sleep = 0) });
   const { speed, repeat } = remembered.get();

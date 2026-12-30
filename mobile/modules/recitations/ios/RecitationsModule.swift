@@ -36,7 +36,7 @@ public class RecitationsModule: Module {
   public func definition() -> ModuleDefinition {
     Name("Recitations")
 
-    Events("onState", "onMoved", "onButton", "onSlept", "onNetwork", "onProgress", "onSaved", "onLost")
+    Events("onState", "onMoved", "onEnded", "onButton", "onSlept", "onNetwork", "onProgress", "onSaved", "onLost")
 
     Constant("folder") {
       Folder.root.absoluteString

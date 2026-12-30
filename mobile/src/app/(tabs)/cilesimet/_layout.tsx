@@ -11,6 +11,11 @@ export default function Layout() {
   return (
     <TabStack>
       <Stack.Screen name="index" options={{ title: say('Cilësimet', 'Settings'), headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="njoftimet" options={{ title: say('Njoftimet', 'Notifications') }} />
+      <Stack.Screen name="qyteti" options={{ title: say('Qyteti', 'City') }} />
+      <Stack.Screen name="gjuha" options={{ title: say('Gjuha', 'Language') }} />
+      <Stack.Screen name="shkarkimet" options={{ title: say('Shkarkimet', 'Downloads') }} />
+      <Stack.Screen name="rreth" options={{ title: say('Rreth aplikacionit', 'About the app') }} />
       <Stack.Screen name="qellimi" options={{ title: say('Leximi', 'Reading') }} />
       <Stack.Screen name="recituesi" options={{ title: say('Recituesi', 'Reciter') }} />
       <Stack.Screen name="perkthimi" options={{ title: say('Përkthimi', 'Translation') }} />

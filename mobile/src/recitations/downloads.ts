@@ -24,6 +24,14 @@ export function useDownload(item: Recitation): Download | undefined {
   return useStore(downloads, ({ files }) => files[item.hash]);
 }
 
+/** How many are on the phone, and the space they take. */
+export function useSaved() {
+  const files = useStore(downloads, (value) => value.files);
+  const items = useStore(recitations, (list) => list.items);
+  const saved = items.filter((item) => files[item.hash]?.state === 'saved');
+  return { count: saved.length, bytes: saved.reduce((sum, item) => sum + item.bytes, 0) };
+}
+
 export const isSaved = (item: Recitation) => downloads.get().files[item.hash]?.state === 'saved';
 
 const isOnTheWay = (item: Recitation) => {

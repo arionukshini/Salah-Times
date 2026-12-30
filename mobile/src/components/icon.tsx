@@ -67,6 +67,9 @@ const ICONS = {
   undo: ['arrow.uturn.backward', 'undo'],
   allDone: ['checkmark.circle', 'done_all'],
   more: ['ellipsis', 'more_horiz'],
+  globe: ['globe', 'language'],
+  storage: ['arrow.down.circle.fill', 'download_for_offline'],
+  info: ['info.circle.fill', 'info'],
   sync: ['arrow.triangle.2.circlepath', 'sync'],
   gear: ['gearshape', 'settings'],
 } as const satisfies Record<string, readonly [Names['ios'], Names['web']]>;

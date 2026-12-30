@@ -11,13 +11,18 @@ export type Settings = {
   notifyAtTime: boolean;
   notifyBefore: boolean;
   beforeMinutes: number;
-  /** Surahs and reciters: "Surah Al-Kahf" and not "El-Kehf". */
-  englishQuran: boolean;
-  /** "Fajr" and not "Sabahu". */
-  englishPrayers: boolean;
-  /** Everything that is not a name. */
+  /** The language of the app. The names of the surahs and the reciters are always in English. */
   englishText: boolean;
+  /** "Fajr" and not "Sabahu". Only together with the English texts. */
+  englishPrayers: boolean;
 };
+
+/** The one choice of a language that there is. */
+export const LANGUAGES = [
+  { name: 'Shqip', prayers: 'Sabahu, Dreka, Ikindia…', englishText: false, englishPrayers: false },
+  { name: 'English', prayers: 'Sabahu, Dreka, Ikindia…', englishText: true, englishPrayers: false },
+  { name: 'English', prayers: 'Fajr, Dhuhr, Asr…', englishText: true, englishPrayers: true },
+];
 
 const KEY = 'settings';
 const store = createStore(load());
@@ -40,11 +45,12 @@ function load(): Settings {
     notifyAtTime: true,
     notifyBefore: false,
     beforeMinutes: 10,
-    englishQuran: true,
-    englishPrayers: false,
     englishText: false,
+    englishPrayers: false,
   };
-  const saved = recall(KEY, defaults);
+  const { city, notifyAtTime, notifyBefore, beforeMinutes, englishText, englishPrayers } = recall(KEY, defaults);
+  // Before there was one choice, the prayers could be in English on their own.
+  const saved = { city, notifyAtTime, notifyBefore, beforeMinutes, englishText, englishPrayers: englishText && englishPrayers };
   if (!CITIES.some((city) => city.name === saved.city)) saved.city = DEFAULT_CITY;
   if (!LEAD_TIMES.includes(saved.beforeMinutes)) saved.beforeMinutes = defaults.beforeMinutes;
   return saved;

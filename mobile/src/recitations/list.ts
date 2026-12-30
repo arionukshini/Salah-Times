@@ -22,13 +22,13 @@ type Entry = {
   levels: number[];
 };
 
-type Words = { name: string; detail: string };
-
 export type Recitation = Omit<Entry, 'name' | 'title'> & {
   /** The name of the original file. Favorites and the last one heard are remembered by it. */
   id: string;
-  english: Words;
-  albanian: Words;
+  /** "Surah Al-Ahzab", and what stands behind it: "63–73" or "3 surahs". */
+  name: string;
+  detail: string;
+  detailAlbanian: string;
   /** The first verse in it. */
   ayah: number;
   /** Everything the search looks through. */
@@ -141,39 +141,27 @@ export function sorted(items: Recitation[], sort: Sort, reversed: boolean) {
   });
 }
 
-/** The titles are in English, "Surah Al-Ahzab (63-73)". In Albanian that is "El-Ahzab (63–73)". */
+/** The titles are in English, like "Surah Al-Ahzab (63-73)". */
 function describe({ name: id, title, ...entry }: Entry): Recitation {
-  const words = namesOf(title.replace(/(\d)-(?=\d)/g, '$1–'), entry.surah);
-  return { ...entry, ...words, id, search: plain(`${title} ${words.albanian.name} ${entry.reciter}`) };
+  const words = wordsOf(title.replace(/(\d)-(?=\d)/g, '$1–'), entry.surah);
+  return { ...entry, ...words, id, search: plain(`${title} ${inAlbanian(title)} ${entry.reciter}`) };
 }
 
-function namesOf(title: string, number: number | null): Pick<Recitation, 'english' | 'albanian' | 'ayah'> {
-  const names = title.split('&').map((part) => part.trim());
-  if (names.length > 1) {
-    return { english: { name: title, detail: '' }, albanian: { name: names.map(inAlbanian).join(' & '), detail: '' }, ayah: 0 };
-  }
-  const surah = number === null ? undefined : surahs[number - 1];
+function wordsOf(title: string, surah: number | null): Pick<Recitation, 'name' | 'detail' | 'detailAlbanian' | 'ayah'> {
+  const whole = { name: title, detail: '', detailAlbanian: '', ayah: 0 };
   const detail = /\(([^()]+)\)$/.exec(title)?.[1] ?? '';
-  const name = detail ? title.slice(0, -detail.length - 3) : title;
-  if (!surah) {
+  if (detail === '' || title.includes('&')) return whole;
+  const name = title.slice(0, -detail.length - 3);
+  if (surah === null) {
     const count = detail.startsWith('Surahs ') ? detail.split(',').length : 0;
-    const whole = { name: title, detail: '' };
-    return {
-      english: count > 0 ? { name, detail: `${count} surahs` } : whole,
-      albanian: count > 0 ? { name: 'Përmbledhje', detail: `${count} sure` } : whole,
-      ayah: 0,
-    };
+    return count > 0 ? { name, detail: `${count} surahs`, detailAlbanian: `${count} sure`, ayah: 0 } : whole;
   }
-  return {
-    english: { name, detail },
-    albanian: { name: surah.name, detail: detail.replace('Version', 'versioni').replace('Maqams', 'makame') },
-    ayah: Number(/^\d+/.exec(detail)?.[0] ?? 0),
-  };
+  const detailAlbanian = detail.replace('Version', 'versioni').replace('Maqams', 'makame');
+  return { name, detail, detailAlbanian, ayah: Number(/^\d+/.exec(detail)?.[0] ?? 0) };
 }
 
-function inAlbanian(name: string) {
-  const [, english, verses] = /^(?:Surah )?(.+?)(?: \(([^()]+)\))?$/.exec(name) ?? [];
-  const surah = english && surahs.find((item) => plain(item.english) === plain(english));
-  if (!surah) return name;
-  return verses ? `${surah.name} (${verses})` : surah.name;
+/** The surahs in a title as they are called in Albanian, for the search. */
+function inAlbanian(title: string) {
+  const names = title.split('&').map((part) => plain(part.replace(/\([^()]*\)/g, '').replace(/^\s*Surah /, '')));
+  return names.map((name) => surahs.find((item) => plain(item.english) === name)?.name ?? '').join(' ');
 }

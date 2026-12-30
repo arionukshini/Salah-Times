@@ -6,23 +6,23 @@ import type { Recitation } from '@/recitations/list';
 
 export type Surah = (typeof surahs)[number];
 
-/** The app is in Albanian, and each part of it can be switched to English on its own. */
+/** The app is in Albanian or in English. The names of the surahs and the reciters are always in English. */
 export function textsFor(settings: Settings) {
   const say = (albanian: string, english: string) => (settings.englishText ? english : albanian);
-  const quran = (albanian: string, english: string) => (settings.englishQuran ? english : albanian);
   return {
     say,
-    surah: (surah: Surah) => quran(surah.name, `Surah ${surah.english}`),
+    surah: (surah: Surah) => `Surah ${surah.english}`,
     surahNote: (surah: Surah) =>
       say(`${surah.ayahs} ajete, ${surah.place}`, `${surah.ayahs} ayahs, ${surah.place === 'Mekë' ? 'Mecca' : 'Medina'}`),
-    reciter: (reciter: Reciter) => quran(reciter.name, reciter.english),
+    reciter: (reciter: Reciter) => reciter.english,
     country: (reciter: Reciter) => say(reciter.country, reciter.countryEnglish),
     recitation(item: Recitation) {
-      const { name, detail } = settings.englishQuran ? item.english : item.albanian;
-      const reciter = item.reciter === 'Unknown Qari' ? quran('Recitues i panjohur', 'Unknown Qari') : item.reciter;
+      const { name } = item;
+      const detail = say(item.detailAlbanian, item.detail);
+      const reciter = item.reciter === 'Unknown Qari' ? say('Recitues i panjohur', 'Unknown Qari') : item.reciter;
       return { name, detail, full: detail ? `${name} (${detail})` : name, reciter };
     },
-    album: quran('Kurani', 'Quran'),
+    album: say('Kurani', 'Quran'),
   };
 }
 

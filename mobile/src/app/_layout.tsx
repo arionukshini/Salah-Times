@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { finishSync, refreshSync, startSync } from '@/device-sync';
+import { daily } from '@/duas/daily';
 import { getSettings, onSettingsChange } from '@/hooks/use-settings';
 import { cleanUp } from '@/quran/translations';
 import { resumeDownloads, startDownloads } from '@/recitations/downloads';
@@ -30,6 +31,7 @@ export default function Layout() {
     startSync();
     startListening();
     const stop = onSettingsChange(() => void syncReminders());
+    const stopDuas = followDuas();
     const app = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void syncReminders();
@@ -41,6 +43,7 @@ export default function Layout() {
     });
     return () => {
       stop();
+      stopDuas();
       app.remove();
     };
   }, []);
@@ -52,10 +55,24 @@ export default function Layout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="luajtesi" options={{ presentation: 'modal' }} dangerouslySingular />
         <Stack.Screen name="lexo" dangerouslySingular />
+        <Stack.Screen name="duaja" dangerouslySingular />
         <Stack.Screen name="leximi" options={{ presentation: 'modal' }} dangerouslySingular />
       </Stack>
     </ThemeProvider>
   );
+}
+
+/** What was said needs no reminder any more, and the plan may have other ones. */
+function followDuas() {
+  let timer: ReturnType<typeof setTimeout>;
+  const hasBell = () => daily.get().moments.some(({ remind }) => remind);
+  let had = hasBell();
+  return daily.follow(() => {
+    if (!had && !hasBell()) return;
+    had = hasBell();
+    clearTimeout(timer);
+    timer = setTimeout(() => void syncReminders(), 1500);
+  });
 }
 
 async function start() {

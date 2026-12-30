@@ -22,7 +22,7 @@ export const juzPlaces = ({ say }: Texts): Place[] =>
   Array.from({ length: JUZS }, (_, index) => {
     const verse = startOfJuz(index + 1);
     const name = `${say('Xhuzi', 'Juz')} ${index + 1}`;
-    return { id: `juz ${index + 1}`, number: index + 1, name, note: verseText(verse), arabic: verse.surah.arabic, verse, search: plain(name) };
+    return { id: `juz ${index + 1}`, number: index + 1, name, note: verseText(verse), arabic: verse.surah.arabic, verse, search: `xhuzi${index + 1} juz${index + 1}` };
   });
 
 export const savedPlaces = (marks: string[], { say }: Texts): Place[] =>

@@ -8,6 +8,7 @@ const TABS = [
   ['(ballina)', '/', 'Ballina'],
   ['extra', '/extra', 'Extra'],
   ['kurani', '/kurani', 'Kurani'],
+  ['duate', '/duate', 'Duatë'],
   ['cilesimet', '/cilesimet', 'Cilësimet'],
 ] as const;
 

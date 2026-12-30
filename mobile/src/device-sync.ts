@@ -4,6 +4,7 @@ import { getRandomBytes } from 'expo-crypto';
 
 import hosting from '@shared/data/hosting.json';
 
+import { duaShare, planStamp, takeDuas, turnDay, whenDuasChange, type DuaShare } from '@/duas/daily';
 import { sharedStamps, takeStamps, whenSharedChanges, type Stamp } from '@/quran/reader-settings';
 import { followPlace } from '@/quran/reading';
 import { dayKey, readingLog, setOthers, whenRead, type Days } from '@/quran/reading-log';
@@ -43,7 +44,7 @@ const OLD = 20_000;
 const OFF: Saved = { code: '', device: '', start: false, sent: '', last: 0 };
 
 /**
- * Keeps the reading of the Quran the same on all devices that share a code, and nothing else of the app. It is off until
+ * Keeps the reading of the Quran and the daily duas the same on all devices that share a code, and nothing else of the app. It is off until
  * the user turns it on. Everything is saved here first, so it also works without internet and is sent later.
  * See server/sync for what the server does with it.
  */
@@ -57,6 +58,7 @@ let due = 0;
 export function startSync() {
   whenSharedChanges(syncSoon);
   whenRead(syncSoon);
+  whenDuasChange(syncSoon);
   syncNow();
 }
 
@@ -153,10 +155,11 @@ async function send() {
   deviceSync.set({ state: 'working' });
   do {
     again = false;
+    turnDay();
     const { code, device, start, sent } = deviceSync.get();
     const today = dayKey();
     const days = Object.fromEntries(Object.entries(readingLog.get().days).filter(([day]) => day >= sent));
-    const { status, answer } = await ask('POST', code, { device, version, start, days, values: sharedStamps() });
+    const { status, answer } = await ask('POST', code, { device, version, start, days, duas: duaShare(), values: { ...sharedStamps(), plan: planStamp() } });
     if (deviceSync.get().code !== code) {
       // It was turned off in the meantime.
       deviceSync.set({ state: 'done' });
@@ -176,6 +179,8 @@ async function send() {
     if (answer.others) {
       setOthers(answer.others);
       takeStamps(answer.values ?? {});
+      // When the plan has to wait, everything is answered again the next time.
+      if (!takeDuas(answer.values?.plan, answer.duas ?? [])) version = 0;
       followPlace();
     }
   } while (again);
@@ -188,7 +193,7 @@ function save(change: Partial<Saved>) {
   localStorage.setItem(KEY, JSON.stringify({ code, device, start, sent, last }));
 }
 
-type Answer = { version: number; others?: Days; values?: Record<string, Stamp> };
+type Answer = { version: number; others?: Days; duas?: DuaShare[]; values?: Record<string, Stamp> };
 
 /** What the server says, or the status 0 when it cannot be reached. */
 async function ask(method: 'POST' | 'DELETE', code: string, question?: object): Promise<{ status: number; answer?: Answer }> {

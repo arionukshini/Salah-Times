@@ -4,6 +4,7 @@ import * as TaskManager from 'expo-task-manager';
 
 import { around, clockIn } from '@shared/prayer';
 
+import { daily, turnDay } from '@/duas/daily';
 import { getSettings } from '@/hooks/use-settings';
 import { planReminders } from '@/plan';
 import { texts } from '@/texts';
@@ -51,7 +52,8 @@ export function syncReminders(): Promise<void> {
   running = running.catch(() => {}).then(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     if ((await getPermission()) !== 'granted') return;
-    for (const { at, title, body } of planReminders(Date.now(), getSettings(), MOST)) {
+    turnDay();
+    for (const { at, title, body } of planReminders(Date.now(), getSettings(), daily.get(), MOST)) {
       await Notifications.scheduleNotificationAsync({
         content: { title, body, sound: 'default' },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },

@@ -15,7 +15,7 @@ export function TranslationPart() {
       <Card>
         <SwitchRow
           title={say('Shfaq transliterimin', 'Show the transliteration')}
-          note={say('Si lexohet arabishtja, me shkronja latine.', 'How the Arabic is read, in Latin letters.')}
+          note={say('Si lexohet arabishtja, me shkronja latine. Edhe te duatë.', 'How the Arabic is read, in Latin letters. In the duas too.')}
           value={transliteration}
           onChange={(value) => saveReader({ transliteration: value })}
         />

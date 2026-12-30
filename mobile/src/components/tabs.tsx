@@ -30,6 +30,10 @@ export function AppTabs() {
           <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} />
           <NativeTabs.Trigger.Label>{say('Kurani', 'Quran')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="duate">
+          <NativeTabs.Trigger.Icon sf={{ default: 'hands.sparkles', selected: 'hands.sparkles.fill' }} />
+          <NativeTabs.Trigger.Label>{say('Duatë', 'Duas')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="cilesimet">
           <NativeTabs.Trigger.Icon sf={{ default: 'gearshape', selected: 'gearshape.fill' }} />
           <NativeTabs.Trigger.Label>{say('Cilësimet', 'Settings')}</NativeTabs.Trigger.Label>

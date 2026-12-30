@@ -1,5 +1,7 @@
 import { clockIn, ofPrayer, prayersFor } from '@shared/prayer';
 
+import { doneOf, duaOf, type Daily } from '@/duas/daily';
+import { atMinute, clockOf, nameOf, timesOf } from '@/duas/moments';
 import type { Settings } from '@/hooks/use-settings';
 import { textsFor } from '@/texts';
 
@@ -9,9 +11,9 @@ const MINUTE = 60_000;
 const DAY = 86_400_000;
 
 /** The next reminders, at most `limit`. The last one asks to open the app, which plans the next ones. */
-export function planReminders(now: number, settings: Settings, limit: number): Reminder[] {
+export function planReminders(now: number, settings: Settings, daily: Daily, limit: number): Reminder[] {
   const reminders: Reminder[] = [];
-  if (!settings.notifyAtTime && !settings.notifyBefore) return reminders;
+  if (!settings.notifyAtTime && !settings.notifyBefore && !daily.moments.some(({ remind, duas }) => remind && duas.length > 0)) return reminders;
   const { say } = textsFor(settings);
   const { beforeMinutes } = settings;
 
@@ -30,8 +32,9 @@ export function planReminders(now: number, settings: Settings, limit: number): R
         reminders.push({ at: prayer.at, title, body: place });
       }
     }
+    reminders.push(...duaReminders(now, settings, daily, day));
     // Times that already passed today do not count.
-    while (reminders.length > 0 && reminders[0].at <= now) reminders.shift();
+    if (day === 0) reminders.splice(0, reminders.length, ...reminders.filter(({ at }) => at > now));
     if (day > limit) break;
   }
 
@@ -41,8 +44,23 @@ export function planReminders(now: number, settings: Settings, limit: number): R
     planned.push({
       at: last.at + 30 * MINUTE,
       title: say('Hape Salah Times', 'Open Salah Times'),
-      body: say('Që njoftimet e namazit të vazhdojnë edhe ditët në vijim.', 'So that the prayer notifications go on in the next days too.'),
+      body: say('Që njoftimet të vazhdojnë edhe ditët në vijim.', 'So that the notifications go on in the next days too.'),
     });
   }
   return planned;
+}
+
+/** The moments with a bell, when something in them was not said yet. On the days to come that is everything. */
+function duaReminders(now: number, settings: Settings, daily: Daily, day: number): Reminder[] {
+  const clock = clockOf(now, settings.city, day);
+  return daily.moments
+    .filter(({ remind }) => remind)
+    .flatMap((moment) =>
+      timesOf(moment, clock).flatMap((time, index, all) => {
+        const left = moment.duas.filter((entry) => (day === 0 ? doneOf(daily, moment, entry) : 0) < Math.ceil((entry.times * (index + 1)) / all.length));
+        if (left.length === 0) return [];
+        const names = left.slice(0, 3).map((entry) => (settings.englishText ? duaOf(entry).english : duaOf(entry).name));
+        return [{ at: atMinute(now, day, time), title: nameOf(moment, settings), body: names.join(', ') + (left.length > 3 ? '…' : '') }];
+      }),
+    );
 }

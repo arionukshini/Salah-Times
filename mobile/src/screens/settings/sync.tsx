@@ -67,7 +67,7 @@ function NotConnected() {
   return (
     <>
       <Text style={{ fontSize: 16, color: colors.muted, paddingHorizontal: 4 }}>
-        {say('Leximi i Kuranit bëhet i njëjtë në telefon dhe në laptop.', 'Your Quran reading becomes the same on your phone and your laptop.')}
+        {say('Leximi i Kuranit dhe duatë e ditës bëhen të njëjta në telefon dhe në laptop.', 'Your Quran reading and daily duas become the same on your phone and your laptop.')}
       </Text>
       <Card title={say('E ke ndezur në laptop?', 'Is it on on your laptop?')}>
         <View style={{ padding: 16, gap: 12 }}>
@@ -146,7 +146,7 @@ function Connected({ fresh }: { fresh: boolean }) {
       </Card>
       <Card
         title={say('Lidhe një pajisje tjetër', 'Connect another device')}
-        note={say('Kush e ka këtë kod, e sheh leximin tënd, prandaj mos ia trego askujt.', 'Whoever has this code sees your reading, so keep it to yourself.')}>
+        note={say('Kush e ka këtë kod, e sheh leximin dhe duatë e tua, prandaj mos ia trego askujt.', 'Whoever has this code sees your reading and your duas, so keep it to yourself.')}>
         <View style={{ padding: 16, gap: 12 }}>
           <Text style={{ fontSize: 15, color: colors.muted }}>{say('Shkruaje këtë kod te Sinkronizimi në pajisjen tjetër:', 'Type this code in Sync on the other device:')}</Text>
           <Text selectable maxFontSizeMultiplier={1} adjustsFontSizeToFit numberOfLines={1} style={[CODE, { fontSize: 19, fontWeight: '600', textAlign: 'center' }]}>{codeText(code)}</Text>

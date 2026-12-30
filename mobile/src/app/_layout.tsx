@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { finishSync, refreshSync, startSync } from '@/device-sync';
 import { getSettings, onSettingsChange } from '@/hooks/use-settings';
 import { cleanUp } from '@/quran/translations';
 import { resumeDownloads, startDownloads } from '@/recitations/downloads';
@@ -26,11 +27,17 @@ export default function Layout() {
   useEffect(() => {
     void start();
     cleanUp();
+    startSync();
     startListening();
     const stop = onSettingsChange(() => void syncReminders());
     const app = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void syncReminders();
-      else keepPlace();
+      if (state === 'active') {
+        void syncReminders();
+        refreshSync();
+      } else {
+        keepPlace();
+        finishSync();
+      }
     });
     return () => {
       stop();

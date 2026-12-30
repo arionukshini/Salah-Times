@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
@@ -12,6 +12,7 @@ import { Press } from '@/components/press';
 import { Segments } from '@/components/segments';
 import { StarArt } from '@/components/star-art';
 import { Text } from '@/components/text';
+import { refreshSync } from '@/device-sync';
 import { useNow } from '@/hooks/use-now';
 import { daysText, hasanatText, shortText, surahText, timeText, versesText } from '@/quran/labels';
 import { juzPlaces, savedPlaces, searchPlaces, surahPlaces, type Place } from '@/quran/places';
@@ -45,6 +46,7 @@ export function QuranHome() {
 
   // So the first verse is there as soon as the reader opens.
   useEffect(() => void openText(), []);
+  useFocusEffect(useCallback(() => refreshSync(), []));
 
   const open = (item: Place) => read(item.verse.mark);
 

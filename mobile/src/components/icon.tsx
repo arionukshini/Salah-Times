@@ -58,6 +58,7 @@ const ICONS = {
   speaker: ['speaker.wave.2.fill', 'volume_up'],
   reciter: ['person.wave.2', 'record_voice_over'],
   goOn: ['forward.end.fill', 'skip_next'],
+  sync: ['arrow.triangle.2.circlepath', 'sync'],
   gear: ['gearshape', 'settings'],
 } as const satisfies Record<string, readonly [Names['ios'], Names['web']]>;
 

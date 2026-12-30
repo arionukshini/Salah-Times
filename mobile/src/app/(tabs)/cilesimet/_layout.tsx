@@ -14,6 +14,7 @@ export default function Layout() {
       <Stack.Screen name="qellimi" options={{ title: say('Leximi', 'Reading') }} />
       <Stack.Screen name="recituesi" options={{ title: say('Recituesi', 'Reciter') }} />
       <Stack.Screen name="perkthimi" options={{ title: say('Përkthimi', 'Translation') }} />
+      <Stack.Screen name="sinkronizimi" options={{ title: say('Sinkronizimi', 'Sync') }} />
       <Stack.Screen name="teksti" options={{ title: say('Madhësia e tekstit', 'Text size') }} />
     </TabStack>
   );

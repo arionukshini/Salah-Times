@@ -87,6 +87,13 @@ export function jumpTo(verse: Verse) {
   voice.hush();
 }
 
+/** The main recitation went on on another device, right before it was opened here. */
+export function followPlace() {
+  const { open, main, verses, verse } = reading.get();
+  const place = placeOf(readerSettings.get());
+  if (open && main && verses === 0 && !voice.voice.get().playing && place.index !== verse.index) show(place, 0);
+}
+
 /** False when nothing was read, so there is nothing to look back at. */
 export function finish() {
   if (reading.get().verses === 0) return false;

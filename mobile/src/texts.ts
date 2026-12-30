@@ -26,6 +26,8 @@ export function textsFor(settings: Settings) {
   };
 }
 
+export type Texts = ReturnType<typeof textsFor>;
+
 export const useTexts = () => textsFor(useSettings());
 export const texts = () => textsFor(getSettings());
 

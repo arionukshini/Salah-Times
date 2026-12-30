@@ -12,4 +12,7 @@ export const colors = {
   line: 'rgba(104, 188, 255, 0.12)',
 } as const;
 
+/** For names and titles. */
 export const ARABIC = 'Amiri-Bold';
+/** For the text of the Quran, with all of its signs. */
+export const MUSHAF = 'AmiriQuran-Regular';

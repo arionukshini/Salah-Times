@@ -16,6 +16,7 @@ import { choose } from '@/choose';
 import { deleteAll, downloads } from '@/recitations/downloads';
 import { recitations } from '@/recitations/list';
 import { askPermission, getPermission, syncReminders, testReminder, type Permission } from '@/reminders';
+import { ReadingRows } from '@/screens/settings/reading-rows';
 import { useStore } from '@/store';
 import { size, useTexts } from '@/texts';
 import { colors } from '@/theme';
@@ -79,6 +80,8 @@ export function SettingsScreen() {
         )}
       </Group>
 
+      <ReadingRows folder="/cilesimet" />
+
       <Saved />
 
       <Group title={say('Gjuha', 'Language')} icon="language">
@@ -120,7 +123,9 @@ export function SettingsScreen() {
       </Group>
 
       <Text style={{ fontSize: 14, lineHeight: 21, color: colors.faint, textAlign: 'center', paddingTop: 8 }}>
-        {say('Burimi: Takvimi 2026, fq. 6.', 'Source: Takvimi 2026, page 6.')}
+        {say('Kohët: Takvimi 2026, fq. 6.', 'Times: Takvimi 2026, page 6.')}
+        {'\n'}{say('Teksti i Kuranit: Tanzil Project, tanzil.net.', 'Quran text: Tanzil Project, tanzil.net.')}
+        {'\n'}{say('Përkthimet dhe zëri i ajeteve: Quran.com.', 'Translations and audio of the verses: Quran.com.')}
         {'\n'}Salah Times {Constants.expoConfig?.version}
       </Text>
     </Screen>

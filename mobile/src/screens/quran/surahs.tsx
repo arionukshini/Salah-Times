@@ -1,16 +1,15 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList } from 'react-native';
 
 import { RECITERS } from '@shared/reciters';
 import surahs from '@shared/data/surahs.json';
 
-import { Press } from '@/components/press';
-import { StarNumber } from '@/components/star-number';
+import { PlaceRow } from '@/components/place-row';
 import { Text } from '@/components/text';
 import { usePlayerRoom } from '@/components/mini-player';
 import { plain, useTexts, type Surah } from '@/texts';
-import { ARABIC, colors } from '@/theme';
+import { colors } from '@/theme';
 
 /** All surahs. Opened from a reciter it already knows who recites. */
 export function Surahs() {
@@ -56,33 +55,7 @@ export function Surahs() {
 
 function SurahRow({ surah, onPress }: { surah: Surah; onPress: () => void }) {
   const texts = useTexts();
-  const name = texts.surah(surah);
-  const note = texts.surahNote(surah);
-  return (
-    <Press
-      onPress={onPress}
-      accessibilityLabel={`${surah.number}, ${name}, ${note}`}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingLeft: 10,
-        paddingRight: 16,
-        minHeight: 64,
-        borderRadius: 18,
-        borderCurve: 'continuous',
-        borderWidth: 1,
-        borderColor: colors.line,
-        backgroundColor: colors.panel,
-      }}>
-      <StarNumber value={surah.number} />
-      <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600' }}>{name}</Text>
-        <Text numberOfLines={1} style={{ fontSize: 14, color: colors.faint }}>{note}</Text>
-      </View>
-      <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: ARABIC, fontSize: 21, lineHeight: 36, color: colors.sky }}>{surah.arabic}</Text>
-    </Press>
-  );
+  return <PlaceRow number={surah.number} name={texts.surah(surah)} note={texts.surahNote(surah)} arabic={surah.arabic} onPress={onPress} />;
 }
 
 function matches(surah: Surah, search: string) {

@@ -5,11 +5,12 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { getSettings, onSettingsChange } from '@/hooks/use-settings';
+import { cleanUp } from '@/quran/translations';
 import { resumeDownloads, startDownloads } from '@/recitations/downloads';
 import { openList, recitations } from '@/recitations/list';
 import { keepPlace, restore, startPlayer } from '@/recitations/player';
 import { askPermission, getPermission, keepPlanned, syncReminders } from '@/reminders';
-import { ARABIC, colors } from '@/theme';
+import { ARABIC, colors, MUSHAF } from '@/theme';
 
 const theme = {
   ...DarkTheme,
@@ -20,10 +21,11 @@ const theme = {
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function Layout() {
-  useFonts({ [ARABIC]: require('../../assets/Amiri-Bold.ttf') });
+  useFonts({ [ARABIC]: require('../../assets/Amiri-Bold.ttf'), [MUSHAF]: require('../../assets/AmiriQuran-Regular.ttf') });
 
   useEffect(() => {
     void start();
+    cleanUp();
     startListening();
     const stop = onSettingsChange(() => void syncReminders());
     const app = AppState.addEventListener('change', (state) => {
@@ -42,6 +44,8 @@ export default function Layout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.night } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="luajtesi" options={{ presentation: 'modal' }} dangerouslySingular />
+        <Stack.Screen name="lexo" dangerouslySingular />
+        <Stack.Screen name="leximi" options={{ presentation: 'modal' }} dangerouslySingular />
       </Stack>
     </ThemeProvider>
   );

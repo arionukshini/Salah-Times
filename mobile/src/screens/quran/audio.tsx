@@ -12,7 +12,8 @@ import { Text } from '@/components/text';
 import { useTexts } from '@/texts';
 import { ARABIC, colors } from '@/theme';
 
-export function Quran() {
+/** The recitations to listen to, chosen in one of three ways. */
+export function Audio() {
   const router = useRouter();
   const { say } = useTexts();
   return (

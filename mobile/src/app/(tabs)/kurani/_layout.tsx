@@ -12,6 +12,15 @@ export default function Layout() {
   return (
     <TabStack>
       <Stack.Screen name="index" options={{ title: say('Kurani', 'Quran'), headerLargeTitleEnabled: true }} />
+      <Stack.Screen
+        name="zgjidh"
+        options={{
+          presentation: 'modal',
+          headerTransparent: false,
+          headerStyle: { backgroundColor: colors.panel },
+        }}
+      />
+      <Stack.Screen name="audio" options={{ title: say('Dëgjo', 'Listen') }} />
       <Stack.Screen name="suret" options={{ title: say('Sipas sures', 'By surah') }} />
       <Stack.Screen name="recituesit" options={{ title: say('Sipas recituesit', 'By reciter') }} />
       <Stack.Screen name="recitimet" options={{ title: say('Recitimet', 'Recitations') }} />

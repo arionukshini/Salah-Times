@@ -94,7 +94,7 @@ namespace SalahTimes.Core
                 Stamps[item.Key] = new Stamp { Value = item.Value, At = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
                 changed = true;
             }
-            Json.Save(FilePath, this);
+            Json.SaveSafely(FilePath, this);
             if (changed) DeviceSync.Current.Soon();
         }
 
@@ -172,7 +172,15 @@ namespace SalahTimes.Core
             englishBy = albanianBy = null;
             if (Speed < 0.5 || Speed > 2) Speed = 1;
             if (Goal < 1) Goal = 10;
-            if (Stamps != null) return;
+            if (Stamps != null)
+            {
+                // Each one has to be there, also when the file is a little damaged.
+                foreach (KeyValuePair<string, string> item in Shared())
+                {
+                    if (!Stamps.TryGetValue(item.Key, out Stamp stamp) || stamp == null) Stamps[item.Key] = new Stamp { Value = item.Value };
+                }
+                return;
+            }
             // Before there was a sync nobody wrote down when it was. So it counts more than the usual, and less than anything newer.
             string[] usual = { "1:1", "10", "", string.Join(",", UsualShortcuts) };
             Stamps = Shared().Select((item, index) => (item, index)).ToDictionary(pair => pair.item.Key, pair => new Stamp { Value = pair.item.Value, At = pair.item.Value == usual[pair.index] ? 0 : 1 });

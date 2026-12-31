@@ -39,6 +39,7 @@ namespace SalahTimes.Core
         private DeviceSync()
         {
             saved = Json.Load<Saved>(FilePath) ?? new Saved();
+            if (saved.Code?.Length != CodeLength) saved.Code = null;
             timer.Tick += (sender, args) => Go();
         }
 
@@ -137,6 +138,7 @@ namespace SalahTimes.Core
             timer.Stop();
             saved.Code = null;
             Save();
+            Save(); // so the spare forgets the code as well
             WasDeleted = deleted;
             State = SyncState.Done;
             Changed?.Invoke();
@@ -221,7 +223,7 @@ namespace SalahTimes.Core
             Changed?.Invoke();
         }
 
-        private void Save() => Json.Save(FilePath, saved);
+        private void Save() => Json.SaveSafely(FilePath, saved);
 
         /// <summary>What the server says, or no status when it cannot be reached. It waits, so not on the window's thread.</summary>
         private static (HttpStatusCode? Status, Answer Answer) Ask(string method, string code, Question question)

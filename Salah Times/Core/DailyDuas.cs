@@ -277,7 +277,7 @@ namespace SalahTimes.Core
             DeviceSync.Current.Soon();
         }
 
-        private void Write() => Json.Save(FilePath, this);
+        private void Write() => Json.SaveSafely(FilePath, this);
 
         private int SaidElsewhere(string key) => others.Where(other => other.Day == day).Sum(other => other.Said.TryGetValue(key, out int times) ? times : 0);
 

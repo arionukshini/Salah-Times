@@ -71,7 +71,7 @@ namespace SalahTimes.Core
             return settings;
         }
 
-        public void Save() => Json.Save(FilePath, this);
+        public void Save() => Json.SaveSafely(FilePath, this);
 
         [OnDeserializing]
         private void SetDefaults(StreamingContext context)

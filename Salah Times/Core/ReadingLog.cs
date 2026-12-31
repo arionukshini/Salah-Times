@@ -136,7 +136,7 @@ namespace SalahTimes.Core
             Write();
         }
 
-        private void Write() => Json.Save(FilePath, this);
+        private void Write() => Json.SaveSafely(FilePath, this);
 
         private ReadingDay Open()
         {

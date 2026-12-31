@@ -32,7 +32,7 @@ namespace SalahTimes.Core
 
         public static RecitationSettings Load() => Json.Load<RecitationSettings>(FilePath) ?? new RecitationSettings();
 
-        public void Save() => Json.Save(FilePath, this);
+        public void Save() => Json.SaveSafely(FilePath, this);
 
         [OnDeserializing]
         private void SetDefaults(StreamingContext context)

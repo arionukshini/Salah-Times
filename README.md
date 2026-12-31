@@ -34,7 +34,7 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 
 **Windows 10 and 11:** download the `setup.exe` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) and open it. It does not need an administrator. Windows may warn about an unknown publisher, because the app is not signed: choose "More info" and "Run anyway".
 
-**iPhone with iOS 16.4 or later:** there is no download yet. The app can be built from this repository, see below.
+**iPhone with iOS 16.4 or later:** download the `.ipa` from the same place and install it with a tool like [Sideloadly](https://sideloadly.io) and your own Apple ID. It is not in the App Store. With a free Apple ID it has to be installed again after 7 days.
 
 ## Build
 

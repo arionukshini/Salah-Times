@@ -34,12 +34,12 @@ namespace SalahTimes.Pages
                 settings.Apply();
             };
             AddRow("Qëllimi i ditës", "Daily goal", "Sa ajete do të lexosh çdo ditë.", "How many verses you want to read every day.", goal);
-            AddSwitch("Fshih hasanatet", "Hide hasanat", "Numri i tyre nuk shfaqet, por vazhdon të numërohet.", "Their number is not shown, but it is still counted.",
+            AddSwitch("Fshih hasanatet", "Hide hasanat", "Në vend të numrit shfaqet ∗∗∗, por vazhdon të numërohet. Mund të klikosh edhe vetë numrin.", "You see ∗∗∗ in place of the number, but it is still counted. You can also click the number itself.",
                 settings.HideHasanat, value => settings.HideHasanat = Changed(value));
 
             AddHeading("Zëri i ajeteve", "Audio of the verses");
             StartCard();
-            AddSwitch("Luaj vetë", "Autoplay", "Ajeti luhet sapo shtyp Tjetri.", "A verse plays as soon as you press Next.",
+            AddSwitch("Luaj vetë", "Autoplay", "Pasi e nis zërin, edhe ajeti tjetër luhet kur shtyp Tjetri. Pa e nisur, lexon në qetësi.", "Once you started the audio, the next verse also plays when you press Next. Until then it stays quiet.",
                 settings.PlayOnNext, value => settings.PlayOnNext = Changed(value));
             AddSwitch("Vazhdo vetë", "Auto next", "Kur mbaron zëri, vjen vetë ajeti tjetër. Pa këtë, pret derisa të shtypësh Tjetri.", "When the audio ends, the next verse comes by itself. Without this, it waits until you press Next.",
                 settings.AutoNext, value => settings.AutoNext = Changed(value));

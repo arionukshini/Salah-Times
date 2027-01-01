@@ -112,6 +112,23 @@
     </Style>
 
     <!-- One number of the reading: hasanat, verses, time or pages -->
+    <!-- A tile that does something when it is clicked -->
+    <Style x:Key="TileButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="Tile" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Tile" Property="Opacity" Value="0.8" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ReadingTile" TargetType="Border">
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="Padding" Value="16,14" />

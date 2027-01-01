@@ -25,6 +25,9 @@ namespace SalahTimes.Core
                 : (Math.Floor(number / 100000.0) / 10).ToString("0.#", CultureInfo.InvariantCulture) + "M";
         }
 
+        /// <summary>What a click on that number does.</summary>
+        public static string HideHasanat => ReaderSettings.Current.HideHasanat ? Texts.Say("Shfaq hasanatet", "Show the hasanat") : Texts.Say("Fshih hasanatet", "Hide the hasanat");
+
         public static string Time(int seconds) => seconds < 60 ? seconds + " s"
             : seconds < 3600 ? seconds / 60 + " min"
             : $"{seconds / 3600} {Texts.Say("orë", "h")} {seconds / 60 % 60} min";

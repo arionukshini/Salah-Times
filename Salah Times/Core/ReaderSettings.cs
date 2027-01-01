@@ -40,7 +40,7 @@ namespace SalahTimes.Core
 
         [DataMember(Name = "reciter")] public int Reciter; // see VerseReciter
         [DataMember(Name = "speed")] public double Speed;
-        [DataMember(Name = "playOnNext")] public bool PlayOnNext; // the button for the next verse also plays it
+        [DataMember(Name = "playOnNext")] public bool PlayOnNext; // the button for the next verse also plays it, once the user began to listen
         [DataMember(Name = "goOn")] public bool AutoNext; // or else it waits for the button after each verse
 
         [DataMember(Name = "arabicSize")] public double ArabicSize;

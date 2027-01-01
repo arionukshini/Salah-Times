@@ -23,6 +23,7 @@ namespace SalahTimes.Pages
         private readonly NumberTile verses = new NumberTile("IconReading", Color.FromRgb(0x5A, 0xA9, 0xFF), Texts.Say("Ajete", "Verses"));
         private readonly NumberTile time = new NumberTile("IconClock", Color.FromRgb(0xFF, 0x9F, 0x5A), Texts.Say("Koha", "Time"));
         private readonly NumberTile pages = new NumberTile("IconQuran", Color.FromRgb(0x3D, 0xDC, 0x97), Texts.Say("Faqe", "Pages"));
+        private readonly Button hide; // around the hasanat
         private int span; // today, this week or everything
         private Choice choice;
         private bool filled;
@@ -47,7 +48,14 @@ namespace SalahTimes.Pages
                 span = index;
                 ShowNumbers();
             };
-            foreach (NumberTile tile in new[] { hasanat, verses, time, pages }) Tiles.Children.Add(tile);
+            hide = new Button { Style = (Style)FindResource("TileButton"), Content = hasanat };
+            hide.Click += (sender, args) =>
+            {
+                settings.HideHasanat = !settings.HideHasanat;
+                settings.Save();
+                ShowNumbers();
+            };
+            foreach (UIElement tile in new UIElement[] { hide, verses, time, pages }) Tiles.Children.Add(tile);
             for (int i = 0; i < 7; i++)
             {
                 marks.Add(new DayMark());
@@ -122,6 +130,9 @@ namespace SalahTimes.Pages
         {
             ReadingDay sum = span == 0 ? log.Today : log.Since(span == 1 ? Monday(ReadingLog.Date) : DateTime.MinValue);
             hasanat.Number = ReadingWords.Hasanat(sum.Hasanat);
+            hasanat.Corner = settings.HideHasanat ? "IconHidden" : "IconShown";
+            hide.ToolTip = ReadingWords.HideHasanat;
+            AutomationProperties.SetName(hide, $"{Texts.Say("Hasanate", "Hasanat")}: {ReadingWords.Hasanat(sum.Hasanat)}. {ReadingWords.HideHasanat}");
             verses.Number = sum.Verses.ToString();
             time.Number = ReadingWords.Time(sum.Seconds);
             pages.Number = sum.Pages.ToString();
@@ -371,6 +382,7 @@ namespace SalahTimes.Pages
         private sealed class NumberTile : Border
         {
             private readonly TextBlock number = new TextBlock { FontSize = 22, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+            private readonly Icon corner = new Icon { Size = 16, Foreground = Palette.Faint.Brush(), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 4, 0) };
 
             public NumberTile(string icon, Color color, string name, bool solid = false)
             {
@@ -384,10 +396,16 @@ namespace SalahTimes.Pages
                 stack.Children.Add(new Icon { Data = (Geometry)Application.Current.FindResource(icon), Size = 22, Filled = solid, Foreground = color.Brush(), HorizontalAlignment = HorizontalAlignment.Left });
                 stack.Children.Add(number);
                 stack.Children.Add(new TextBlock { Text = name, FontSize = 14, Foreground = Palette.Muted.Brush() });
-                Child = stack;
+                var both = new Grid();
+                both.Children.Add(stack);
+                both.Children.Add(corner);
+                Child = both;
             }
 
             public string Number { set => number.Text = value; }
+
+            /// <summary>An icon in the corner, when a click does something.</summary>
+            public string Corner { set => corner.Data = (Geometry)Application.Current.FindResource(value); }
         }
 
         /// <summary>One day of the week: its letter in a circle, which is full when something was read.</summary>

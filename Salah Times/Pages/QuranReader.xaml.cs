@@ -27,6 +27,7 @@ namespace SalahTimes.Pages
         private Verse verse;
         private bool main; // it is the main recitation, so its place moves along
         private Verse waited; // where that was, right after it was moved here
+        private bool listening; // play was pressed, and not stopped since
         private DateTime touched = DateTime.UtcNow;
         private int turn;
 
@@ -42,7 +43,7 @@ namespace SalahTimes.Pages
                 voice.Stop();
                 OptionsWanted?.Invoke();
             };
-            Next.Click += (sender, args) => GoOn(settings.PlayOnNext);
+            Next.Click += (sender, args) => GoOn(PlaysToo);
             Back.Click += (sender, args) => GoBack();
             Play.Click += (sender, args) => TogglePlay();
             Auto.Checked += (sender, args) => SetAuto(true);
@@ -53,6 +54,11 @@ namespace SalahTimes.Pages
             Save.LostKeyboardFocus += (sender, args) => ShowSaved();
             MakeMain.Click += (sender, args) => SwitchMain();
             ClearQuran.Click += (sender, args) => Process.Start($"https://quran.com/{verse.Surah.Number}/{verse.Ayah}?translations=131");
+            Hide.Click += (sender, args) =>
+            {
+                settings.HideHasanat = !settings.HideHasanat;
+                settings.Apply();
+            };
             Place.Moved += value => JumpTo(QuranText.Find(verse.Surah.Number, (int)Math.Round(value)));
             Place.Label = value => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 
@@ -87,7 +93,7 @@ namespace SalahTimes.Pages
             if (verse == null || (Keyboard.FocusedElement is Scrubber && e.Key != Key.Space)) return;
             switch (e.Key)
             {
-                case Key.Right: GoOn(settings.PlayOnNext); break;
+                case Key.Right: GoOn(PlaysToo); break;
                 case Key.Left: GoBack(); break;
                 case Key.Space: TogglePlay(); break;
                 default: return;
@@ -108,6 +114,7 @@ namespace SalahTimes.Pages
             Session.Verses = Session.Seconds = 0;
             Session.Hasanat = 0;
             Completed = false;
+            listening = false;
             main = chosen == null;
             waited = null;
             verse = null;
@@ -162,6 +169,9 @@ namespace SalahTimes.Pages
 
         // Reading
 
+        /// <summary>Who only reads hears nothing. Once play was pressed, the other verses are played as well.</summary>
+        private bool PlaysToo => listening && settings.PlayOnNext;
+
         /// <summary>This verse was read, and here is the next one.</summary>
         private void GoOn(bool play)
         {
@@ -176,7 +186,7 @@ namespace SalahTimes.Pages
             }
         }
 
-        private void GoBack() => GoTo(QuranText.At(verse.Index - 1), -1, settings.PlayOnNext);
+        private void GoBack() => GoTo(QuranText.At(verse.Index - 1), -1, PlaysToo);
 
         private void GoTo(Verse next, int direction, bool play)
         {
@@ -238,8 +248,9 @@ namespace SalahTimes.Pages
 
         private void TogglePlay()
         {
-            if (voice.Playing) voice.Stop();
-            else voice.Play(verse);
+            listening = !voice.Playing;
+            if (listening) voice.Play(verse);
+            else voice.Stop();
         }
 
         /// <summary>The same one again, or the next one, or it waits until the button is pressed.</summary>
@@ -306,6 +317,8 @@ namespace SalahTimes.Pages
         {
             ReadingDay today = log.Today;
             Hasanat.Text = ReadingWords.Hasanat(today.Hasanat);
+            Hide.ToolTip = ReadingWords.HideHasanat;
+            AutomationProperties.SetName(Hide, $"{Hasanat.Text} {Texts.Say("hasanate", "hasanat")}. {ReadingWords.HideHasanat}");
             Verses.Text = today.Verses.ToString();
             Time.Text = Recitation.Clock(TimeSpan.FromSeconds(today.Seconds));
             Reward.Text = settings.HideHasanat ? "" : "+" + verse.Hasanat;

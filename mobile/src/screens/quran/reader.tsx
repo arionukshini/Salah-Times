@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, ScrollView, View, type TextStyle } from 'react-native';
 import Animated, { FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ import { Text } from '@/components/text';
 import { ThemeGlow } from '@/components/theme-glow';
 import { useLate } from '@/hooks/use-late';
 import { hasanatText, surahText, versesText, verseText } from '@/quran/labels';
-import { placeOf, toggleBookmark, useReader } from '@/quran/reader-settings';
+import { placeOf, readerSettings, saveReader, toggleBookmark, useReader } from '@/quran/reader-settings';
 import { closeReading, countTime, finish, goBack, goOn, jumpTo, openReading, reading, switchMain, toggleAgain, toggleAuto, togglePlay, touch } from '@/quran/reading';
 import { dayKey, readingLog, readOn } from '@/quran/reading-log';
 import { themeOf } from '@/quran/themes';
@@ -34,7 +34,9 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/kuran
 /** The Quran verse by verse, with its sound and its meaning. */
 export function Reader() {
   const { ajeti } = useLocalSearchParams<{ ajeti?: string }>();
-  const { open, finished } = useStore(reading, (value) => value);
+  // Not the whole of it, because it counts the seconds.
+  const open = useStore(reading, (value) => value.open);
+  const finished = useStore(reading, (value) => value.finished);
   const settings = useReader();
 
   useEffect(() => {
@@ -117,7 +119,8 @@ function Top({ verse, ayah }: { verse: Verse; ayah: number }) {
 /** Something else than the main recitation is read, and that one waits. */
 function Waiting() {
   const { say } = useTexts();
-  const { main, waited } = useStore(reading, (value) => value);
+  const main = useStore(reading, (value) => value.main);
+  const waited = useStore(reading, (value) => value.waited);
   const settings = useReader();
   if (main && waited === null) return null;
   const name = verseText(placeOf(settings));
@@ -136,25 +139,40 @@ function Waiting() {
 function Today({ verse }: { verse: Verse }) {
   const { say } = useTexts();
   const settings = useReader();
-  const today = readOn(useStore(readingLog, (value) => value), dayKey());
+  const verses = useStore(readingLog, (log) => readOn(log, dayKey()).verses);
+  const hasanat = useStore(readingLog, (log) => readOn(log, dayKey()).hasanat);
   const number = { fontSize: 14, fontWeight: '600' as const, color: SOFT, fontVariant: ['tabular-nums' as const] };
   return (
     <View style={{ gap: 8, paddingHorizontal: 4 }}>
-      <FillBar share={today.verses / settings.goal} height={8} color={themeOf(settings).color} name={say('Qëllimi i ditës', 'Daily goal')} />
+      <FillBar share={verses / settings.goal} height={8} color={themeOf(settings).color} name={say('Qëllimi i ditës', 'Daily goal')} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={number}>{today.verses}/{settings.goal}</Text>
-        <View accessible accessibilityLabel={`${hasanatText(today.hasanat, settings.hideHasanat)} ${say('hasanate', 'hasanat')}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={number}>{verses}/{settings.goal}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${hasanatText(hasanat, settings.hideHasanat)} ${say('hasanate', 'hasanat')}`}
+          accessibilityHint={settings.hideHasanat ? say('Shfaqe numrin', 'Show the number') : say('Fshihe numrin', 'Hide the number')}
+          hitSlop={14}
+          onPress={() => {
+            void Haptics.selectionAsync();
+            saveReader({ hideHasanat: !readerSettings.get().hideHasanat });
+          }}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.5 : 1 })}>
           <Icon name="hearted" size={14} color="#FF6B9D" />
-          <Text style={number}>{hasanatText(today.hasanat, settings.hideHasanat)}</Text>
-        </View>
+          <Text style={number}>{hasanatText(hasanat, settings.hideHasanat)}</Text>
+        </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="clock" size={14} color="#FF9F5A" />
-          <Text style={number}>{clock(today.seconds)}</Text>
+          <TimeToday style={number} />
         </View>
         <Text style={number}>{say('Xhuzi', 'Juz')} {verse.juz}</Text>
       </View>
     </View>
   );
+}
+
+/** On its own, because it is another one every second. */
+function TimeToday({ style }: { style: TextStyle }) {
+  return <Text style={style}>{clock(useStore(readingLog, (log) => readOn(log, dayKey()).seconds))}</Text>;
 }
 
 /** What comes on slides in from its side. */

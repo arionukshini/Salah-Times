@@ -30,6 +30,23 @@ export function useStore<T extends object, Part>(store: Store<T>, pick: (value: 
   return useSyncExternalStore(store.follow, read, read);
 }
 
+const unsaved = new Map<string, () => object>();
+let saving: ReturnType<typeof setTimeout> | undefined;
+
+/** Writes it in a moment and only once, because a button that waits for the disk feels slow. */
+export function saveSoon(key: string, read: () => object) {
+  unsaved.set(key, read);
+  saving ??= setTimeout(saveNow, 400);
+}
+
+/** Before the app rests, when nothing may be left to write. */
+export function saveNow() {
+  clearTimeout(saving);
+  saving = undefined;
+  for (const [key, read] of unsaved) localStorage.setItem(key, JSON.stringify(read()));
+  unsaved.clear();
+}
+
 /** What the phone remembers under a name, with the defaults for what is missing or broken. */
 export function recall<T extends object>(key: string, defaults: T): T {
   try {

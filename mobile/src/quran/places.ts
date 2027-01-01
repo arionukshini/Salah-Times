@@ -5,25 +5,40 @@ import { findVerse, JUZS, startOfJuz, verseAt, type Verse } from '@/quran/verses
 import { plain, type Texts } from '@/texts';
 
 /** Something to read from: a surah, a juz, a bookmark, or a verse that was typed. */
-export type Place = { id: string; number: number; name: string; note: string; arabic: string; verse: Verse; search: string };
+export type Place = { id: string; number: number; name: string; /** For where there is little room. */ short: string; note: string; arabic: string; verse: Verse; search: string };
 
-export const surahPlaces = ({ surahNote }: Texts): Place[] =>
-  surahs.map((surah) => ({
-    id: `surah ${surah.number}`,
-    number: surah.number,
-    name: `Surah ${surah.english}`,
-    note: surahNote(surah),
-    arabic: surah.arabic,
-    verse: findVerse(`${surah.number}:1`)!,
-    search: `${plain(`Surah ${surah.english} ${surah.name}`)} ${surah.arabic}`,
-  }));
+const known = new Map<string, Place[]>();
 
-export const juzPlaces = ({ say }: Texts): Place[] =>
-  Array.from({ length: JUZS }, (_, index) => {
-    const verse = startOfJuz(index + 1);
-    const name = `${say('Xhuzi', 'Juz')} ${index + 1}`;
-    return { id: `juz ${index + 1}`, number: index + 1, name, note: verseText(verse), arabic: verse.surah.arabic, verse, search: `xhuzi${index + 1} juz${index + 1}` };
-  });
+/** The lists only change with the language, and the search looks through them with every letter. */
+function once(kind: string, { say }: Texts, make: () => Place[]) {
+  const key = `${kind} ${say('sq', 'en')}`;
+  const places = known.get(key) ?? make();
+  known.set(key, places);
+  return places;
+}
+
+export const surahPlaces = (texts: Texts) =>
+  once('surahs', texts, () =>
+    surahs.map((surah) => ({
+      id: `surah ${surah.number}`,
+      number: surah.number,
+      name: `Surah ${surah.english}`,
+      short: surah.english,
+      note: texts.surahNote(surah),
+      arabic: surah.arabic,
+      verse: findVerse(`${surah.number}:1`)!,
+      search: `${plain(`Surah ${surah.english} ${surah.name}`)} ${surah.arabic}`,
+    })),
+  );
+
+export const juzPlaces = (texts: Texts) =>
+  once('juzs', texts, () =>
+    Array.from({ length: JUZS }, (_, index) => {
+      const verse = startOfJuz(index + 1);
+      const name = `${texts.say('Xhuzi', 'Juz')} ${index + 1}`;
+      return { id: `juz ${index + 1}`, number: index + 1, name, short: verse.ayah === 1 ? verse.surah.english : `${verse.surah.english} ${verse.ayah}`, note: verseText(verse), arabic: verse.surah.arabic, verse, search: `xhuzi${index + 1} juz${index + 1}` };
+    }),
+  );
 
 export const savedPlaces = (marks: string[], { say }: Texts): Place[] =>
   marks.flatMap((mark) => {
@@ -46,6 +61,7 @@ const versePlace = (verse: Verse, name: string, juz: string): Place => ({
   id: `verse ${verse.mark}`,
   number: verse.ayah,
   name: surahText(verse.surah),
+  short: surahText(verse.surah),
   note: `${name} ${verse.ayah}, ${juz} ${verse.juz}`,
   arabic: verse.surah.arabic,
   verse,

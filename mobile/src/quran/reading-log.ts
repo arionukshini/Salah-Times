@@ -4,7 +4,7 @@ import { kosovoDate } from '@shared/prayer';
 
 import { endsPage, type Verse } from '@/quran/verses';
 import { hasanatOf } from '@/quran/words';
-import { createStore, recall } from '@/store';
+import { createStore, recall, saveSoon } from '@/store';
 
 /** What was read on one day, or on many of them together. */
 export type ReadingDay = {
@@ -98,7 +98,7 @@ function change(part: Partial<ReadingDay>) {
   readingLog.set({ days: { ...days, [day]: { ...NOTHING, ...days[day], ...part } } });
 }
 
-const write = () => localStorage.setItem(KEY, JSON.stringify(readingLog.get()));
+const write = () => saveSoon(KEY, readingLog.get);
 
 function add(day: ReadingDay, other: ReadingDay | undefined): ReadingDay {
   if (!other) return day;

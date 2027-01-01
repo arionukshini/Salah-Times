@@ -78,7 +78,7 @@ export function ChoosePlaces() {
         keyboardShouldPersistTaps="handled"
         indicatorStyle="white"
         initialNumToRender={12}
-        contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 }}
       />
     </>
   );

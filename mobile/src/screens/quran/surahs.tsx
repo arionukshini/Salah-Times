@@ -47,7 +47,7 @@ export function Surahs() {
         keyboardShouldPersistTaps="handled"
         indicatorStyle="white"
         initialNumToRender={14}
-        contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 + room }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 + room }}
       />
     </>
   );

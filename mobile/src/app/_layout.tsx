@@ -12,6 +12,7 @@ import { resumeDownloads, startDownloads } from '@/recitations/downloads';
 import { openList, recitations } from '@/recitations/list';
 import { keepPlace, restore, startPlayer } from '@/recitations/player';
 import { askPermission, getPermission, keepPlanned, syncReminders } from '@/reminders';
+import { saveNow } from '@/store';
 import { ARABIC, colors, MUSHAF } from '@/theme';
 
 const theme = {
@@ -38,6 +39,7 @@ export default function Layout() {
         refreshSync();
       } else {
         keepPlace();
+        saveNow();
         finishSync();
       }
     });

@@ -72,6 +72,10 @@ const ICONS = {
   info: ['info.circle.fill', 'info'],
   sync: ['arrow.triangle.2.circlepath', 'sync'],
   gear: ['gearshape', 'settings'],
+  grid: ['square.grid.2x2', 'grid_view'],
+  list: ['list.bullet', 'format_list_bulleted'],
+  shown: ['eye', 'visibility'],
+  hidden: ['eye.slash', 'visibility_off'],
 } as const satisfies Record<string, readonly [Names['ios'], Names['web']]>;
 
 export type IconName = keyof typeof ICONS;

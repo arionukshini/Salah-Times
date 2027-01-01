@@ -1,7 +1,7 @@
 import 'expo-sqlite/localStorage/install';
 
 import { findVerse } from '@/quran/verses';
-import { createStore, recall, useStore } from '@/store';
+import { createStore, recall, saveSoon, useStore } from '@/store';
 
 /** What is the same on all devices, as it is sent. */
 type Shared = 'place' | 'goal' | 'bookmarks' | 'shortcuts';
@@ -14,6 +14,8 @@ export type ReaderSettings = {
   /** Verses a day. */
   goal: number;
   hideHasanat: boolean;
+  /** The surahs are in two columns with only their names, or else one under the other. */
+  surahGrid: boolean;
   /** The colors of the reader, see THEMES. */
   theme: number;
   transliteration: boolean;
@@ -23,7 +25,7 @@ export type ReaderSettings = {
   /** See RECITERS in voice.ts. */
   reciter: number;
   speed: number;
-  /** The button for the next verse also plays it. */
+  /** The button for the next verse also plays it, once the user began to listen. */
   playOnNext: boolean;
   /** Or else it waits for the button after each verse. */
   autoNext: boolean;
@@ -51,6 +53,7 @@ const KEY = 'reader';
 const DEFAULTS: ReaderSettings = {
   goal: 10,
   hideHasanat: false,
+  surahGrid: true,
   theme: 0,
   transliteration: true,
   translation: true,
@@ -137,7 +140,7 @@ export function toggleShortcut(mark: string) {
 
 function keep(change: Partial<ReaderSettings>) {
   readerSettings.set(change);
-  localStorage.setItem(KEY, JSON.stringify(readerSettings.get()));
+  saveSoon(KEY, readerSettings.get);
 }
 
 function shared({ place, goal, bookmarks, shortcuts }: ReaderSettings): Record<Shared, string> {

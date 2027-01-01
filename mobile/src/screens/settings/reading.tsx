@@ -23,7 +23,7 @@ export function ReadingPart() {
         <Line />
         <SwitchRow
           title={say('Fshih hasanatet', 'Hide hasanat')}
-          note={say('Numri i tyre nuk shfaqet, por vazhdon të numërohet.', 'Their number is not shown, but it is still counted.')}
+          note={say('Në vend të numrit shfaqet ∗∗∗, por vazhdon të numërohet. Mund ta prekësh edhe vetë numrin.', 'You see ∗∗∗ in place of the number, but it is still counted. You can also tap the number itself.')}
           value={settings.hideHasanat}
           onChange={(hideHasanat) => saveReader({ hideHasanat })}
         />
@@ -31,7 +31,7 @@ export function ReadingPart() {
       <Card title={say('Zëri i ajeteve', 'Audio of the verses')}>
         <SwitchRow
           title={say('Luaj vetë', 'Autoplay')}
-          note={say('Ajeti luhet sapo shtyp Tjetri.', 'A verse plays as soon as you press Next.')}
+          note={say('Pasi e nis zërin, edhe ajeti tjetër luhet kur shtyp Tjetri. Pa e nisur, lexon në qetësi.', 'Once you started the audio, the next verse also plays when you press Next. Until then it stays quiet.')}
           value={settings.playOnNext}
           onChange={(playOnNext) => saveReader({ playOnNext })}
         />

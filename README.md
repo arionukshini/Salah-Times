@@ -21,6 +21,8 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - The five prayers of the day, with a countdown and the position of the sun
 - Extra times: sunrise, Duha, 1/3 e natës, Mesi i natës and Namazi i natës
 - A notification when a prayer time comes in, and one 5 to 30 minutes before it if you want
+- On iPhone also a notification when the last third of the night begins, for the night prayer, and one at sunrise. Both are off until you turn them on
+- On iPhone widgets for the home screen and the lock screen, with the next prayer and the time left. They need no internet, and each one has its own city and language: hold it and choose "Edit Widget" (from iOS 17 on)
 - On Windows it keeps running next to the clock after the window is closed
 - The plain Takvimi timetable, or one of seven cities with their own minutes: Prishtina, Ferizaj, Gjilani, Presheva, Podujeva, Sharri and Vushtrria
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
@@ -73,6 +75,8 @@ cd mobile
 npm install
 npx expo run:ios
 ```
+
+The widgets are in `mobile/targets/widget`, in Swift. They work out the prayer times themselves from the same file as the app, so they need no App Group and also work with a free Apple ID.
 
 The prayer times are in `shared/data/prayer-times.json`. They are made from `takvimi.sqlite` with `python tools/build_data.py`.
 

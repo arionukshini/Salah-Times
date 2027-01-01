@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# copied from shared/data with every prebuild
+targets/widget/prayer-times.json

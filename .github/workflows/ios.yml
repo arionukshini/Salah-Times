@@ -59,6 +59,8 @@ jobs:
           test -s "$app/main.jsbundle"
           test -s "$app/Assets.car"
           test -s "$app/Amiri-Bold.ttf"
+          # And the widgets, with the prayer times they need.
+          test -s "$app/PlugIns/SalahWidgets.appex/prayer-times.json"
           mkdir "$RUNNER_TEMP/Payload"
           ditto "$app" "$RUNNER_TEMP/Payload/SalahTimes.app"
           cd "$RUNNER_TEMP"

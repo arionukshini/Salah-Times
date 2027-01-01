@@ -46,19 +46,26 @@ export async function askPermission(): Promise<Permission> {
 }
 
 let running: Promise<void> = Promise.resolve();
+let planned = ''; // what the plan was made from
 
-/** Replaces all planned notifications. Calls wait for each other, so two changes never mix. */
+/** Replaces all planned notifications when something changed. Calls wait for each other, so two changes never mix. */
 export function syncReminders(): Promise<void> {
   running = running.catch(() => {}).then(async () => {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    if ((await getPermission()) !== 'granted') return;
+    const allowed = (await getPermission()) === 'granted';
     turnDay();
+    const { day, moments, done, others } = daily.get();
+    const wanted = JSON.stringify([allowed, day, getSettings(), moments, done, others]);
+    if (wanted === planned) return;
+    planned = ''; // until all of them are there
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    if (!allowed) return;
     for (const { at, title, body } of planReminders(Date.now(), getSettings(), daily.get(), MOST)) {
       await Notifications.scheduleNotificationAsync({
         content: { title, body, sound: 'default' },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }
+    planned = wanted;
   });
   return running;
 }

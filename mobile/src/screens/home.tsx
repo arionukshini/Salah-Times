@@ -14,7 +14,7 @@ import { useTexts } from '@/texts';
 import { colors } from '@/theme';
 
 export function Home() {
-  const now = useNow();
+  const now = useNow('minute');
   const settings = useSettings();
   const { city } = settings;
   const { say } = useTexts();
@@ -49,7 +49,7 @@ export function Home() {
               </Text>
             </View>
           </View>
-          <Countdown left={next.at - now} width={width - 74} />
+          <TimeLeft until={next.at} width={width - 74} />
           <View style={{ flexGrow: 1, minHeight: 90, maxHeight: 220, marginTop: 6 }}>
             <SunPath now={Math.floor(now / 60_000) * 60_000} prayers={today} sunrise={sunrise} />
           </View>
@@ -65,6 +65,12 @@ export function Home() {
       </Screen>
     </>
   );
+}
+
+/** On its own, so that the page and the way of the sun are not drawn again every second. */
+function TimeLeft({ until, width }: { until: number; width: number }) {
+  const now = useNow();
+  return <Countdown left={until - now} width={width} />;
 }
 
 function PrayerRow({ prayer, isNow, passed }: { prayer: Prayer; isNow: boolean; passed: boolean }) {

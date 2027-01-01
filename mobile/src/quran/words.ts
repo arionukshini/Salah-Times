@@ -1,4 +1,4 @@
-import { gunzipSync, strFromU8 } from 'fflate';
+import { DecodeUTF8, Gunzip } from 'fflate';
 
 import packedText from '@shared/data/quran.txt.gz';
 
@@ -12,6 +12,8 @@ import { createStore } from '@/store';
  */
 export const quranText = createStore<{ lines: string[] }>({ lines: [] });
 
+const PART = 8192; // bytes at once, which takes a few milliseconds
+
 let reading: Promise<void> | undefined;
 
 /** Unpacks it once. The pages draw again when it is there. */
@@ -24,8 +26,20 @@ export function openText() {
 
 async function read() {
   const packed = await readFile(packedText);
-  const lines = strFromU8(gunzipSync(packed)).split('\n', COUNT);
-  quranText.set({ lines: lines.map((line) => line.slice(line.lastIndexOf('|') + 1).trim()) }); // 16|27|...
+  const lines: string[] = [];
+  let rest = '';
+  const letters = new DecodeUTF8((text, last) => {
+    const parts = (rest + text).split('\n');
+    rest = last ? '' : (parts.pop() ?? '');
+    for (const line of parts) lines.push(line.slice(line.lastIndexOf('|') + 1).trim()); // 16|27|...
+  });
+  const unpack = new Gunzip((bytes, last) => letters.push(bytes, last));
+  for (let at = 0; at < packed.length; at += PART) {
+    unpack.push(packed.subarray(at, at + PART), at + PART >= packed.length);
+    // In between the phone answers to the finger. All at once it would stand still.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  quranText.set({ lines: lines.slice(0, COUNT) });
 }
 
 /** The basmala is said before the first verse of a surah, except where it is not, or where it is a verse itself. */

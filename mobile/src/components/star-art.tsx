@@ -33,8 +33,9 @@ export function StarArt({ seed, bright = false }: { seed: number; bright?: boole
   );
 }
 
-// All tiles in one path, so a picture is a single shape to draw.
-const PATTERN = Array.from({ length: 12 * 12 }, (_, index) => star(((index % 12) - 6) * TILE, (Math.floor(index / 12) - 6) * TILE)).join('');
+// All tiles in one path, so a picture is a single shape to draw. Ten in a row still fill it when it is turned.
+const ROW = 10;
+const PATTERN = Array.from({ length: ROW * ROW }, (_, index) => star(((index % ROW) - ROW / 2) * TILE, (Math.floor(index / ROW) - ROW / 2) * TILE)).join('');
 
 function star(x: number, y: number) {
   const move = (dx: number, dy: number) => `M${x + dx} ${y + dy}`;

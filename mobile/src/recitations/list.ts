@@ -48,6 +48,7 @@ export const recitations = createStore<{ items: Recitation[]; loading: boolean; 
 });
 
 let asked = 0;
+let taken = ''; // the list that is shown, as it came
 let onAudioGone = (_wanted: ReadonlySet<string>) => {};
 
 export const link = (key: string) => hosting.address + key;
@@ -115,6 +116,7 @@ async function read(key: string) {
 
 function take(text: string | null) {
   if (!text) return false;
+  if (text === taken) return true;
   try {
     const list = JSON.parse(text) as { version: number; recitations: Entry[] };
     if (list.version !== VERSION || !list.recitations?.length) return false;
@@ -123,6 +125,7 @@ function take(text: string | null) {
     // The same list again is not worth drawing everything once more.
     const same = old.length === items.length && old.every((item, index) => item.id === items[index].id && item.hash === items[index].hash);
     if (!same) recitations.set({ items });
+    taken = text;
     return true;
   } catch {
     return false;
@@ -160,8 +163,10 @@ function wordsOf(title: string, surah: number | null): Pick<Recitation, 'name' |
   return { name, detail, detailAlbanian, ayah: Number(/^\d+/.exec(detail)?.[0] ?? 0) };
 }
 
+const albanianNames = new Map(surahs.map((surah) => [plain(surah.english), surah.name]));
+
 /** The surahs in a title as they are called in Albanian, for the search. */
 function inAlbanian(title: string) {
   const names = title.split('&').map((part) => plain(part.replace(/\([^()]*\)/g, '').replace(/^\s*Surah /, '')));
-  return names.map((name) => surahs.find((item) => plain(item.english) === name)?.name ?? '').join(' ');
+  return names.map((name) => albanianNames.get(name) ?? '').join(' ');
 }

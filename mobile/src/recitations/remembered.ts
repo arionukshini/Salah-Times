@@ -1,6 +1,6 @@
 import 'expo-sqlite/localStorage/install';
 
-import { createStore, recall } from '@/store';
+import { createStore, recall, saveSoon } from '@/store';
 
 export type Sort = 'surah' | 'reciter' | 'length';
 export type Repeat = 'off' | 'all' | 'one';
@@ -27,7 +27,7 @@ export const remembered = createStore<Remembered>(
 
 export function remember(change: Partial<Remembered>) {
   remembered.set(change);
-  localStorage.setItem(KEY, JSON.stringify(remembered.get()));
+  saveSoon(KEY, remembered.get);
 }
 
 export function toggleFavorite(id: string) {

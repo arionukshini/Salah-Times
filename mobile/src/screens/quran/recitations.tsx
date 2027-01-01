@@ -87,6 +87,7 @@ export function Recitations() {
         keyboardShouldPersistTaps="handled"
         indicatorStyle="white"
         initialNumToRender={12}
+        windowSize={9}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 + room }}
       />
     </>

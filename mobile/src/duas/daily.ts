@@ -4,7 +4,7 @@ import { dayKey } from '@/quran/reading-log';
 import { findDua, type Dua } from '@/duas/duas';
 import { currentOf, inOrder, inRange, nextOf, partDue, repairMoments, TIME, usualMoments, usualTimes, type DuaClock, type Entry, type Moment } from '@/duas/moments';
 import type { Stamp } from '@/quran/reader-settings';
-import { createStore, recall } from '@/store';
+import { createStore, recall, saveSoon } from '@/store';
 
 /** One day of the history: how many were said, of how many. */
 export type DuaDay = { day: string; done: number; of: number };
@@ -253,7 +253,7 @@ function save() {
   onShared();
 }
 
-const write = () => localStorage.setItem(KEY, JSON.stringify(daily.get()));
+const write = () => saveSoon(KEY, daily.get);
 
 function load(): Daily {
   const saved = recall<Daily>(KEY, { moments: usualMoments(), planned: 0, day: dayKey(), done: {}, run: 0, runDay: null, days: [], others: [] });

@@ -1,11 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import surahs from '@shared/data/surahs.json';
 
@@ -70,20 +69,10 @@ export function PlayerScreen() {
 /** The cover, far out of focus and darker towards the buttons. */
 function Glow({ item }: { item: Recitation }) {
   const covers = useStore(recitations, (list) => list.covers);
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Image source={coverOf(item, covers)} contentFit="cover" blurRadius={60} transition={500} style={[StyleSheet.absoluteFill, { transform: [{ scale: 1.25 }] }]} />
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset={0} stopColor={colors.night} stopOpacity={0.5} />
-            <Stop offset={0.5} stopColor={colors.night} stopOpacity={0.7} />
-            <Stop offset={1} stopColor={colors.night} stopOpacity={0.94} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
+      <View style={[StyleSheet.absoluteFill, { backgroundImage: 'linear-gradient(180deg, rgba(3, 10, 18, 0.5) 0%, rgba(3, 10, 18, 0.7) 50%, rgba(3, 10, 18, 0.94) 100%)' }]} />
     </View>
   );
 }

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Salah Times",
     "slug": "salah-times",
-    "version": "3.2.0",
+    "version": "4.1.0",
     "platforms": [
       "ios",
       "web"
@@ -14,7 +14,7 @@
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.arionukshini.SalahTimes",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "supportsTablet": false,
       "icon": {
         "light": "./assets/icon.png",

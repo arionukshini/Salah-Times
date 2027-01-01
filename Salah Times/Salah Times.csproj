@@ -9,10 +9,10 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>Salah Times</AssemblyName>
     <RootNamespace>SalahTimes</RootNamespace>
-    <Version>4.0.1</Version>
+    <Version>4.1.0</Version>
     <Product>Salah Times</Product>
     <Authors>Arion Ukshini</Authors>
-    <Copyright>Copyright © 2024-2026 Arion Ukshini</Copyright>
+    <Copyright>Copyright © 2024-2027 Arion Ukshini</Copyright>
     <ApplicationIcon>..\assets\icon\windows.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>SalahTimes.App</StartupObject>

@@ -26,7 +26,7 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 - Over 100 hand-picked Quran recitations to play right away or download for later, with search, sorting, favorites and a full player. On iPhone they also play with the screen off, with buttons on the lock screen
 - The app is in Albanian, in English, or in English with Fajr, Dhuhr and Asr. The surah names are in English
 - On Windows, every surah by 12 reciters too: choose the surah or the reciter first, listen right away or download it
-- A Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, bookmarks, and a count of verses, hasanat, pages and time. The main recitation keeps its own place, so any other surah can be read in between. On Windows any surah can be downloaded to read and hear it without internet
+- A Quran reader: verse by verse with audio, transliteration and translations in English and Albanian, a daily goal, a streak, bookmarks, and a count of verses, hasanat, pages and time. The hasanat can be hidden with one tap. The main recitation keeps its own place, so any other surah can be read in between. On Windows any surah can be downloaded to read and hear it without internet
 - The Quran reading and the daily duas can be kept in sync between devices with a QR code or a typed one, without an account. It is off until you turn it on
 - 81 duas in eight groups from sahih hadiths and the Quran, with a search and a counter, and a daily plan that you arrange yourself, with its own times, reminders and a progress bar
 
@@ -34,7 +34,23 @@ Prayer times for Kosovo with a countdown to the next prayer, and Quran recitatio
 
 **Windows 10 and 11:** download the `setup.exe` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) and open it. It does not need an administrator. Windows may warn about an unknown publisher, because the app is not signed: choose "More info" and "Run anyway".
 
-**iPhone with iOS 16.4 or later:** download the `.ipa` from the same place and install it with a tool like [Sideloadly](https://sideloadly.io) and your own Apple ID. It is not in the App Store. With a free Apple ID it has to be installed again after 7 days.
+**iPhone with iOS 16.4 or later:** download the `.ipa` from the same place and follow the steps below.
+
+### Install the .ipa on an iPhone
+
+The app is not in the App Store, so a computer puts it on the iPhone. A free Apple ID is enough, and no jailbreak is needed.
+
+1. Download the file that ends with `iphone.ipa` from [Releases](https://github.com/arionukshini/Salah-Times/releases/latest) to your computer.
+2. Install [Sideloadly](https://sideloadly.io). On Windows it also needs iTunes and iCloud, and not the ones from the Microsoft Store: use the links on the page of Sideloadly.
+3. Connect the iPhone with a cable, unlock it and choose "Trust".
+4. Open Sideloadly, drag the `.ipa` into it, choose your iPhone, type your Apple ID and press "Start". Apple asks for the password and a code, to sign the app for your iPhone.
+5. On the iPhone open Settings, General, VPN & Device Management, choose your Apple ID there and then "Trust".
+6. Turn on Settings, Privacy & Security, Developer Mode, and restart the iPhone when it asks. This is only needed the first time.
+7. Open Salah Times and allow the notifications.
+
+**With a free Apple ID the app stops opening after 7 days.** Nothing is lost: do step 4 again with the same Apple ID, without deleting the app first. Sideloadly can also renew it by itself while the computer is on and in the same Wi-Fi, when automatic refreshing is turned on there.
+
+**To update,** install the newer `.ipa` over the old one in the same way. Your settings, what you have read and your duas stay.
 
 ## Build
 

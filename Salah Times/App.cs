@@ -155,6 +155,8 @@ namespace SalahTimes
         protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
         {
             quitting = true;
+            player?.Remember();
+            Json.Finish();
             base.OnSessionEnding(e);
         }
 
@@ -162,6 +164,7 @@ namespace SalahTimes
         {
             player?.Remember();
             tray.Dispose();
+            Json.Finish();
             base.OnExit(e);
         }
 

@@ -34,10 +34,12 @@ export const reading = createStore<Reading>({ ...begin(null), open: false });
 
 let touched = 0;
 let ticked = 0;
+let listening = false; // play was pressed, and not stopped since
 
 /** Begins at this verse, or goes on with the main recitation when it is null. */
 export function openReading(mark: string | null) {
   reading.set(begin(mark));
+  listening = false;
   touch();
   ticked = Date.now();
   voice.listenToVoice({
@@ -60,8 +62,11 @@ export function closeReading() {
   reading.set({ open: false });
 }
 
+/** Who only reads hears nothing. Once play was pressed, the other verses are played as well. */
+const playsToo = () => listening && readerSettings.get().playOnNext;
+
 /** This verse was read, and here is the next one. */
-export function goOn(play = readerSettings.get().playOnNext) {
+export function goOn(play = playsToo()) {
   const { verse, main } = reading.get();
   count();
   if (verse.index + 1 < COUNT) {
@@ -73,7 +78,7 @@ export function goOn(play = readerSettings.get().playOnNext) {
   end(main ? 'completed' : 'done');
 }
 
-export function goBack(play = readerSettings.get().playOnNext) {
+export function goBack(play = playsToo()) {
   const { verse } = reading.get();
   if (verse.index === 0) return;
   show(verseAt(verse.index - 1), -1);
@@ -111,7 +116,8 @@ export function switchMain() {
 
 export function togglePlay() {
   const { verse } = reading.get();
-  if (voice.voice.get().playing) voice.pause();
+  listening = !voice.voice.get().playing;
+  if (!listening) voice.pause();
   else if (voice.isLoaded(verse) && !voice.voice.get().failed) voice.goOn();
   else sayOrHush(true);
 }
@@ -161,6 +167,7 @@ function sayOrHush(play: boolean) {
     voice.hush();
     return;
   }
+  listening = true;
   voice.recite(reading.get().verse);
   prepare();
 }

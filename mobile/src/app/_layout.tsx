@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 
 import { finishSync, refreshSync, startSync } from '@/device-sync';
 import { daily } from '@/duas/daily';
-import { getSettings, onSettingsChange } from '@/hooks/use-settings';
+import { getSettings, onSettingsChange, wantsTimes } from '@/hooks/use-settings';
 import { cleanUp } from '@/quran/translations';
 import { resumeDownloads, startDownloads } from '@/recitations/downloads';
 import { openList, recitations } from '@/recitations/list';
@@ -78,8 +78,7 @@ function followDuas() {
 }
 
 async function start() {
-  const { notifyAtTime, notifyBefore } = getSettings();
-  if ((notifyAtTime || notifyBefore) && (await getPermission()) === 'unknown') await askPermission();
+  if (wantsTimes(getSettings()) && (await getPermission()) === 'unknown') await askPermission();
   await syncReminders();
   await keepPlanned();
 }

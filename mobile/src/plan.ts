@@ -1,8 +1,8 @@
-import { clockIn, ofPrayer, prayersFor } from '@shared/prayer';
+import { clock, clockIn, nightPrayerAt, ofPrayer, prayerName, prayersFor, sunriseAt } from '@shared/prayer';
 
 import { doneOf, duaOf, type Daily } from '@/duas/daily';
 import { atMinute, clockOf, nameOf, timesOf } from '@/duas/moments';
-import type { Settings } from '@/hooks/use-settings';
+import { wantsTimes, type Settings } from '@/hooks/use-settings';
 import { textsFor } from '@/texts';
 
 export type Reminder = { at: number; title: string; body: string };
@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 /** The next reminders, at most `limit`. The last one asks to open the app, which plans the next ones. */
 export function planReminders(now: number, settings: Settings, daily: Daily, limit: number): Reminder[] {
   const reminders: Reminder[] = [];
-  if (!settings.notifyAtTime && !settings.notifyBefore && !daily.moments.some(({ remind, duas }) => remind && duas.length > 0)) return reminders;
+  if (!wantsTimes(settings) && !daily.moments.some(({ remind, duas }) => remind && duas.length > 0)) return reminders;
   const { say } = textsFor(settings);
   const { beforeMinutes } = settings;
 
@@ -32,6 +32,9 @@ export function planReminders(now: number, settings: Settings, daily: Daily, lim
         reminders.push({ at: prayer.at, title, body: place });
       }
     }
+    // After midnight it is still the night of the day before.
+    if (day === 0) reminders.push(...sunAndNight(now, settings, -1));
+    reminders.push(...sunAndNight(now, settings, day));
     reminders.push(...duaReminders(now, settings, daily, day));
     // Times that already passed today do not count.
     if (day === 0) reminders.splice(0, reminders.length, ...reminders.filter(({ at }) => at > now));
@@ -48,6 +51,34 @@ export function planReminders(now: number, settings: Settings, daily: Daily, lim
     });
   }
   return planned;
+}
+
+/** The sunrise of a day, and the last third of the night that follows it. */
+function sunAndNight(now: number, settings: Settings, day: number): Reminder[] {
+  const { say } = textsFor(settings);
+  const { city } = settings;
+  const sunrise = sunriseAt(now, city, day);
+  const night = nightPrayerAt(now, city, day);
+  return [
+    ...(settings.notifySunrise
+      ? [
+          {
+            at: sunrise,
+            title: say('Lindi dielli', 'The sun has risen'),
+            body: say(`Mbaroi koha e ${ofPrayer('sabahu', settings)}. Duha fillon në ${clock(sunrise + 15 * MINUTE)}.`, `The time of ${prayerName('sabahu', settings)} is over. Duha begins at ${clock(sunrise + 15 * MINUTE)}.`),
+          },
+        ]
+      : []),
+    ...(settings.notifyNight
+      ? [
+          {
+            at: night,
+            title: say('Koha e namazit të natës', 'Time for the night prayer'),
+            body: say(`Filloi e treta e fundit e natës, ${clock(night)}. ${prayerName('sabahu', settings)} hyn në ${clock(prayersFor(now, city, day + 1)[0].at)}.`, `The last third of the night began at ${clock(night)}. ${prayerName('sabahu', settings)} is at ${clock(prayersFor(now, city, day + 1)[0].at)}.`),
+          },
+        ]
+      : []),
+  ];
 }
 
 /** The moments with a bell, when something in them was not said yet. On the days to come that is everything. */

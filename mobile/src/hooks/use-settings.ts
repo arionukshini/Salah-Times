@@ -11,6 +11,9 @@ export type Settings = {
   notifyAtTime: boolean;
   notifyBefore: boolean;
   beforeMinutes: number;
+  /** When the last third of the night begins. Off at first, because it comes while people sleep. */
+  notifyNight: boolean;
+  notifySunrise: boolean;
   /** The language of the app. The names of the surahs and the reciters are always in English. */
   englishText: boolean;
   /** "Fajr" and not "Sabahu". Only together with the English texts. */
@@ -35,6 +38,9 @@ export function saveSettings(change: Partial<Settings>) {
   localStorage.setItem(KEY, JSON.stringify(store.get()));
 }
 
+/** One of the notifications about the times is on. */
+export const wantsTimes = ({ notifyAtTime, notifyBefore, notifyNight, notifySunrise }: Settings) => notifyAtTime || notifyBefore || notifyNight || notifySunrise;
+
 export function useSettings() {
   return useStore(store, (settings) => settings);
 }
@@ -45,12 +51,14 @@ function load(): Settings {
     notifyAtTime: true,
     notifyBefore: false,
     beforeMinutes: 10,
+    notifyNight: false,
+    notifySunrise: false,
     englishText: false,
     englishPrayers: false,
   };
-  const { city, notifyAtTime, notifyBefore, beforeMinutes, englishText, englishPrayers } = recall(KEY, defaults);
+  const { city, notifyAtTime, notifyBefore, beforeMinutes, notifyNight, notifySunrise, englishText, englishPrayers } = recall(KEY, defaults);
   // Before there was one choice, the prayers could be in English on their own.
-  const saved = { city, notifyAtTime, notifyBefore, beforeMinutes, englishText, englishPrayers: englishText && englishPrayers };
+  const saved = { city, notifyAtTime, notifyBefore, beforeMinutes, notifyNight, notifySunrise, englishText, englishPrayers: englishText && englishPrayers };
   if (!CITIES.some((city) => city.name === saved.city)) saved.city = DEFAULT_CITY;
   if (!LEAD_TIMES.includes(saved.beforeMinutes)) saved.beforeMinutes = defaults.beforeMinutes;
   return saved;

@@ -5,7 +5,7 @@ import { DEFAULT_CITY } from '@shared/prayer';
 
 import { Screen } from '@/components/screen';
 import { Card, Line, LinkRow } from '@/components/settings';
-import { useSettings } from '@/hooks/use-settings';
+import { useSettings, wantsTimes } from '@/hooks/use-settings';
 import { useSaved } from '@/recitations/downloads';
 import { ReadingRows } from '@/screens/settings/reading-rows';
 import { size, useTexts } from '@/texts';
@@ -13,12 +13,13 @@ import { size, useTexts } from '@/texts';
 /** Everything there is to choose, each on its own page. */
 export function SettingsScreen() {
   const { say } = useTexts();
-  const { city, notifyAtTime, notifyBefore, englishText } = useSettings();
+  const settings = useSettings();
+  const { city, englishText } = settings;
   const { bytes } = useSaved();
   return (
     <Screen>
       <Card title={say('Namazi', 'Prayer')}>
-        <LinkRow icon="bell" color="#E03E52" title={say('Njoftimet', 'Notifications')} value={notifyAtTime || notifyBefore ? say('Ndezur', 'On') : say('Fikur', 'Off')} onPress={() => router.push('/cilesimet/njoftimet')} />
+        <LinkRow icon="bell" color="#E03E52" title={say('Njoftimet', 'Notifications')} value={wantsTimes(settings) ? say('Ndezur', 'On') : say('Fikur', 'Off')} onPress={() => router.push('/cilesimet/njoftimet')} />
         <Line inset={58} />
         <LinkRow icon="pin" color="#12908E" title={say('Qyteti', 'City')} value={city === DEFAULT_CITY ? 'Takvimi' : city} onPress={() => router.push('/cilesimet/qyteti')} />
       </Card>

@@ -4,13 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { clock, nightPrayerAt, ofPrayer, prayerName, prayersFor, sunriseAt } from '@shared/prayer';
+
 import { BigButton } from '@/components/big-button';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Card, Line, SwitchRow } from '@/components/settings';
 import { Text } from '@/components/text';
 import { daily } from '@/duas/daily';
-import { LEAD_TIMES, saveSettings, useSettings } from '@/hooks/use-settings';
+import { LEAD_TIMES, saveSettings, useSettings, wantsTimes, type Settings } from '@/hooks/use-settings';
+import { useNow } from '@/hooks/use-now';
 import { askPermission, getPermission, syncReminders, testReminder, type Permission } from '@/reminders';
 import { useStore } from '@/store';
 import { useTexts } from '@/texts';
@@ -22,9 +25,12 @@ export function NotificationsPart() {
   const { say } = useTexts();
   const [permission, setPermission] = usePermission();
   const duas = useStore(daily, ({ moments }) => moments.some(({ remind }) => remind));
-  const wanted = settings.notifyAtTime || settings.notifyBefore || duas;
+  const wanted = wantsTimes(settings) || duas;
+  const now = useNow('minute');
+  // After midnight the night of yesterday is not over yet.
+  const tonight = now < prayersFor(now, settings.city)[0].at ? -1 : 0;
 
-  const turn = async (change: { notifyAtTime: boolean } | { notifyBefore: boolean }) => {
+  const turn = async (change: Partial<Settings>) => {
     saveSettings(change);
     if (permission === 'unknown' && Object.values(change)[0]) {
       setPermission(await askPermission());
@@ -65,6 +71,21 @@ export function NotificationsPart() {
             <Minutes value={settings.beforeMinutes} onChange={(beforeMinutes) => saveSettings({ beforeMinutes })} />
           </Animated.View>
         )}
+      </Card>
+      <Card title={say('Dielli dhe nata', 'The sun and the night')}>
+        <SwitchRow
+          title={say('Namazi i natës', 'Night prayer')}
+          note={say(`Kur fillon e treta e fundit e natës, sonte në ${clock(nightPrayerAt(now, settings.city, tonight))}.`, `When the last third of the night begins, tonight at ${clock(nightPrayerAt(now, settings.city, tonight))}.`)}
+          value={settings.notifyNight}
+          onChange={(notifyNight) => turn({ notifyNight })}
+        />
+        <Line />
+        <SwitchRow
+          title={say('Lindja e diellit', 'Sunrise')}
+          note={say(`Kur mbaron koha e ${ofPrayer('sabahu', settings)}, sot në ${clock(sunriseAt(now, settings.city))}.`, `When the time of ${prayerName('sabahu', settings)} ends, today at ${clock(sunriseAt(now, settings.city))}.`)}
+          value={settings.notifySunrise}
+          onChange={(notifySunrise) => turn({ notifySunrise })}
+        />
       </Card>
       <Card>
         <View style={{ gap: 1, paddingHorizontal: 16, paddingVertical: 12 }}>

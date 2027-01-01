@@ -145,6 +145,16 @@ export function extrasFor(now: number, city: string, english = ALBANIAN): Extra[
   ];
 }
 
+/** When the sun rises on a day. */
+export const sunriseAt = (now: number, city: string, shift = 0) => readDay(now, shift, city).lindja;
+
+/** When the last third begins of the night that follows a day, which is the best time for the night prayer. */
+export function nightPrayerAt(now: number, city: string, shift = 0) {
+  const { akshami } = readDay(now, shift, city);
+  const { sabahu } = readDay(now, shift + 1, city);
+  return Math.floor((akshami + ((sabahu - akshami) * 2) / 3) / MINUTE) * MINUTE;
+}
+
 /** Akshami to sabahu: the night we are in, also after midnight, or else the coming one. */
 export function nightFor(now: number, city: string) {
   const evening = now < readDay(now, 0, city).sabahu ? -1 : 0;
